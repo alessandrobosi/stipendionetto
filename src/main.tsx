@@ -4,15 +4,19 @@ import './index.css'
 import App from './App.tsx'
 import { infoLingua, linguaDaPath } from './i18n/lingue'
 import { impostaLocale } from './lib/format'
-import { paginaDaPath } from './lib/pagine'
+import { paginaDaPath, type Pagina } from './lib/pagine'
+import { paginaEnDaPath } from './lib/pagineEn'
 
 const lingua = linguaDaPath(window.location.pathname)
 impostaLocale(infoLingua(lingua).locale)
 
+const path = window.location.pathname
+const pagina: Pagina = lingua === 'it' ? paginaDaPath(path) : lingua === 'en' ? paginaEnDaPath(path) : { tipo: 'home' }
+
 const root = document.getElementById('root')!
 const app = (
   <StrictMode>
-    <App pagina={lingua === 'it' ? paginaDaPath(window.location.pathname) : { tipo: 'home' }} lingua={lingua} />
+    <App pagina={pagina} lingua={lingua} />
   </StrictMode>
 )
 

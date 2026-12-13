@@ -30,3 +30,24 @@ describe('lingue', () => {
     expect(TESTI.it.hero.avviso).toBeNull()
   })
 })
+
+import { paginaEnDaPath } from '../lib/pagineEn'
+import { pathEquivalente } from './percorsi'
+
+describe('pagine per RAL in inglese', () => {
+  it('riconosce le pagine inglesi dal percorso', () => {
+    expect(paginaEnDaPath('/en/net-salary/45000')).toEqual({ tipo: 'ral', ral: 45_000 })
+    expect(paginaEnDaPath('/en/net-salary/45000.html')).toEqual({ tipo: 'ral', ral: 45_000 })
+    expect(paginaEnDaPath('/en/net-salary/')).toEqual({ tipo: 'indice-ral' })
+    expect(paginaEnDaPath('/en/net-salary/45123')).toEqual({ tipo: 'home' })
+    expect(paginaEnDaPath('/en/')).toEqual({ tipo: 'home' })
+  })
+
+  it('il selettore lingua porta alla stessa pagina quando esiste', () => {
+    const p = { tipo: 'ral', ral: 45_000 } as const
+    expect(pathEquivalente(p, 'en')).toBe('/en/net-salary/45000')
+    expect(pathEquivalente(p, 'it')).toBe('/stipendio-netto/45000')
+    expect(pathEquivalente(p, 'de')).toBe('/de/')
+    expect(pathEquivalente({ tipo: 'netto', netto: 2_000 }, 'en')).toBe('/en/')
+  })
+})

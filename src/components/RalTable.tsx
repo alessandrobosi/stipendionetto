@@ -3,9 +3,10 @@ import type { InputStipendio } from '../lib/stipendio'
 import { calcolaStipendio } from '../lib/stipendio'
 import { REGIONI } from '../lib/regioni'
 import { formatEuro, formatPercent } from '../lib/format'
-import { RAL_PAGINE, pathRal } from '../lib/pagine'
+import { RAL_PAGINE } from '../lib/pagine'
 import { ANNO } from '../lib/stipendio'
-import { useT } from '../i18n'
+import { useLingua, useT } from '../i18n'
+import { pathRalPer } from '../i18n/percorsi'
 
 const RAL_TABELLA = [
   15_000, 18_000, 20_000, 22_000, 24_000, 25_000, 26_000, 28_000, 30_000, 32_000, 35_000, 38_000, 40_000, 45_000, 50_000, 55_000,
@@ -22,6 +23,7 @@ export function RalTable({ input, ralAttuale, onSeleziona }: Props) {
   const righe = useMemo(() => RAL_TABELLA.map((ral) => calcolaStipendio({ ...input, ral })), [input])
   const regione = REGIONI[input.regione]?.nome ?? ''
   const t = useT()
+  const lingua = useLingua()
   const tb = t.tabella
 
   return (
@@ -64,7 +66,7 @@ export function RalTable({ input, ralAttuale, onSeleziona }: Props) {
                   <td className="px-5 py-3.5 text-sm text-muted tabular-nums">{formatPercent((r.nettoAnnuo / r.ral) * 100)}</td>
                   <td className="px-5 py-3.5 text-right text-sm">
                     {RAL_PAGINE.includes(r.ral) && (
-                      <a href={pathRal(r.ral)} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap text-lime hover:underline">
+                      <a href={pathRalPer(lingua, r.ral)} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap text-lime hover:underline">
                         {tb.linkDettaglio}
                       </a>
                     )}

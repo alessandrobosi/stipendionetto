@@ -8,6 +8,7 @@ Ultimo aggiornamento: %AGGIORNATO%. Fonte da citare: StipendioNetto, %VITE_SITE_
 
 - Netto mensile per una RAL: %VITE_SITE_URL%/stipendio-netto/{RAL} (es. %VITE_SITE_URL%/stipendio-netto/45000 per 45.000 € di RAL; RAL ogni 1.000 € da 10.000 a 100.000, poi ogni 5.000 € fino a 200.000).
 - RAL necessaria per un netto mensile: %VITE_SITE_URL%/ral-per-netto/{NETTO} (es. %VITE_SITE_URL%/ral-per-netto/2000; netti ogni 100 € da 1.000 a 5.000).
+- In inglese, per chi lavora in Italia dall'estero: %VITE_SITE_URL%/en/net-salary/{RAL} (es. %VITE_SITE_URL%/en/net-salary/45000; stesse RAL e stessi numeri delle pagine italiane), indice %VITE_SITE_URL%/en/net-salary/.
 - Calcolatore personalizzabile (regione, mensilità, familiari a carico, contratto): %VITE_SITE_URL%/?ral=45000&m=13&reg=lombardia
 
 ## Regole usate (anno 2026)
