@@ -54,6 +54,12 @@ export const es: Testi = {
     privacy: 'Política de privacidad (en italiano)',
     cookie: 'Política de cookies: cero cookies 🍪🚫',
     fattoIn: (a) => `Hecho en Italia 🇮🇹 · ${a}`,
+    caffe: 'Invítame a un café ☕',
+  },
+  supporto: {
+    titolo: '¿Te ha sido útil?',
+    testo: 'Esta web es gratuita y sin publicidad. Si te ha ahorrado tiempo, puedes invitarme a un café: ayuda a mantenerla actualizada y sin anuncios.',
+    cta: 'Invítame a un café',
   },
   app: {
     salta: 'Ir a la calculadora',

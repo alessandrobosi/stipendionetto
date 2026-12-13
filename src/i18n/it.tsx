@@ -50,6 +50,13 @@ export interface Testi {
     privacy: string
     cookie: string
     fattoIn: (anno: number) => string
+    caffe: string
+  }
+  /** Box per sostenere il sito (Buy Me a Coffee) */
+  supporto: {
+    titolo: string
+    testo: string
+    cta: string
   }
   app: {
     salta: string
@@ -239,6 +246,12 @@ export const it: Testi = {
     privacy: 'Privacy policy',
     cookie: 'Cookie policy: zero cookie 🍪🚫',
     fattoIn: (a) => `Fatto in Italia 🇮🇹 · ${a}`,
+    caffe: 'Offrimi un caffè ☕',
+  },
+  supporto: {
+    titolo: 'Ti è stato utile?',
+    testo: 'Questo sito è gratuito e senza pubblicità. Se ti ha fatto risparmiare tempo, puoi offrirmi un caffè: aiuta a tenerlo aggiornato e senza banner.',
+    cta: 'Offrimi un caffè',
   },
   app: {
     salta: 'Vai al calcolatore',

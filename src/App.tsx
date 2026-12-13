@@ -8,10 +8,12 @@ import { ResultCard } from './components/ResultCard'
 import { VibeCheck } from './components/VibeCheck'
 import { Breadcrumb, IndiceNetto, IndiceRal, LinkPopolari, NettoFondo, NettoHero, RalDettaglio, RalFondo, RalHero } from './components/PagineSeo'
 import { Glossario } from './components/Glossario'
+import { Supporto } from './components/Supporto'
 import { LinguaContext, useLingua, useT } from './i18n'
 import { LINGUE, type Lingua } from './i18n/lingue'
 import type { Pagina } from './lib/pagine'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type InputStipendio } from './lib/stipendio'
+import { linkCaffe } from './lib/sito'
 import { leggiStatoUrl, scriviStatoUrl, type Modalita } from './lib/urlState'
 
 /** Selettore lingua: semplici link alle home tradotte (nessun cookie), mantenendo i valori del calcolo nella query */
@@ -98,6 +100,7 @@ function Footer() {
   const t = useT()
   const lingua = useLingua()
   const homePath = LINGUE.find((l) => l.codice === lingua)!.home
+  const caffe = linkCaffe()
   return (
     <footer className="border-t border-line">
       <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 text-sm text-muted md:grid-cols-[1fr_auto]">
@@ -115,6 +118,9 @@ function Footer() {
           <a href={`${homePath}#faq`} className="hover:text-lime">{t.footer.faq}</a>
           <a href="/privacy/" className="hover:text-lime">{t.footer.privacy}</a>
           <a href="/privacy/#cookie" className="hover:text-lime">{t.footer.cookie}</a>
+          {caffe && (
+            <a href={caffe} target="_blank" rel="noopener" className="hover:text-lime">{t.footer.caffe}</a>
+          )}
           <span>{t.footer.fattoIn(ANNO)}</span>
         </nav>
       </div>
@@ -227,6 +233,7 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
         <LinkPopolari />
         {home && estera && <Glossario />}
         {home && <Faq />}
+        <Supporto />
       </main>
       <Footer />
       <MobileBar

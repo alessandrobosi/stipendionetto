@@ -54,6 +54,12 @@ export const de: Testi = {
     privacy: 'Datenschutz (italienisch)',
     cookie: 'Cookie-Richtlinie: null Cookies 🍪🚫',
     fattoIn: (a) => `Made in Italy 🇮🇹 · ${a}`,
+    caffe: 'Spendier mir einen Kaffee ☕',
+  },
+  supporto: {
+    titolo: 'War das hilfreich?',
+    testo: 'Diese Seite ist kostenlos und werbefrei. Wenn sie dir Zeit gespart hat, kannst du mir einen Kaffee spendieren: Das hilft, sie aktuell und werbefrei zu halten.',
+    cta: 'Spendier mir einen Kaffee',
   },
   app: {
     salta: 'Zum Rechner',
