@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from 'react'
 import { FAQ as FAQ_IT, type Faq } from '../content/faq'
+import type { RegimeRientro } from '../lib/rientro'
 
 export interface VoceGlossario {
   termine: string
@@ -97,6 +98,11 @@ export interface Testi {
     comunale: string
     welfare: string
     welfareHint: string
+    rientro: string
+    rientroHint: string
+    rientroOpzioni: Record<RegimeRientro, string>
+    /** Spiegazione breve: pct = quota tassata, nuovo = regime dal 2024 */
+    rientroNota: (pct: number, nuovo: boolean) => string
     diminuisci: (x: string) => string
     aumenta: (x: string) => string
   }
@@ -139,6 +145,9 @@ export interface Testi {
     inpsCarico: string
     inpsNota: (aliquota: string, soglia: string | null) => string
     imponibile: string
+    quotaRientro: string
+    quotaRientroNota: (pct: number) => string
+    imponibileIrpef: string
     irpefLorda: string
     irpefLordaNota: string
     detrazioneLavoro: string
@@ -292,6 +301,20 @@ export const it: Testi = {
     comunale: 'Add. comunale',
     welfare: 'Welfare / benefit',
     welfareHint: '€/anno',
+    rientro: '✈️ Rientro dei cervelli (impatriati)',
+    rientroHint: "Hai spostato la residenza fiscale in Italia dall'estero?",
+    rientroOpzioni: {
+      no: 'No, regole ordinarie',
+      nuovo: 'Trasferito dal 2024 · tassato il 50%',
+      nuovoFigli: 'Dal 2024 con figlio minorenne · tassato il 40%',
+      previgente: 'Trasferito fino al 2023 · tassato il 30% (10% al Sud)',
+      previgenteProroga: 'Fino al 2023, proroga anni 6-10 · tassato il 50%',
+      previgenteProroga3: 'Proroga con 3+ figli minorenni · tassato il 10%',
+    },
+    rientroNota: (pct, nuovo) =>
+      nuovo
+        ? `IRPEF e addizionali solo sul ${pct}% del reddito di lavoro (fino a 600.000 €), per 5 anni. I contributi INPS restano pieni. Servono: 3 anni di residenza all'estero (6-7 se resti con lo stesso datore o gruppo), impegno a restare 4 anni, alta qualificazione.`
+        : `IRPEF e addizionali solo sul ${pct}% del reddito di lavoro. I contributi INPS restano pieni. È il vecchio regime: vale solo per chi si è trasferito entro il 2023.`,
     diminuisci: (x) => `Diminuisci ${x}`,
     aumenta: (x) => `Aumenta ${x}`,
   },
@@ -342,6 +365,9 @@ export const it: Testi = {
     inpsCarico: 'Contributi INPS a tuo carico',
     inpsNota: (aliquota, soglia) => `${aliquota} della RAL${soglia ? ' + 1% sopra ' + soglia : ''}`,
     imponibile: 'Imponibile fiscale',
+    quotaRientro: 'Quota esente rientro dei cervelli',
+    quotaRientroNota: (pct) => `Tassato solo il ${pct}% del reddito di lavoro`,
+    imponibileIrpef: 'Imponibile IRPEF',
     irpefLorda: 'IRPEF lorda',
     irpefLordaNota: '23% fino a 28.000 € · 33% fino a 50.000 € · 43% oltre',
     detrazioneLavoro: 'Detrazione lavoro dipendente',

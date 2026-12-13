@@ -4,6 +4,7 @@ import { REGIONI_ORDINATE } from '../lib/regioni'
 import { formatNumero } from '../lib/format'
 import { Chips, Label, Stepper, Toggle, inputClass } from './ui'
 import { useT } from '../i18n'
+import { REGIMI_RIENTRO, quotaTassataRientro, type RegimeRientro } from '../lib/rientro'
 
 const RAL_MAX_SLIDER = 150_000
 const NETTO_MAX_SLIDER = 8_000
@@ -19,6 +20,9 @@ interface Props {
   nettoTarget: number
   onNettoTarget: (n: number) => void
 }
+
+const selectClass =
+  "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22%23c6ff3d%22><path d=%22M5 7l5 6 5-6z%22/></svg>')] bg-[length:1.1rem] bg-[right_1rem_center] bg-no-repeat pr-10"
 
 const soloNumero = (s: string) => Number(s.replace(/[^\d]/g, '')) || 0
 
@@ -103,6 +107,13 @@ function SwitchModalita({ modalita, onModalita }: { modalita: Modalita; onModali
 export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTarget, onNettoTarget }: Props) {
   const [avanzate, setAvanzate] = useState(false)
   const t = useT()
+  const rientro = input.rientro ?? 'no'
+  // Un link condiviso con il rientro dei cervelli apre il pannello, così l'opzione si vede
+  const [rientroVisto, setRientroVisto] = useState(rientro)
+  if (rientro !== rientroVisto) {
+    setRientroVisto(rientro)
+    if (rientro !== 'no') setAvanzate(true)
+  }
 
   return (
     <form className="glass space-y-7 p-6 md:p-8" onSubmit={(e) => e.preventDefault()} aria-label={t.form.aria}>
@@ -155,7 +166,7 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
             id="regione"
             value={input.regione}
             onChange={(e) => onChange({ regione: e.target.value })}
-            className={`${inputClass} appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22%23c6ff3d%22><path d=%22M5 7l5 6 5-6z%22/></svg>')] bg-[length:1.1rem] bg-[right_1rem_center] bg-no-repeat pr-10`}
+            className={`${inputClass} ${selectClass}`}
           >
             {REGIONI_ORDINATE.map((r) => (
               <option key={r.id} value={r.id} className="bg-surface">
@@ -231,6 +242,27 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
               checked={input.includiTrattamentoIntegrativo}
               onChange={(v) => onChange({ includiTrattamentoIntegrativo: v })}
             />
+
+            <div className="rounded-2xl border border-line bg-white/[0.03] px-4 py-3">
+              <Label htmlFor="rientro" hint={t.form.rientroHint}>{t.form.rientro}</Label>
+              <select
+                id="rientro"
+                value={rientro}
+                onChange={(e) => onChange({ rientro: e.target.value as RegimeRientro })}
+                className={`${inputClass} ${selectClass}`}
+              >
+                {REGIMI_RIENTRO.map((r) => (
+                  <option key={r} value={r} className="bg-surface">
+                    {t.form.rientroOpzioni[r]}
+                  </option>
+                ))}
+              </select>
+              {rientro !== 'no' && (
+                <p className="mt-2 text-xs text-muted">
+                  {t.form.rientroNota(quotaTassataRientro(rientro, input.regione), rientro === 'nuovo' || rientro === 'nuovoFigli')}
+                </p>
+              )}
+            </div>
 
             <div className="grid gap-4 pt-2 sm:grid-cols-3">
               <div>

@@ -4,6 +4,7 @@
  */
 import { DEFAULT_INPUT, calcolaStipendio } from '../lib/stipendio'
 import { formatEuro } from '../lib/format'
+import type { RegimeRientro } from '../lib/rientro'
 
 export interface Faq {
   domanda: string
@@ -11,6 +12,7 @@ export interface Faq {
 }
 
 const netto = (ral: number) => formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral }).nettoMensile)
+const nettoRc = (ral: number, rientro: RegimeRientro) => formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral, rientro }).nettoMensile)
 
 export const FAQ: Faq[] = [
   {
@@ -56,6 +58,10 @@ export const FAQ: Faq[] = [
     domanda: 'Che RAL devo chiedere per avere un certo netto al mese?',
     risposta:
       'Usa la modalità "Netto → Lordo" del calcolatore: inserisci il netto mensile che vuoi e il numero di mensilità, e ti diciamo la RAL corrispondente. Al colloquio conviene arrotondarla per eccesso.',
+  },
+  {
+    domanda: 'Come funziona il rientro dei cervelli (regime impatriati) nel 2026?',
+    risposta: `Chi trasferisce la residenza fiscale in Italia dal 2024 (art. 5 D.Lgs. 209/2023) paga l'IRPEF solo sul 50% del reddito di lavoro, o sul 40% se si trasferisce con un figlio minorenne o ne ha uno durante il regime, entro 600.000 euro l'anno e per 5 anni. Servono: nessuna residenza fiscale in Italia nei 3 anni precedenti (6 o 7 se si lavora per lo stesso datore o gruppo di prima), impegno a restare almeno 4 anni, lavoro svolto per lo più in Italia e alta qualificazione o specializzazione. I contributi INPS si pagano sulla retribuzione intera; IRPEF e addizionali regionale e comunale si calcolano sul reddito ridotto, e anche le detrazioni per lavoro dipendente e familiari seguono il reddito ridotto. Per cuneo fiscale e trattamento integrativo invece le soglie di reddito contano anche la parte esente. Esempio: con RAL di 60.000 euro in Lombardia e 13 mensilità il netto passa da circa ${netto(60_000)} a ${nettoRc(60_000, 'nuovo')} al mese. Chi si è trasferito entro il 2023 resta nel vecchio regime (art. 16 D.Lgs. 147/2015): tassato il 30% del reddito, il 10% al Sud. Attenzione ai redditi molto bassi: con l'IRPEF lorda ridotta si può perdere il trattamento integrativo, quindi il regime conviene davvero dai 15-20.000 euro in su. Puoi scegliere il tuo caso in "Famiglia, apprendistato e altri dettagli".`,
   },
   {
     domanda: 'Il calcolo dello stipendio netto è preciso?',

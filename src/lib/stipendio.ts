@@ -9,10 +9,13 @@
  * - Detrazioni familiari, art. 12 TUIR (figli 21-29 anni, coniuge, altri familiari)
  * - INPS: soglia aliquota aggiuntiva 1% a 56.224 € (circolare INPS n. 6 del 30/01/2026)
  * - Addizionali regionali: tabelle MEF 2026, vedi regioni.ts
+ * - Rientro dei cervelli (lavoratori impatriati): art. 5 D.Lgs. 209/2023 (trasferiti dal 2024) e
+ *   art. 16 D.Lgs. 147/2015 (regime previgente, trasferiti fino al 2023). Vedi rientro.ts
  *
  * È una stima: non considera CCNL specifici, altri redditi, oneri deducibili/detraibili, conguagli.
  */
 import { REGIONI, addizionaleRegionale, impostaProgressiva, type Scaglione } from './regioni'
+import { redditoImponibileRientro, type RegimeRientro } from './rientro'
 
 export { impostaProgressiva }
 
@@ -39,12 +42,19 @@ export interface InputStipendio {
   includiTrattamentoIntegrativo: boolean
   /** Welfare / fringe benefit esenti, sommati al netto */
   welfare: number
+  /** Rientro dei cervelli (regime impatriati); 'no' = regole ordinarie */
+  rientro: RegimeRientro
 }
 
 export interface RisultatoStipendio {
   ral: number
   contributiInps: number
+  /** Reddito di lavoro dipendente: RAL meno contributi INPS */
   imponibile: number
+  /** Parte del reddito esente per il rientro dei cervelli (0 senza regime) */
+  quotaEsenteRientro: number
+  /** Base imponibile di IRPEF e addizionali (= imponibile senza regime) */
+  imponibileIrpef: number
   irpefLorda: number
   detrazioneLavoro: number
   detrazioniFamiliari: number
@@ -92,6 +102,7 @@ export const DEFAULT_INPUT: InputStipendio = {
   altriFamiliari: 0,
   includiTrattamentoIntegrativo: true,
   welfare: 0,
+  rientro: 'no',
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -167,19 +178,26 @@ export function calcolaStipendio(input: InputStipendio): RisultatoStipendio {
   const periodo = giorni / 365
 
   const inps = contributiInps(ral, input.apprendista)
+  // Reddito di lavoro dipendente "pieno": i contributi INPS si pagano sempre su tutta la RAL
   const imponibile = Math.max(0, ral - inps)
+  // Con il rientro dei cervelli solo una parte concorre al reddito complessivo
+  const imponibileIrpef = redditoImponibileRientro(imponibile, input.rientro ?? 'no', input.regione)
+  const quotaEsente = imponibile - imponibileIrpef
 
-  const irpefLorda = impostaProgressiva(imponibile, IRPEF_2026)
-  const dLavoro = ral > 0 ? detrazioneLavoroDipendente(imponibile, input.contratto, giorni) : 0
+  // IRPEF, detrazioni lavoro (art. 13 TUIR) e familiari (art. 12) sul reddito complessivo, cioè ridotto
+  const irpefLorda = impostaProgressiva(imponibileIrpef, IRPEF_2026)
+  const dLavoro = ral > 0 ? detrazioneLavoroDipendente(imponibileIrpef, input.contratto, giorni) : 0
   const dFamiliari =
-    (input.coniugeACarico ? detrazioneConiuge(imponibile) : 0) +
-    detrazioneFigli(imponibile, input.figli, input.quotaFigli) +
-    detrazioneAltriFamiliari(imponibile, input.altriFamiliari)
+    (input.coniugeACarico ? detrazioneConiuge(imponibileIrpef) : 0) +
+    detrazioneFigli(imponibileIrpef, input.figli, input.quotaFigli) +
+    detrazioneAltriFamiliari(imponibileIrpef, input.altriFamiliari)
+  // Cuneo fiscale: le soglie guardano anche la quota esente (L. 207/2024 art. 1 c. 9)
   const dCuneo = detrazioneCuneo(imponibile)
 
   const irpefNetta = Math.max(0, irpefLorda - dLavoro - dFamiliari - dCuneo)
 
-  // Trattamento integrativo (ex bonus 100 €)
+  // Trattamento integrativo (ex bonus 100 €). La soglia di reddito include la quota esente
+  // del rientro dei cervelli (istruzioni 730/2026); imposta e detrazioni restano quelle effettive.
   let ti = 0
   if (input.includiTrattamentoIntegrativo && ral > 0) {
     if (imponibile <= 15_000) {
@@ -190,12 +208,14 @@ export function calcolaStipendio(input: InputStipendio): RisultatoStipendio {
     }
   }
 
-  // Le addizionali si pagano solo se c'è IRPEF netta dovuta
+  // Le addizionali si pagano solo se c'è IRPEF netta dovuta, sulla stessa base dell'IRPEF
   const regione = REGIONI[input.regione] ?? REGIONI.lombardia
-  const addReg = irpefNetta > 0 ? addizionaleRegionale(imponibile, regione) : 0
-  const addCom = irpefNetta > 0 ? (imponibile * Math.max(0, input.addizionaleComunale)) / 100 : 0
+  const addReg = irpefNetta > 0 ? addizionaleRegionale(imponibileIrpef, regione) : 0
+  const addCom = irpefNetta > 0 ? (imponibileIrpef * Math.max(0, input.addizionaleComunale)) / 100 : 0
 
-  const bonusCuneo = sommaEsenteCuneo(imponibile)
+  // Somma esente del cuneo: soglia e percentuale sul reddito pieno, applicata alla sola quota
+  // imponibile (circ. Agenzia Entrate 4/E 2025, esempio 3)
+  const bonusCuneo = sommaEsenteCuneo(imponibile) * (imponibile > 0 ? imponibileIrpef / imponibile : 0)
   const welfare = Math.max(0, input.welfare || 0)
   const trattenute = inps + irpefNetta + addReg + addCom
   const nettoAnnuo = ral - trattenute + ti + bonusCuneo + welfare
@@ -205,6 +225,8 @@ export function calcolaStipendio(input: InputStipendio): RisultatoStipendio {
     ral,
     contributiInps: round2(inps),
     imponibile: round2(imponibile),
+    quotaEsenteRientro: round2(quotaEsente),
+    imponibileIrpef: round2(imponibileIrpef),
     irpefLorda: round2(irpefLorda),
     detrazioneLavoro: round2(dLavoro),
     detrazioniFamiliari: round2(dFamiliari),

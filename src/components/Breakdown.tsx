@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { InputStipendio, RisultatoStipendio } from '../lib/stipendio'
 import { INPS } from '../lib/stipendio'
 import { REGIONI } from '../lib/regioni'
+import { quotaTassataRientro } from '../lib/rientro'
 import { formatEuro, formatEuroCent, formatPercent } from '../lib/format'
 import { useT } from '../i18n'
 
@@ -155,6 +156,17 @@ export function Breakdown({ risultato: r, input }: Props) {
               valore={r.contributiInps}
             />
             <RigaFlusso tipo="totale" label={d.imponibile} valore={r.imponibile} />
+            {r.quotaEsenteRientro > 0 && (
+              <>
+                <RigaFlusso
+                  tipo="meno"
+                  label={d.quotaRientro}
+                  nota={d.quotaRientroNota(quotaTassataRientro(input.rientro, input.regione))}
+                  valore={r.quotaEsenteRientro}
+                />
+                <RigaFlusso tipo="totale" label={d.imponibileIrpef} valore={r.imponibileIrpef} />
+              </>
+            )}
             <RigaFlusso tipo="info" label={d.irpefLorda} nota={d.irpefLordaNota} valore={r.irpefLorda} />
             <RigaFlusso tipo="info" label={d.detrazioneLavoro} valore={r.detrazioneLavoro} />
             {r.detrazioniFamiliari > 0 && <RigaFlusso tipo="info" label={d.detrazioniFamiliari} valore={r.detrazioniFamiliari} />}

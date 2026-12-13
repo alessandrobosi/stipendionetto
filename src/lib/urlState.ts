@@ -1,5 +1,6 @@
 import { REGIONI } from './regioni'
 import type { InputStipendio } from './stipendio'
+import { isRegimeRientro } from './rientro'
 
 export type Modalita = 'lordo' | 'netto'
 
@@ -27,6 +28,8 @@ export function leggiStatoUrl(search: string): StatoUrl {
   if (reg && reg in REGIONI) input.regione = reg
   const c = p.get('c')
   if (c === 'determinato' || c === 'indeterminato') input.contratto = c
+  const rc = p.get('rc')
+  if (isRegimeRientro(rc)) input.rientro = rc
 
   const modalita: Modalita | undefined = p.get('mod') === 'netto' ? 'netto' : undefined
   const nettoTarget = intero(p.get('netto'), 0, 200_000)
@@ -44,5 +47,6 @@ export function scriviStatoUrl(input: InputStipendio, modalita: Modalita, nettoT
   p.set('m', String(input.mensilita))
   p.set('reg', input.regione)
   if (input.contratto === 'determinato') p.set('c', 'determinato')
+  if (input.rientro && input.rientro !== 'no') p.set('rc', input.rientro)
   return `?${p.toString()}`
 }

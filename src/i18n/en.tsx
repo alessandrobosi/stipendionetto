@@ -1,8 +1,11 @@
 import { DEFAULT_INPUT, calcolaStipendio } from '../lib/stipendio'
 import { formatEuro } from '../lib/format'
 import type { Testi } from './it'
+import type { RegimeRientro } from '../lib/rientro'
 
 const netto = (ral: number) => formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral }).nettoMensile)
+const nettoRc = (ral: number, rientro: RegimeRientro = 'no') =>
+  formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral, rientro }).nettoMensile)
 
 export const en: Testi = {
   meta: {
@@ -100,6 +103,20 @@ export const en: Testi = {
     comunale: 'Municipal tax',
     welfare: 'Welfare / benefits',
     welfareHint: '€/year',
+    rientro: '✈️ Impatriati regime (moved to Italy)',
+    rientroHint: 'Did you move your tax residence to Italy from abroad?',
+    rientroOpzioni: {
+      no: 'No, ordinary rules',
+      nuovo: 'Moved in 2024 or later · 50% taxed',
+      nuovoFigli: 'Since 2024 with a minor child · 40% taxed',
+      previgente: 'Moved by 2023 · 30% taxed (10% in the South)',
+      previgenteProroga: 'Moved by 2023, extension years 6-10 · 50% taxed',
+      previgenteProroga3: 'Extension with 3+ minor children · 10% taxed',
+    },
+    rientroNota: (pct, nuovo) =>
+      nuovo
+        ? `IRPEF and surcharges only on ${pct}% of your employment income (up to €600,000), for 5 years. INPS contributions stay in full. You need: 3 years of tax residence abroad (6-7 if you stay with the same employer or group), a commitment to stay 4 years, and a high qualification.`
+        : `IRPEF and surcharges only on ${pct}% of your employment income. INPS contributions stay in full. This is the old regime: it only applies if you moved by the end of 2023.`,
     diminuisci: (x) => `Decrease ${x}`,
     aumenta: (x) => `Increase ${x}`,
   },
@@ -151,6 +168,9 @@ export const en: Testi = {
     inpsCarico: 'Your INPS social security contributions',
     inpsNota: (aliquota, soglia) => `${aliquota} of gross${soglia ? ' + 1% above ' + soglia : ''}`,
     imponibile: 'Taxable income',
+    quotaRientro: 'Impatriati tax-exempt share',
+    quotaRientroNota: (pct) => `Only ${pct}% of employment income is taxed`,
+    imponibileIrpef: 'Taxable income for IRPEF',
     irpefLorda: 'Gross IRPEF',
     irpefLordaNota: '23% up to €28,000 · 33% up to €50,000 · 43% above',
     detrazioneLavoro: 'Employee tax credit',
@@ -245,8 +265,7 @@ export const en: Testi = {
       },
       {
         domanda: 'Is the impatriati regime (tax break for people moving to Italy) included?',
-        risposta:
-          'No. The impatriati regime (Legislative Decree 209/2023) can exempt part of the employment income of eligible workers who move their tax residence to Italy, but it has specific requirements on previous residence, qualifications and length of stay. The calculator applies the ordinary rules, so if you qualify your net pay will be higher: ask your employer or a tax adviser.',
+        risposta: `Yes: open "Family, apprenticeship and other details" and choose your case under "Impatriati regime". If you moved your tax residence to Italy in 2024 or later (Legislative Decree 209/2023, art. 5), only 50% of your employment income is taxed, or 40% if you moved with a minor child or one is born or adopted during the regime, up to €600,000 a year and for 5 years. Requirements: no Italian tax residence in the previous 3 years (6 or 7 if you keep working for the same employer or group), a commitment to stay 4 years, work mainly in Italy and a high qualification. INPS contributions are paid on the full salary; IRPEF, regional and municipal surcharges are calculated on the reduced income. Example: with a gross salary of €60,000 in Lombardy, 13 payments, the net goes from about ${nettoRc(60_000)} to ${nettoRc(60_000, 'nuovo')} a month. At very low incomes the reduced gross IRPEF can cost you the trattamento integrativo bonus, so the regime really pays off from about €15,000-20,000. If you moved by 2023 the old regime (Legislative Decree 147/2015) still applies with its own percentages, also available in the calculator.`,
       },
       {
         domanda: 'Which region should I choose?',
