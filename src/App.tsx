@@ -9,6 +9,8 @@ import { VibeCheck } from './components/VibeCheck'
 import { Breadcrumb, IndiceNetto, IndiceRal, LinkPopolari, NettoFondo, NettoHero, RalDettaglio, RalFondo, RalHero } from './components/PagineSeo'
 import { Glossario } from './components/Glossario'
 import { Supporto } from './components/Supporto'
+import { BreadcrumbEn, IndiceRalEn, RalDettaglioEn, RalFondoEn, RalHeroEn } from './components/PagineEn'
+import { indiceRalPer, pathEquivalente } from './i18n/percorsi'
 import { LinguaContext, useLingua, useT } from './i18n'
 import { LINGUE, type Lingua } from './i18n/lingue'
 import type { Pagina } from './lib/pagine'
@@ -17,7 +19,7 @@ import { linkCaffe } from './lib/sito'
 import { leggiStatoUrl, scriviStatoUrl, type Modalita } from './lib/urlState'
 
 /** Selettore lingua: semplici link alle home tradotte (nessun cookie), mantenendo i valori del calcolo nella query */
-function SelettoreLingua() {
+function SelettoreLingua({ pagina }: { pagina: Pagina }) {
   const t = useT()
   const attuale = useLingua()
   return (
@@ -25,7 +27,7 @@ function SelettoreLingua() {
       {LINGUE.map((l) => (
         <a
           key={l.codice}
-          href={l.home}
+          href={pathEquivalente(pagina, l.codice)}
           hrefLang={l.codice}
           lang={l.codice}
           title={l.nome}
@@ -33,7 +35,7 @@ function SelettoreLingua() {
           onClick={(e) => {
             if (l.codice === attuale) return
             e.preventDefault()
-            window.location.href = l.home + window.location.search
+            window.location.href = pathEquivalente(pagina, l.codice) + window.location.search
           }}
           className={`rounded-full px-2 py-1 uppercase transition ${l.codice === attuale ? 'bg-white text-ink' : 'text-white/70 hover:text-lime'}`}
         >
@@ -44,11 +46,12 @@ function SelettoreLingua() {
   )
 }
 
-function Header({ home }: { home: boolean }) {
+function Header({ pagina }: { pagina: Pagina }) {
+  const home = pagina.tipo === 'home'
   const t = useT()
   const lingua = useLingua()
   const homePath = LINGUE.find((l) => l.codice === lingua)!.home
-  const a = (h: string) => (home ? h : `/${h}`)
+  const a = (h: string) => (home ? h : `${homePath}${h}`)
   return (
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
       <a href={homePath} className="font-display text-xl font-bold tracking-tight" aria-label={t.header.brandAria}>
@@ -57,7 +60,7 @@ function Header({ home }: { home: boolean }) {
       </a>
       <nav aria-label={t.header.navAria} className="hidden items-center gap-6 text-sm text-white/70 md:flex">
         <a href="#calcolatore" className="hover:text-lime">{t.header.calcolatore}</a>
-        <a href="/stipendio-netto/" className="hover:text-lime">{t.header.nettoPerRal}</a>
+        <a href={indiceRalPer(lingua)} className="hover:text-lime">{t.header.nettoPerRal}</a>
         <a href="/ral-per-netto/" className="hover:text-lime">{t.header.nettoALordo}</a>
         <a href={a('#faq')} className="hover:text-lime">{t.header.faq}</a>
       </nav>
@@ -65,7 +68,7 @@ function Header({ home }: { home: boolean }) {
         <span className="hidden rounded-full border border-lime/40 bg-lime/10 px-3 py-1 text-xs font-semibold whitespace-nowrap text-lime sm:inline-block">
           {t.header.badge(ANNO)}
         </span>
-        <SelettoreLingua />
+        <SelettoreLingua pagina={pagina} />
       </div>
     </header>
   )
@@ -113,7 +116,7 @@ function Footer() {
         </div>
         <nav aria-label={t.footer.navAria} className="flex flex-col gap-2 md:items-end">
           <a href={homePath} className="hover:text-lime">{t.footer.calcola}</a>
-          <a href="/stipendio-netto/" className="hover:text-lime">{t.footer.tabellaRal}</a>
+          <a href={indiceRalPer(lingua)} className="hover:text-lime">{t.footer.tabellaRal}</a>
           <a href="/ral-per-netto/" className="hover:text-lime">{t.footer.ralPerNetto}</a>
           <a href={`${homePath}#faq`} className="hover:text-lime">{t.footer.faq}</a>
           <a href="/privacy/" className="hover:text-lime">{t.footer.privacy}</a>
@@ -131,7 +134,7 @@ function Footer() {
 export default function App({ pagina = { tipo: 'home' }, lingua = 'it' }: { pagina?: Pagina; lingua?: Lingua }) {
   return (
     <LinguaContext.Provider value={lingua}>
-      <Contenuto pagina={lingua === 'it' ? pagina : { tipo: 'home' }} />
+      <Contenuto pagina={lingua === 'it' || (lingua === 'en' && (pagina.tipo === 'ral' || pagina.tipo === 'indice-ral')) ? pagina : { tipo: 'home' }} />
     </LinguaContext.Provider>
   )
 }
@@ -200,15 +203,15 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
       <a href="#calcolatore" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:text-ink">
         {t.app.salta}
       </a>
-      <Header home={home} />
-      {!home && <Breadcrumb pagina={pagina} />}
+      <Header pagina={pagina} />
+      {!home && (estera ? <BreadcrumbEn pagina={pagina} /> : <Breadcrumb pagina={pagina} />)}
       <main>
         {home && <Hero />}
-        {pagina.tipo === 'ral' && <RalHero ral={pagina.ral} />}
+        {pagina.tipo === 'ral' && (estera ? <RalHeroEn ral={pagina.ral} /> : <RalHero ral={pagina.ral} />)}
         {pagina.tipo === 'netto' && <NettoHero netto={pagina.netto} />}
-        {pagina.tipo === 'indice-ral' && <IndiceRal />}
+        {pagina.tipo === 'indice-ral' && (estera ? <IndiceRalEn /> : <IndiceRal />)}
         {pagina.tipo === 'indice-netto' && <IndiceNetto />}
-        {pagina.tipo === 'ral' && <RalDettaglio ral={pagina.ral} />}
+        {pagina.tipo === 'ral' && (estera ? <RalDettaglioEn ral={pagina.ral} /> : <RalDettaglio ral={pagina.ral} />)}
         {!home && (
           <h2 className="mx-auto max-w-6xl px-5 pb-6 text-2xl font-bold tracking-tight md:text-3xl">
             {t.app.calcolaEsatto}
@@ -228,7 +231,7 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
         {pagina.tipo !== 'ral' && <Breakdown risultato={risultato} input={input} />}
         {home && <VibeCheck risultato={risultato} mensilita={input.mensilita} />}
         {home && <RalTable input={input} ralAttuale={risultato.ral} onSeleziona={selezionaRal} />}
-        {pagina.tipo === 'ral' && <RalFondo ral={pagina.ral} />}
+        {pagina.tipo === 'ral' && (estera ? <RalFondoEn ral={pagina.ral} /> : <RalFondo ral={pagina.ral} />)}
         {pagina.tipo === 'netto' && <NettoFondo netto={pagina.netto} />}
         <LinkPopolari />
         {home && estera && <Glossario />}

@@ -4,7 +4,8 @@
  */
 import type { ReactNode } from 'react'
 import { ANNO } from '../lib/stipendio'
-import { useT } from '../i18n'
+import { useLingua, useT } from '../i18n'
+import { indiceRalPer, pathRalPer } from '../i18n/percorsi'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
 import {
   IPOTESI,
@@ -45,11 +46,11 @@ export function Breadcrumb({ pagina }: { pagina: Pagina }) {
   )
 }
 
-function Box({ children }: { children: ReactNode }) {
+export function Box({ children }: { children: ReactNode }) {
   return <div className="glass mt-8 overflow-x-auto">{children}</div>
 }
 
-function Sezione({ id, titolo, sottotitolo, children }: { id: string; titolo: string; sottotitolo?: ReactNode; children: ReactNode }) {
+export function Sezione({ id, titolo, sottotitolo, children }: { id: string; titolo: string; sottotitolo?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`titolo-${id}`} className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-16">
       <h2 id={`titolo-${id}`} className="text-2xl font-bold tracking-tight md:text-3xl">{titolo}</h2>
@@ -59,10 +60,10 @@ function Sezione({ id, titolo, sottotitolo, children }: { id: string; titolo: st
   )
 }
 
-const th = 'px-5 py-3.5 font-medium'
-const td = 'px-5 py-3 tabular-nums'
+export const th = 'px-5 py-3.5 font-medium'
+export const td = 'px-5 py-3 tabular-nums'
 
-function HeroRisposta({ h1, risposta, sotto, chip }: { h1: string; risposta: ReactNode; sotto: ReactNode; chip: ReactNode }) {
+export function HeroRisposta({ h1, risposta, sotto, chip }: { h1: string; risposta: ReactNode; sotto: ReactNode; chip: ReactNode }) {
   return (
     <section className="mx-auto max-w-6xl px-5 pt-6 pb-10">
       <h1 className="max-w-4xl text-3xl leading-tight font-bold tracking-tight md:text-5xl">{h1}</h1>
@@ -75,7 +76,7 @@ function HeroRisposta({ h1, risposta, sotto, chip }: { h1: string; risposta: Rea
   )
 }
 
-function Chip({ valore, etichetta, forte }: { valore: string; etichetta: string; forte?: boolean }) {
+export function Chip({ valore, etichetta, forte }: { valore: string; etichetta: string; forte?: boolean }) {
   return (
     <div className={`rounded-2xl border px-4 py-3 ${forte ? 'border-lime bg-lime/10' : 'border-line bg-white/[0.03]'}`}>
       <p className={`font-display text-2xl font-bold tabular-nums md:text-3xl ${forte ? 'text-lime' : ''}`}>{valore}</p>
@@ -104,7 +105,7 @@ export function ListaFaq({ faq, titolo = 'Domande frequenti 🤔' }: { faq: Faq[
 }
 
 /** Link interni a pagine vicine o popolari */
-function Collegamenti({ titolo, link }: { titolo: string; link: { href: string; testo: string; attivo?: boolean }[] }) {
+export function Collegamenti({ titolo, link }: { titolo: string; link: { href: string; testo: string; attivo?: boolean }[] }) {
   return (
     <Sezione id="collegamenti" titolo={titolo}>
       <ul className="mt-6 flex flex-wrap gap-2">
@@ -124,7 +125,7 @@ function Collegamenti({ titolo, link }: { titolo: string; link: { href: string; 
   )
 }
 
-function vicine<T extends number>(lista: T[], valore: T, quante: number) {
+export function vicine<T extends number>(lista: T[], valore: T, quante: number) {
   const i = lista.indexOf(valore)
   const da = Math.max(0, Math.min(i - quante, lista.length - 2 * quante - 1))
   return lista.slice(da, da + 2 * quante + 1)
@@ -422,6 +423,9 @@ export function IndiceNetto() {
 /** Link alle pagine più cercate: in fondo a ogni pagina, per il crawling e la navigazione */
 export function LinkPopolari() {
   const t = useT().popolari
+  const lingua = useLingua()
+  // In inglese le pagine per RAL sono tradotte; quelle netto → lordo (e tutte in es/de) restano in italiano
+  const ralIt = lingua !== 'it' && lingua !== 'en'
   return (
     <section aria-labelledby="titolo-popolari" className="mx-auto max-w-6xl px-5 pb-16">
       <h2 id="titolo-popolari" className="text-2xl font-bold tracking-tight md:text-3xl">{t.titolo}</h2>
@@ -432,12 +436,12 @@ export function LinkPopolari() {
           <ul className="flex flex-wrap gap-2">
             {RAL_POPOLARI.map((x) => (
               <li key={x}>
-                <a href={pathRal(x)} hrefLang={t.nota ? 'it' : undefined} className="inline-block rounded-full border border-line bg-white/5 px-3 py-1.5 text-sm text-white/80 transition hover:border-lime hover:text-lime">
+                <a href={pathRalPer(lingua, x)} hrefLang={ralIt ? 'it' : undefined} className="inline-block rounded-full border border-line bg-white/5 px-3 py-1.5 text-sm text-white/80 transition hover:border-lime hover:text-lime">
                   {t.kLordi(formatNumero(x / 1000))}
                 </a>
               </li>
             ))}
-            <li><a href={PATH_INDICE_RAL} className="inline-block px-3 py-1.5 text-sm font-semibold text-lime">{t.tutte}</a></li>
+            <li><a href={indiceRalPer(lingua)} className="inline-block px-3 py-1.5 text-sm font-semibold text-lime">{t.tutte}</a></li>
           </ul>
         </div>
         <div>
