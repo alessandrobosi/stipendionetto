@@ -2,15 +2,19 @@
  * Motore di calcolo dello stipendio netto per lavoratori dipendenti, anno 2026.
  *
  * Fonti normative principali (da verificare a ogni Legge di Bilancio):
- * - IRPEF 3 scaglioni, art. 11 TUIR come modificato dalla L. di Bilancio 2026 (23% / 33% / 43%)
+ * - IRPEF 3 scaglioni, art. 11 TUIR come modificato dalla L. 199/2025 art. 1 c. 3 (23% / 33% / 43%)
  * - Detrazioni lavoro dipendente, art. 13 TUIR
  * - Cuneo fiscale strutturale, L. 207/2024 art. 1 c. 4-9 (somma esente + ulteriore detrazione)
  * - Trattamento integrativo, DL 3/2020
  * - Detrazioni familiari, art. 12 TUIR (figli 21-29 anni, coniuge, altri familiari)
+ * - INPS: soglia aliquota aggiuntiva 1% a 56.224 € (circolare INPS n. 6 del 30/01/2026)
+ * - Addizionali regionali: tabelle MEF 2026, vedi regioni.ts
  *
  * È una stima: non considera CCNL specifici, altri redditi, oneri deducibili/detraibili, conguagli.
  */
-import { REGIONI, type Scaglione } from './regioni'
+import { REGIONI, addizionaleRegionale, impostaProgressiva, type Scaglione } from './regioni'
+
+export { impostaProgressiva }
 
 export type Contratto = 'indeterminato' | 'determinato'
 
@@ -69,7 +73,7 @@ export const IRPEF_2026: Scaglione[] = [
 export const INPS = {
   aliquota: 9.19,
   aliquotaApprendista: 5.84,
-  /** Prima fascia di retribuzione pensionabile: sopra si paga l'1% in più (stima 2026) */
+  /** Prima fascia di retribuzione pensionabile 2026: sopra si paga l'1% in più (circ. INPS 6/2026) */
   sogliaAggiuntiva: 56_224,
   aliquotaAggiuntiva: 1,
 }
@@ -91,18 +95,6 @@ export const DEFAULT_INPUT: InputStipendio = {
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
-
-/** Imposta progressiva per scaglioni; le aliquote sono in percentuale */
-export function impostaProgressiva(reddito: number, scaglioni: Scaglione[]): number {
-  let imposta = 0
-  let precedente = 0
-  for (const [limite, aliquota] of scaglioni) {
-    if (reddito <= precedente) break
-    imposta += ((Math.min(reddito, limite) - precedente) * aliquota) / 100
-    precedente = limite
-  }
-  return imposta
-}
 
 export function contributiInps(ral: number, apprendista: boolean): number {
   const base = (ral * (apprendista ? INPS.aliquotaApprendista : INPS.aliquota)) / 100
@@ -200,7 +192,7 @@ export function calcolaStipendio(input: InputStipendio): RisultatoStipendio {
 
   // Le addizionali si pagano solo se c'è IRPEF netta dovuta
   const regione = REGIONI[input.regione] ?? REGIONI.lombardia
-  const addReg = irpefNetta > 0 ? impostaProgressiva(imponibile, regione.scaglioni) : 0
+  const addReg = irpefNetta > 0 ? addizionaleRegionale(imponibile, regione) : 0
   const addCom = irpefNetta > 0 ? (imponibile * Math.max(0, input.addizionaleComunale)) / 100 : 0
 
   const bonusCuneo = sommaEsenteCuneo(imponibile)
