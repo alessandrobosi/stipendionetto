@@ -1,4 +1,5 @@
 import { taxFreedomDay } from './vibe'
+import { REGIONI, addizionaleRegionale } from './regioni'
 import { leggiStatoUrl, scriviStatoUrl } from './urlState'
 import { describe, expect, it } from 'vitest'
 import {
@@ -99,5 +100,40 @@ describe('taxFreedomDay', () => {
     expect(d.getUTCFullYear()).toBe(2026)
     expect(d.getUTCMonth()).toBeGreaterThanOrEqual(1)
     expect(d.getUTCMonth()).toBeLessThanOrEqual(4)
+  })
+})
+
+describe('addizionali regionali 2026 (tabelle MEF)', () => {
+  const add = (id: string, r: number) => addizionaleRegionale(r, REGIONI[id])
+
+  it('Lazio: 1,73% sull\'intero reddito fino a 28.000 €, poi scaglioni con detrazione di 60 €', () => {
+    expect(add('lazio', 28_000)).toBeCloseTo(484.4)
+    expect(add('lazio', 29_000)).toBeCloseTo(259.5 + 466.2 - 60)
+  })
+
+  it('Friuli: 1,23% sull\'intero reddito oltre 15.000 €', () => {
+    expect(add('friuli', 15_000)).toBeCloseTo(105)
+    expect(add('friuli', 20_000)).toBeCloseTo(246)
+  })
+
+  it('Trento e Valle d\'Aosta esentano i redditi bassi', () => {
+    expect(add('trento', 30_000)).toBe(0)
+    expect(add('trento', 40_000)).toBeCloseTo(492)
+    expect(add('valledaosta', 15_000)).toBe(0)
+    expect(add('valledaosta', 20_000)).toBeCloseTo(246)
+  })
+
+  it('Bolzano: detrazione di 430,50 € fino a 90.000 €', () => {
+    expect(add('bolzano', 30_000)).toBe(0)
+    expect(add('bolzano', 40_000)).toBeCloseTo(492 - 430.5)
+  })
+
+  it('Umbria: 1,23% fino a 28.000 €, detrazione di 150 € fino a 50.000 €', () => {
+    expect(add('umbria', 20_000)).toBeCloseTo(246)
+    expect(add('umbria', 30_000)).toBeCloseTo(259.5 + 392.6 + 62.4 - 150)
+  })
+
+  it('Campania: scaglioni 2026', () => {
+    expect(add('campania', 30_000)).toBeCloseTo(259.5 + 384.8 + 64)
   })
 })

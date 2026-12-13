@@ -50,7 +50,7 @@ export const FAQ: Faq[] = [
   {
     domanda: 'Quanto pesano le addizionali regionali e comunali?',
     risposta:
-      'L\'addizionale regionale va di solito dall\'1,23% a poco più del 3% dell\'imponibile, a seconda della regione e del reddito. Quella comunale arriva al massimo allo 0,8% (0,9% a Roma). Non si pagano se, dopo le detrazioni, l\'IRPEF dovuta è zero.',
+      'L\'addizionale regionale nel 2026 va dall\'1,23% al 3,63% dell\'imponibile, a seconda della regione e del reddito, e alcune regioni (come Trento e Valle d\'Aosta) esentano i redditi bassi. Quella comunale arriva al massimo allo 0,8% (0,9% a Roma). Non si pagano se, dopo le detrazioni, l\'IRPEF dovuta è zero.',
   },
   {
     domanda: 'Che RAL devo chiedere per avere un certo netto al mese?',
