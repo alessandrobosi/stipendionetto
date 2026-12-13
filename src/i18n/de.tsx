@@ -1,8 +1,11 @@
 import { DEFAULT_INPUT, calcolaStipendio } from '../lib/stipendio'
 import { formatEuro } from '../lib/format'
 import type { Testi } from './it'
+import type { RegimeRientro } from '../lib/rientro'
 
 const netto = (ral: number) => formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral }).nettoMensile)
+const nettoRc = (ral: number, rientro: RegimeRientro = 'no') =>
+  formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral, rientro }).nettoMensile)
 
 export const de: Testi = {
   meta: {
@@ -100,6 +103,20 @@ export const de: Testi = {
     comunale: 'Gemeindezuschlag',
     welfare: 'Welfare / Benefits',
     welfareHint: '€/Jahr',
+    rientro: '✈️ Impatriati-Regelung (Zuzug nach Italien)',
+    rientroHint: 'Hast du deinen steuerlichen Wohnsitz aus dem Ausland nach Italien verlegt?',
+    rientroOpzioni: {
+      no: 'Nein, normale Regeln',
+      nuovo: 'Zuzug ab 2024 · 50% steuerpflichtig',
+      nuovoFigli: 'Ab 2024 mit minderjährigem Kind · 40% steuerpflichtig',
+      previgente: 'Zuzug bis 2023 · 30% steuerpflichtig (10% im Süden)',
+      previgenteProroga: 'Bis 2023, Verlängerung Jahr 6-10 · 50% steuerpflichtig',
+      previgenteProroga3: 'Verlängerung mit 3+ minderjährigen Kindern · 10% steuerpflichtig',
+    },
+    rientroNota: (pct, nuovo) =>
+      nuovo
+        ? `IRPEF und Zuschläge nur auf ${pct}% des Arbeitseinkommens (bis 600.000 €), für 5 Jahre. INPS-Beiträge bleiben voll. Voraussetzungen: 3 Jahre steuerlicher Wohnsitz im Ausland (6-7, wenn du beim selben Arbeitgeber oder Konzern bleibst), Verpflichtung, 4 Jahre zu bleiben, und hohe Qualifikation.`
+        : `IRPEF und Zuschläge nur auf ${pct}% des Arbeitseinkommens. INPS-Beiträge bleiben voll. Das ist die alte Regelung: Sie gilt nur, wenn du bis Ende 2023 umgezogen bist.`,
     diminuisci: (x) => `${x} verringern`,
     aumenta: (x) => `${x} erhöhen`,
   },
@@ -151,6 +168,9 @@ export const de: Testi = {
     inpsCarico: 'Deine INPS-Sozialbeiträge',
     inpsNota: (aliquota, soglia) => `${aliquota} vom Brutto${soglia ? ' + 1 % über ' + soglia : ''}`,
     imponibile: 'Zu versteuerndes Einkommen',
+    quotaRientro: 'Steuerfreier Anteil Impatriati',
+    quotaRientroNota: (pct) => `Nur ${pct}% des Arbeitseinkommens werden besteuert`,
+    imponibileIrpef: 'Bemessungsgrundlage IRPEF',
     irpefLorda: 'IRPEF brutto',
     irpefLordaNota: '23 % bis 28.000 € · 33 % bis 50.000 € · 43 % darüber',
     detrazioneLavoro: 'Abzug für Arbeitnehmer',
@@ -245,8 +265,7 @@ export const de: Testi = {
       },
       {
         domanda: 'Ist die Impatriati-Regelung (Steuervorteil für Zuzügler nach Italien) berücksichtigt?',
-        risposta:
-          'Nein. Die Impatriati-Regelung (Gesetzesdekret 209/2023) kann einen Teil des Arbeitseinkommens steuerfrei stellen, wenn du deinen steuerlichen Wohnsitz nach Italien verlegst und bestimmte Voraussetzungen zu früherem Wohnsitz, Qualifikation und Aufenthaltsdauer erfüllst. Der Rechner wendet die normalen Regeln an: Wenn du die Voraussetzungen erfüllst, ist dein Netto höher. Frag deinen Arbeitgeber oder einen Steuerberater.',
+        risposta: `Ja: Öffne "Familie, Ausbildung und weitere Details" und wähle deinen Fall unter "Impatriati-Regelung". Wenn du deinen steuerlichen Wohnsitz 2024 oder später nach Italien verlegt hast (Gesetzesdekret 209/2023, Art. 5), werden nur 50% des Arbeitseinkommens besteuert, oder 40%, wenn du mit einem minderjährigen Kind gekommen bist oder während der Regelung ein Kind geboren oder adoptiert wird, bis 600.000 Euro im Jahr und für 5 Jahre. Voraussetzungen: kein steuerlicher Wohnsitz in Italien in den 3 Jahren davor (6 oder 7, wenn du beim selben Arbeitgeber oder Konzern bleibst), Verpflichtung, 4 Jahre zu bleiben, Arbeit überwiegend in Italien und hohe Qualifikation. Die INPS-Beiträge werden auf das volle Gehalt gezahlt; IRPEF sowie regionaler und kommunaler Zuschlag werden auf das reduzierte Einkommen berechnet. Beispiel: Bei 60.000 Euro brutto in der Lombardei und 13 Gehältern steigt das Netto von etwa ${nettoRc(60_000)} auf ${nettoRc(60_000, 'nuovo')} im Monat. Bei sehr niedrigen Einkommen kann durch die geringere Brutto-IRPEF der Trattamento integrativo wegfallen, der Vorteil lohnt sich also erst ab etwa 15.000-20.000 Euro. Wer bis 2023 umgezogen ist, fällt unter die alte Regelung (Gesetzesdekret 147/2015) mit eigenen Prozentsätzen, die der Rechner ebenfalls kennt.`,
       },
       {
         domanda: 'Welche Region soll ich wählen?',

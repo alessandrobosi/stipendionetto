@@ -1,8 +1,11 @@
 import { DEFAULT_INPUT, calcolaStipendio } from '../lib/stipendio'
 import { formatEuro } from '../lib/format'
 import type { Testi } from './it'
+import type { RegimeRientro } from '../lib/rientro'
 
 const netto = (ral: number) => formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral }).nettoMensile)
+const nettoRc = (ral: number, rientro: RegimeRientro = 'no') =>
+  formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral, rientro }).nettoMensile)
 
 export const es: Testi = {
   meta: {
@@ -100,6 +103,20 @@ export const es: Testi = {
     comunale: 'Recargo municipal',
     welfare: 'Welfare / beneficios',
     welfareHint: '€/año',
+    rientro: '✈️ Régimen de impatriados (rientro dei cervelli)',
+    rientroHint: '¿Has trasladado tu residencia fiscal a Italia desde el extranjero?',
+    rientroOpzioni: {
+      no: 'No, reglas ordinarias',
+      nuovo: 'Llegada desde 2024 · tributa el 50%',
+      nuovoFigli: 'Desde 2024 con hijo menor · tributa el 40%',
+      previgente: 'Llegada hasta 2023 · tributa el 30% (10% en el Sur)',
+      previgenteProroga: 'Hasta 2023, prórroga años 6-10 · tributa el 50%',
+      previgenteProroga3: 'Prórroga con 3+ hijos menores · tributa el 10%',
+    },
+    rientroNota: (pct, nuovo) =>
+      nuovo
+        ? `IRPEF y recargos solo sobre el ${pct}% de los ingresos del trabajo (hasta 600.000 €), durante 5 años. Las cotizaciones INPS se pagan completas. Requisitos: 3 años de residencia fiscal en el extranjero (6-7 si sigues con la misma empresa o grupo), compromiso de quedarte 4 años y alta cualificación.`
+        : `IRPEF y recargos solo sobre el ${pct}% de los ingresos del trabajo. Las cotizaciones INPS se pagan completas. Es el régimen anterior: solo vale si te trasladaste antes de que acabara 2023.`,
     diminuisci: (x) => `Reducir ${x}`,
     aumenta: (x) => `Aumentar ${x}`,
   },
@@ -151,6 +168,9 @@ export const es: Testi = {
     inpsCarico: 'Tus cotizaciones INPS',
     inpsNota: (aliquota, soglia) => `${aliquota} del bruto${soglia ? ' + 1% por encima de ' + soglia : ''}`,
     imponibile: 'Base imponible',
+    quotaRientro: 'Parte exenta por régimen de impatriados',
+    quotaRientroNota: (pct) => `Solo tributa el ${pct}% de los ingresos del trabajo`,
+    imponibileIrpef: 'Base imponible del IRPEF',
     irpefLorda: 'IRPEF bruto',
     irpefLordaNota: '23% hasta 28.000 € · 33% hasta 50.000 € · 43% por encima',
     detrazioneLavoro: 'Deducción por trabajo asalariado',
@@ -245,8 +265,7 @@ export const es: Testi = {
       },
       {
         domanda: '¿Incluye el régimen de impatriados (ventaja fiscal para quien se traslada a Italia)?',
-        risposta:
-          'No. El régimen de impatriati (Decreto Legislativo 209/2023) puede dejar exenta una parte de los ingresos del trabajo de quien traslada su residencia fiscal a Italia y cumple ciertos requisitos de residencia previa, cualificación y permanencia. La calculadora aplica las reglas ordinarias: si tienes derecho, tu neto será más alto. Pregunta a tu empresa o a un asesor fiscal.',
+        risposta: `Sí: abre "Familia, aprendizaje y otros detalles" y elige tu caso en "Régimen de impatriados". Si trasladaste tu residencia fiscal a Italia en 2024 o después (Decreto Legislativo 209/2023, art. 5), solo tributa el 50% de los ingresos del trabajo, o el 40% si llegaste con un hijo menor o nace o adoptas uno durante el régimen, hasta 600.000 euros al año y durante 5 años. Requisitos: no haber sido residente fiscal en Italia en los 3 años anteriores (6 o 7 si sigues con la misma empresa o grupo), comprometerte a quedarte 4 años, trabajar sobre todo en Italia y tener alta cualificación. Las cotizaciones INPS se pagan sobre todo el salario; el IRPEF y los recargos regional y municipal se calculan sobre la renta reducida. Ejemplo: con 60.000 euros brutos en Lombardía y 13 pagas, el neto pasa de unos ${nettoRc(60_000)} a ${nettoRc(60_000, 'nuovo')} al mes. Con ingresos muy bajos, al reducirse el IRPEF bruto se puede perder el trattamento integrativo, así que el régimen compensa de verdad a partir de unos 15.000-20.000 euros. Si llegaste hasta 2023 se aplica el régimen anterior (Decreto Legislativo 147/2015), con sus propios porcentajes, también disponible en la calculadora.`,
       },
       {
         domanda: '¿Qué región debo elegir?',
