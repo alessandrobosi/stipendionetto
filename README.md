@@ -39,7 +39,10 @@ npm run preview   # anteprima della build
 
 - Title, description, Open Graph e schema `WebApplication` in `index.html`; schema `FAQPage` aggiunto in build.
 - L'HTML è prerenderizzato: anche i crawler che non eseguono JavaScript (molti bot AI) leggono tutti i contenuti.
-- `llms.txt` riassume regole e pagine per i motori generativi.
+- `llms.txt` riassume regole e pagine per i motori generativi, con le tabelle complete netto per RAL e RAL per netto.
+- **Pagine programmatiche** (`src/lib/pagine.ts`, `src/components/PagineSeo.tsx`): `/stipendio-netto/{RAL}` (ogni 1.000 € da 10.000 a 100.000, poi ogni 5.000 € fino a 200.000) e `/ral-per-netto/{netto}` (ogni 100 € da 1.000 a 5.000), più gli indici `/stipendio-netto/` e `/ral-per-netto/`. Ognuna ha title, description, canonical e JSON-LD propri (FAQPage, BreadcrumbList, WebPage) e una risposta diretta in apertura.
+- `scripts/prerender.mjs` genera un file HTML per pagina, `sitemap.xml` (con `lastmod`) e `404.html`.
+- `robots.txt` consente esplicitamente i crawler AI (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended...). La chiave IndexNow è in `public/a6c6cccabdaa4f4ac65a8b2dddbeb53a.txt`.
 
 ## Da fare prima del lancio
 
