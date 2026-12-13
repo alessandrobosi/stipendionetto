@@ -54,6 +54,12 @@ export const en: Testi = {
     privacy: 'Privacy policy (Italian)',
     cookie: 'Cookie policy: zero cookies 🍪🚫',
     fattoIn: (a) => `Made in Italy 🇮🇹 · ${a}`,
+    caffe: 'Buy me a coffee ☕',
+  },
+  supporto: {
+    titolo: 'Found this useful?',
+    testo: 'This site is free and ad-free. If it saved you some time, you can buy me a coffee: it helps keep it up to date and without ads.',
+    cta: 'Buy me a coffee',
   },
   app: {
     salta: 'Skip to calculator',
