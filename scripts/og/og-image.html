@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Sorgente di public/og-image.png. Rigenera con:
+  google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot=public/og-image.png scripts/og/og-image.html -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root{--ink:#07070b;--lime:#c6ff3d;--violet:#8b5cf6;--pink:#ff4fd8;--cyan:#3de8ff;--muted:#a1a1b5}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{background:var(--ink);color:#fff;font-family:Inter,sans-serif;position:relative;
+    background-image:
+      radial-gradient(900px 600px at 0% -15%, #8b5cf655, transparent 60%),
+      radial-gradient(800px 560px at 105% 0%, #ff4fd838, transparent 60%),
+      radial-gradient(700px 480px at 55% 125%, #c6ff3d26, transparent 60%);}
+  .grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 75%)}
+  .wrap{position:absolute;inset:0;padding:64px 72px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:16px;font-family:"Space Grotesk";font-weight:700;font-size:30px;letter-spacing:-.5px}
+  .logo{width:56px;height:56px;border-radius:16px;background:#07070b;border:2px solid #c6ff3d55;display:grid;place-items:center;color:var(--lime);font-family:"Arial Black",Arial;font-weight:900;font-size:34px;box-shadow:0 0 32px #c6ff3d55}
+  .pill{margin-left:auto;font-family:"Space Grotesk";font-weight:700;font-size:22px;padding:10px 20px;border-radius:999px;background:var(--lime);color:var(--ink);box-shadow:0 0 36px #c6ff3d88}
+  h1{font-family:"Space Grotesk";font-weight:700;font-size:96px;line-height:1;letter-spacing:-3px;margin-top:58px}
+  .neon{background:linear-gradient(90deg,var(--lime),var(--cyan) 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:26px;font-size:30px;color:#d6d6e2;font-weight:500}
+  .chips{margin-top:auto;display:flex;gap:14px}
+  .chip{font-size:22px;font-weight:600;padding:12px 22px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0d;color:#e9e9f2}
+  .chip b{color:var(--lime);font-weight:600}
+  .url{position:absolute;right:72px;bottom:72px;font-size:22px;color:var(--muted);font-weight:500}
+</style></head>
+<body>
+  <div class="grid"></div>
+  <div class="wrap">
+    <div class="brand"><div class="logo">€</div>StipendioNetto<span class="pill">2026</span></div>
+    <h1>Da lordo a netto<br><span class="neon">in 3 secondi.</span></h1>
+    <p class="sub">IRPEF, INPS, addizionali e cuneo fiscale. Gratis, senza pubblicità.</p>
+    <div class="chips">
+      <span class="chip"><b>→</b> Lordo a netto</span>
+      <span class="chip"><b>←</b> Netto a lordo</span>
+      <span class="chip"><b>✦</b> Vibe check</span>
+    </div>
+  </div>
+</body></html>
