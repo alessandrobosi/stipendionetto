@@ -166,6 +166,29 @@ ${tabellaStipendi('Cosa cercano', 'Verso del calcolo', cv, (c) => (c.verso === '
     "SELECT visita, SUM(nome = 'calcolo') calcoli, COUNT(*) azioni FROM eventi WHERE ts >= ? AND visita IS NOT NULL GROUP BY visita",
     da,
   )
+  // Provenienza e zona per visita (la prima provenienza esterna della visita; "interno" non conta)
+  const fonti = await q(
+    db,
+    "SELECT fonte, COUNT(*) n FROM (SELECT visita, COALESCE(MAX(CASE WHEN provenienza NOT IN ('', 'interno') THEN provenienza END), 'sconosciuta') fonte FROM eventi WHERE ts >= ? AND visita IS NOT NULL GROUP BY visita) GROUP BY fonte ORDER BY n DESC LIMIT 30",
+    da,
+  )
+  const nomeFonte = (f: string) => {
+    if (f === 'diretto') return 'Diretto (link copiato, app come WhatsApp/Instagram, preferiti)'
+    if (f === 'sconosciuta') return 'Sconosciuta (dati prima di questa funzione)'
+    if (f.startsWith('utm:')) return `Campagna: ${f.slice(4)}`
+    if (/(^|\.)google\./.test(f)) return `Google (${f})`
+    if (/bing\.com|duckduckgo|ecosia|yahoo|qwant/.test(f)) return `Motore di ricerca (${f})`
+    if (/chatgpt|openai|perplexity|claude\.ai|gemini|copilot/.test(f)) return `Assistente AI (${f})`
+    if (/facebook|instagram|t\.co$|x\.com|twitter|linkedin|reddit|tiktok|threads/.test(f)) return `Social (${f})`
+    return f
+  }
+  const righeFonti = fonti.map((r) => ({ fonte: nomeFonte(String(r.fonte)), n: r.n }))
+  const zone = await q(
+    db,
+    "SELECT zona, COUNT(*) n FROM (SELECT visita, MAX(paese) || CASE WHEN MAX(area) IS NOT NULL AND MAX(area) <> '' THEN ' · ' || MAX(area) ELSE '' END zona FROM eventi WHERE ts >= ? AND visita IS NOT NULL GROUP BY visita) GROUP BY zona ORDER BY n DESC LIMIT 25",
+    da,
+  )
+
   const conCalcolo = perVisita.filter((r) => Number(r.calcoli) > 0)
   const calcoliPerVisita = conCalcolo.map((r) => Number(r.calcoli))
   const azioniPerVisita = perVisita.map((r) => Number(r.azioni))
@@ -192,6 +215,8 @@ ${tabellaStipendi('Cosa cercano', 'Verso del calcolo', cv, (c) => (c.verso === '
   )
     .map(([t, v]) => `<div><small>${t}</small><b>${v}</b></div>`)
     .join('')}</div></section>
+${tabella('Da dove arrivano', ['Provenienza', 'Visite'], righeFonti as unknown as Riga[], ['fonte'], 'Solo il nome del sito da cui arriva il visitatore, mai l\u2019indirizzo completo. Molte app (WhatsApp, Telegram, Instagram) non dicono da dove arriva il link e risultano come Diretto.')}
+${tabella('Zona', ['Paese · regione', 'Visite'], zone, ['zona'], 'Zona approssimativa ricavata da Cloudflare dalla connessione, senza salvare l\u2019indirizzo IP.')}
 ${tabella('Quanti cambi fa ogni visita', ['Calcoli nella visita', 'Visite'], righeCambi as unknown as Riga[], ['fascia'], 'Solo visite con almeno un calcolo.')}`
 
   const quanti = (nome: string) => Number(perNome.find((r) => r.nome === nome)?.n ?? 0)

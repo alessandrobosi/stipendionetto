@@ -31,6 +31,25 @@ function leggiVisita(): string {
 }
 const VISITA = leggiVisita()
 
+/**
+ * Da dove arriva la visita: solo il nome del sito di provenienza (es. "google", "whatsapp"), mai l'indirizzo completo,
+ * oppure utm_source se il link lo indica. "interno" = arriva da un'altra pagina di questo sito, "diretto" = nessuna provenienza.
+ */
+function leggiProvenienza(): string {
+  if (typeof window === 'undefined') return ''
+  try {
+    const utm = new URLSearchParams(window.location.search).get('utm_source')
+    if (utm) return `utm:${utm.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 30)}`
+    if (!document.referrer) return 'diretto'
+    const host = new URL(document.referrer).hostname.replace(/^(www|m|l|lm|mobile)\./, '')
+    if (host === window.location.hostname.replace(/^www\./, '')) return 'interno'
+    return host.slice(0, 60)
+  } catch {
+    return ''
+  }
+}
+const PROVENIENZA = leggiProvenienza()
+
 /** Indirizzo interno con il codice della visita, per non contare come nuova visita il passaggio a un'altra pagina */
 export function conVisita(url: string): string {
   if (!attivo()) return url
@@ -65,6 +84,7 @@ export function traccia(nome: string, etichetta = '', destinazione = '', dati?: 
       l: pulisci(etichetta),
       t: pulisci(destinazione),
       v: VISITA,
+      r: PROVENIENZA,
       p: window.location.pathname.slice(0, MAX),
       lg: document.documentElement.lang.slice(0, 5),
       m: window.innerWidth < 768 ? 'mobile' : 'desktop',
