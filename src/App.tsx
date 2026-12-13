@@ -70,6 +70,8 @@ function Footer() {
           <a href="#calcolatore" className="hover:text-lime">Calcola il netto</a>
           <a href="#tabella" className="hover:text-lime">Tabella netto per RAL</a>
           <a href="#faq" className="hover:text-lime">Domande frequenti</a>
+          <a href="/privacy/" className="hover:text-lime">Privacy policy</a>
+          <a href="/privacy/#cookie" className="hover:text-lime">Cookie policy: zero cookie 🍪🚫</a>
           <span>Fatto in Italia 🇮🇹 · {ANNO}</span>
         </nav>
       </div>
