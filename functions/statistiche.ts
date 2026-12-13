@@ -31,7 +31,7 @@ function autorizzato(request: Request, password: string): boolean {
   }
 }
 
-type Calcolo = { verso: string; ral: number; netto: number | null; mensilita: number | null; regione: string; contratto: string; apprendista: number; anno_parziale: number; figli: number | null; coniuge: number; welfare: number; rientro: string }
+type Calcolo = { visita: string | null; verso: string; ral: number; netto: number | null; mensilita: number | null; regione: string; contratto: string; apprendista: number; anno_parziale: number; figli: number | null; coniuge: number; welfare: number; rientro: string }
 
 const euro = (n: number) => `${Math.round(n).toLocaleString('it-IT')} €`
 const media = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
@@ -110,7 +110,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
   const da = Date.now() - giorni * 86_400_000
 
   const [tot, perNome, perGiorno, clic, calcoli, pagine, disp, paesi, lingue] = await Promise.all([
-    q(db, 'SELECT COUNT(*) n FROM eventi WHERE ts >= ?', da),
+    q(db, "SELECT COUNT(*) n, COUNT(DISTINCT visita) visite, COUNT(DISTINCT CASE WHEN nome = 'calcolo' THEN visita END) visiteCalcolo FROM eventi WHERE ts >= ?", da),
     q(db, 'SELECT nome, COUNT(*) n FROM eventi WHERE ts >= ? GROUP BY nome', da),
     q(
       db,
@@ -125,17 +125,25 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
     q(db, 'SELECT lingua, COUNT(*) n FROM eventi WHERE ts >= ? GROUP BY lingua ORDER BY n DESC', da),
   ])
   // Valori dei calcoli: escludiamo RAL fuori scala (prove o errori di battitura) dalle medie
-  const calcoliTutti = (await q(db, 'SELECT verso, ral, netto, mensilita, regione, contratto, apprendista, anno_parziale, figli, coniuge, welfare, rientro FROM calcoli WHERE ts >= ? ORDER BY ts DESC LIMIT 50000', da)) as unknown as Calcolo[]
-  const cv = calcoliTutti.filter((c) => c.ral >= 5_000 && c.ral <= 300_000)
+  const calcoliTutti = (await q(db, 'SELECT visita, verso, ral, netto, mensilita, regione, contratto, apprendista, anno_parziale, figli, coniuge, welfare, rientro FROM calcoli WHERE ts >= ? ORDER BY ts DESC LIMIT 50000', da)) as unknown as Calcolo[]
+  // Un solo calcolo per visita: l'ultimo (la query è in ordine dal più recente), così chi prova tanti valori conta una volta
+  const visteVisite = new Set<string>()
+  const ultimi = calcoliTutti.filter((c) => {
+    if (!c.visita) return true
+    if (visteVisite.has(c.visita)) return false
+    visteVisite.add(c.visita)
+    return true
+  })
+  const cv = ultimi.filter((c) => c.ral >= 5_000 && c.ral <= 300_000)
   const ralCv = cv.map((c) => c.ral)
   const nettiCv = cv.map((c) => c.netto ?? 0).filter((n) => n > 0)
   const fascia = (r: number) => (r >= 100_000 ? '100.000 € e oltre' : `${(Math.floor(r / 5_000) * 5_000).toLocaleString('it-IT')}–${(Math.floor(r / 5_000) * 5_000 + 5_000).toLocaleString('it-IT')} €`)
   const sezioneStipendi = `
 <section><h2>Stipendi inseriti</h2>
-<p class="muted">Valori inseriti nel calcolatore, salvati in forma anonima e arrotondati (RAL a 500 €, netto a 10 €). Sono esclusi dalle medie i calcoli con RAL sotto 5.000 € o sopra 300.000 € (${num(calcoliTutti.length - cv.length)} in questo periodo). Attenzione: una persona che prova più valori conta più volte, e chi usa il sito non è un campione rappresentativo dei lavoratori italiani.</p>
+<p class="muted">Valori inseriti nel calcolatore, salvati in forma anonima e arrotondati (RAL a 500 €, netto a 10 €). Per ogni visita conta solo l\u2019ultimo calcolo fatto (${num(calcoliTutti.length)} calcoli in totale, ${num(ultimi.length)} visite). Sono escluse le RAL sotto 5.000 € o sopra 300.000 € (${num(ultimi.length - cv.length)}). Chi usa il sito non è un campione rappresentativo dei lavoratori italiani.</p>
 <div class="kpi">${(
     [
-      ['Calcoli con valori', num(cv.length)],
+      ['Visite con un calcolo valido', num(cv.length)],
       ['RAL media', euro(media(ralCv))],
       ['RAL mediana', euro(mediana(ralCv))],
       ['Netto mensile medio', euro(media(nettiCv))],
@@ -154,6 +162,8 @@ ${tabellaStipendi('Cosa cercano', 'Verso del calcolo', cv, (c) => (c.verso === '
 
   const quanti = (nome: string) => Number(perNome.find((r) => r.nome === nome)?.n ?? 0)
   const kpi: [string, number][] = [
+    ['Visite con almeno un\u2019azione', Number(tot[0]?.visite ?? 0)],
+    ['Visite con almeno un calcolo', Number(tot[0]?.visiteCalcolo ?? 0)],
     ['Eventi totali', Number(tot[0]?.n ?? 0)],
     ['Calcoli', quanti('calcolo')],
     ['Clic su link', quanti('link')],
@@ -180,7 +190,7 @@ th{color:#9a9aab;font-weight:500;font-size:12px;text-transform:uppercase;letter-
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px}
 </style></head><body><main>
 <h1>Statistiche <span>clic</span></h1>
-<p class="muted">Contatore anonimo e senza cookie di nettoinbusta.com. Le visite e le pagine viste sono su Cloudflare Web Analytics; qui ci sono le azioni. Orari in UTC, dati conservati ${CONSERVAZIONE_GIORNI} giorni.</p>
+<p class="muted">Contatore anonimo e senza cookie di nettoinbusta.com. Le visite e le pagine viste sono su Cloudflare Web Analytics; qui ci sono le azioni. Una <em>visita</em> è una pagina aperta in cui qualcuno ha fatto almeno un\u2019azione (contata dal 13 dicembre 2026 sera; non riconosce la stessa persona tra visite diverse). I <em>calcoli</em> contano ogni volta che si cambia un valore e ci si ferma qualche secondo, quindi una sola persona ne fa spesso parecchi. Orari in UTC, dati conservati ${CONSERVAZIONE_GIORNI} giorni.</p>
 <nav class="periodi">${periodi}</nav>
 <div class="kpi">${kpi.map(([t, n]) => `<div><small>${t}</small><b>${num(n)}</b></div>`).join('')}</div>
 ${sezioneStipendi}

@@ -28,5 +28,13 @@ export async function assicuraTabella(db: D1): Promise<void> {
       ' CREATE TABLE IF NOT EXISTS calcoli (ts INTEGER NOT NULL, giorno TEXT NOT NULL, verso TEXT, ral INTEGER, netto INTEGER, mensilita INTEGER, regione TEXT, contratto TEXT, apprendista INTEGER, anno_parziale INTEGER, figli INTEGER, coniuge INTEGER, welfare INTEGER, rientro TEXT, lingua TEXT, dispositivo TEXT, paese TEXT);' +
       ' CREATE INDEX IF NOT EXISTS calcoli_ts ON calcoli (ts);',
   )
+  // Colonna "visita" aggiunta dopo: su tabelle già esistenti la aggiungiamo (se c'è già, SQLite dà errore e lo ignoriamo)
+  for (const t of ['eventi', 'calcoli']) {
+    try {
+      await db.exec(`ALTER TABLE ${t} ADD COLUMN visita TEXT`)
+    } catch {
+      // già presente
+    }
+  }
   pronto = true
 }

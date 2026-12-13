@@ -7,6 +7,13 @@
  */
 
 const ENDPOINT = '/api/e'
+
+/**
+ * Codice casuale della singola visita (pagina aperta), tenuto solo in memoria: non viene salvato sul dispositivo
+ * e cambia a ogni caricamento, quindi non riconosce la persona tra una visita e l'altra.
+ * Serve a contare le visite e a usare un solo calcolo per visita nelle medie degli stipendi.
+ */
+const VISITA = Math.random().toString(36).slice(2, 10)
 const MAX = 80
 
 function attivo(): boolean {
@@ -28,6 +35,7 @@ export function traccia(nome: string, etichetta = '', destinazione = '', dati?: 
       n: pulisci(nome),
       l: pulisci(etichetta),
       t: pulisci(destinazione),
+      v: VISITA,
       p: window.location.pathname.slice(0, MAX),
       lg: document.documentElement.lang.slice(0, 5),
       m: window.innerWidth < 768 ? 'mobile' : 'desktop',

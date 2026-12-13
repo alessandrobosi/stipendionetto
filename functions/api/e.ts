@@ -34,12 +34,13 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const dispositivo = d.m === 'mobile' ? 'mobile' : 'desktop'
   const cf = (request as Request & { cf?: { country?: string } }).cf
   const ora = Date.now()
+  const visita = /^[a-z0-9]{4,12}$/.test(String(d.v ?? '')) ? String(d.v) : null
 
   try {
     await assicuraTabella(db)
     await db
-      .prepare('INSERT INTO eventi (ts, giorno, nome, etichetta, destinazione, pagina, lingua, dispositivo, paese) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(ora, new Date(ora).toISOString().slice(0, 10), nome, campo(d.l), campo(d.t), campo(d.p), campo(d.lg), dispositivo, campo(cf?.country).slice(0, 2))
+      .prepare('INSERT INTO eventi (ts, giorno, nome, etichetta, destinazione, pagina, lingua, dispositivo, paese, visita) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(ora, new Date(ora).toISOString().slice(0, 10), nome, campo(d.l), campo(d.t), campo(d.p), campo(d.lg), dispositivo, campo(cf?.country).slice(0, 2), visita)
       .run()
     // Valori del calcolo (già arrotondati dal sito) per le medie degli stipendi
     const v = nome === 'calcolo' && d.d && typeof d.d === 'object' ? (d.d as Record<string, unknown>) : null
@@ -53,7 +54,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       if (ral !== null) {
         await db
           .prepare(
-            'INSERT INTO calcoli (ts, giorno, verso, ral, netto, mensilita, regione, contratto, apprendista, anno_parziale, figli, coniuge, welfare, rientro, lingua, dispositivo, paese) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO calcoli (ts, giorno, verso, ral, netto, mensilita, regione, contratto, apprendista, anno_parziale, figli, coniuge, welfare, rientro, lingua, dispositivo, paese, visita) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           )
           .bind(
             ora,
@@ -73,6 +74,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
             campo(d.lg),
             dispositivo,
             campo(cf?.country).slice(0, 2),
+            visita,
           )
           .run()
       }

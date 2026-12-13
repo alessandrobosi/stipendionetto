@@ -181,7 +181,8 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
   // con i valori arrotondati (RAL a 500 €, netto a 10 €) per le medie degli stipendi. Nessun identificativo.
   const ultimoInvio = useRef('')
   useEffect(() => {
-    if (!modificato) return
+    // Niente calcolo con il campo RAL vuoto o a metà digitazione
+    if (!modificato || risultato.ral < 1_000) return
     const t = setTimeout(() => {
       const verso = modalita === 'netto' ? 'netto→lordo' : 'lordo→netto'
       const dati = {
