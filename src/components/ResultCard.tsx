@@ -55,6 +55,7 @@ function BottoneCondividi({ testo }: { testo: string }) {
     <button
       type="button"
       onClick={condividi}
+      data-ev-nome="condividi"
       className="rounded-full bg-gradient-to-r from-lime to-cyan px-4 py-3 text-sm font-bold text-ink transition hover:brightness-110 active:scale-[0.98]"
     >
       {stato === 'copiato' ? t.risultato.copiato : t.risultato.condividi}

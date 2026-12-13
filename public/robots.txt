@@ -1,6 +1,8 @@
 # Tutti i crawler sono benvenuti, compresi quelli dei motori di ricerca generativi.
 User-agent: *
 Allow: /
+Disallow: /statistiche
+Disallow: /api/
 
 User-agent: Googlebot
 Allow: /

@@ -1,0 +1,30 @@
+/** Tipi minimi di D1 (evitiamo la dipendenza da @cloudflare/workers-types) */
+export interface D1Result<T> { results: T[] }
+export interface D1Stmt {
+  bind(...v: unknown[]): D1Stmt
+  run(): Promise<unknown>
+  all<T = Record<string, unknown>>(): Promise<D1Result<T>>
+}
+export interface D1 {
+  prepare(sql: string): D1Stmt
+  exec(sql: string): Promise<unknown>
+}
+export interface Env {
+  /** Database D1 "nettoinbusta-eventi", collegato al progetto Pages con il nome DB */
+  DB?: D1
+  /** Password della pagina /statistiche (variabile segreta su Cloudflare Pages) */
+  STATS_PASSWORD?: string
+}
+
+/** Giorni dopo cui gli eventi vengono cancellati */
+export const CONSERVAZIONE_GIORNI = 395
+
+let pronto = false
+export async function assicuraTabella(db: D1): Promise<void> {
+  if (pronto) return
+  await db.exec(
+    'CREATE TABLE IF NOT EXISTS eventi (ts INTEGER NOT NULL, giorno TEXT NOT NULL, nome TEXT NOT NULL, etichetta TEXT, destinazione TEXT, pagina TEXT, lingua TEXT, dispositivo TEXT, paese TEXT);' +
+      ' CREATE INDEX IF NOT EXISTS eventi_giorno ON eventi (giorno);',
+  )
+  pronto = true
+}

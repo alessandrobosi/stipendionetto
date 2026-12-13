@@ -6,6 +6,7 @@ import { infoLingua, linguaDaPath } from './i18n/lingue'
 import { impostaLocale } from './lib/format'
 import { paginaDaPath, type Pagina } from './lib/pagine'
 import { paginaEnDaPath } from './lib/pagineEn'
+import { avviaTracciamentoClic } from './lib/tracciamento'
 
 const lingua = linguaDaPath(window.location.pathname)
 impostaLocale(infoLingua(lingua).locale)
@@ -23,3 +24,6 @@ const app = (
 // In produzione l'HTML è già prerenderizzato: lo idratiamo. In sviluppo partiamo da zero.
 if (root.hasChildNodes()) hydrateRoot(root, app)
 else createRoot(root).render(app)
+
+// Contatore dei clic senza cookie (vedi src/lib/tracciamento.ts)
+avviaTracciamentoClic()

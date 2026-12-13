@@ -16,6 +16,7 @@ import { LINGUE, type Lingua } from './i18n/lingue'
 import type { Pagina } from './lib/pagine'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type InputStipendio } from './lib/stipendio'
 import { linkCaffe } from './lib/sito'
+import { fasciaRal, traccia } from './lib/tracciamento'
 import { leggiStatoUrl, scriviStatoUrl, type Modalita } from './lib/urlState'
 
 /** Selettore lingua: semplici link alle home tradotte (nessun cookie), mantenendo i valori del calcolo nella query */
@@ -29,6 +30,7 @@ function SelettoreLingua({ pagina }: { pagina: Pagina }) {
           key={l.codice}
           href={pathEquivalente(pagina, l.codice)}
           hrefLang={l.codice}
+          data-ev-nome="lingua"
           lang={l.codice}
           title={l.nome}
           aria-current={l.codice === attuale ? 'true' : undefined}
@@ -122,7 +124,7 @@ function Footer() {
           <a href="/privacy/" className="hover:text-lime">{t.footer.privacy}</a>
           <a href="/privacy/#cookie" className="hover:text-lime">{t.footer.cookie}</a>
           {caffe && (
-            <a href={caffe} target="_blank" rel="noopener" className="hover:text-lime">{t.footer.caffe}</a>
+            <a href={caffe} data-ev-nome="caffe" target="_blank" rel="noopener" className="hover:text-lime">{t.footer.caffe}</a>
           )}
           <span>{t.footer.fattoIn(ANNO)}</span>
         </nav>
@@ -174,6 +176,16 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
     void _ral
     return calcolaStipendio({ ...input, ral: ralDaNettoMensile(nettoTarget, resto) })
   }, [input, modalita, nettoTarget])
+
+  // Statistica anonima: un evento "calcolo" quando l'utente smette di modificare i valori (solo fascia di RAL, mai il dato esatto)
+  useEffect(() => {
+    if (!modificato) return
+    const t = setTimeout(() => {
+      const verso = modalita === 'netto' ? 'netto→lordo' : 'lordo→netto'
+      traccia('calcolo', `${verso} · ${fasciaRal(risultato.ral)}`, input.rientro && input.rientro !== 'no' ? `rientro: ${input.rientro}` : input.regione)
+    }, 2500)
+    return () => clearTimeout(t)
+  }, [risultato, modalita, modificato, input.rientro, input.regione])
 
   const aggiorna = (patch: Partial<InputStipendio>) => {
     setModificato(true)
