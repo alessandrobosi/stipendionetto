@@ -32,6 +32,7 @@ npm run preview   # anteprima della build
 | `src/lib/urlState.ts` | Lettura e scrittura dei parametri nell'URL |
 | `src/content/faq.ts` | Testi delle FAQ (le cifre di esempio sono calcolate dal motore) |
 | `src/components/` | Componenti dell'interfaccia |
+| `src/i18n/` | Lingue: `it.tsx` è il riferimento (tipo `Testi`), `en.tsx`, `es.tsx`, `de.tsx` le traduzioni; `lingue.ts` gli URL per lingua |
 | `src/entry-server.tsx`, `scripts/prerender.mjs` | Prerender dell'HTML in build, per SEO e crawler AI |
 | `public/` | `robots.txt`, `sitemap.xml`, `llms.txt`, favicon |
 
@@ -42,6 +43,7 @@ npm run preview   # anteprima della build
 - `llms.txt` riassume regole e pagine per i motori generativi, con le tabelle complete netto per RAL e RAL per netto.
 - **Pagine programmatiche** (`src/lib/pagine.ts`, `src/components/PagineSeo.tsx`): `/stipendio-netto/{RAL}` (ogni 1.000 € da 10.000 a 100.000, poi ogni 5.000 € fino a 200.000) e `/ral-per-netto/{netto}` (ogni 100 € da 1.000 a 5.000), più gli indici `/stipendio-netto/` e `/ral-per-netto/`. Ognuna ha title, description, canonical e JSON-LD propri (FAQPage, BreadcrumbList, WebPage) e una risposta diretta in apertura.
 - `scripts/prerender.mjs` genera un file HTML per pagina, `sitemap.xml` (con `lastmod`) e `404.html`.
+- **Lingue**: la home è tradotta in inglese, spagnolo e tedesco sotto `/en/`, `/es/`, `/de/`, per stranieri che lavorano in Italia (il calcolo resta quello del fisco italiano, e la pagina lo dice). Lingua solo da URL, niente cookie; `hreflang` tra le quattro home (x-default = italiano) anche nella sitemap. Le pagine per RAL e per netto, l'informativa privacy e gli indici restano in italiano. Per cambiare un testo: stessa chiave in tutti e quattro i file di `src/i18n/` (TypeScript segnala le chiavi mancanti).
 - `robots.txt` consente esplicitamente i crawler AI (GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended...). La chiave IndexNow è in `public/a6c6cccabdaa4f4ac65a8b2dddbeb53a.txt`.
 
 ## Da fare prima del lancio

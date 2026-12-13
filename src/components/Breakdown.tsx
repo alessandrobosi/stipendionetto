@@ -3,6 +3,7 @@ import type { InputStipendio, RisultatoStipendio } from '../lib/stipendio'
 import { INPS } from '../lib/stipendio'
 import { REGIONI } from '../lib/regioni'
 import { formatEuro, formatEuroCent, formatPercent } from '../lib/format'
+import { useT } from '../i18n'
 
 interface Props {
   risultato: RisultatoStipendio
@@ -18,6 +19,7 @@ interface Fetta {
 
 /** Ciambella SVG: ogni fetta è un arco di cerchio con stroke-dasharray */
 function Ciambella({ fette, centro, sottotitolo }: { fette: Fetta[]; centro: string; sottotitolo: string }) {
+  const t = useT()
   const totale = fette.reduce((s, f) => s + f.valore, 0)
   const r = 70
   const circonferenza = 2 * Math.PI * r
@@ -26,7 +28,7 @@ function Ciambella({ fette, centro, sottotitolo }: { fette: Fetta[]; centro: str
   const inizi = fette.map((_, i) => fette.slice(0, i).reduce((acc, f) => acc + (totale > 0 ? (f.valore / totale) * circonferenza : 0), 0))
 
   return (
-    <svg viewBox="0 0 200 200" className="mx-auto w-full max-w-64" role="img" aria-label="Ripartizione della RAL">
+    <svg viewBox="0 0 200 200" className="mx-auto w-full max-w-64" role="img" aria-label={t.dettaglio.ciambellaAria}>
       <circle cx="100" cy="100" r={r} fill="none" stroke="#ffffff14" strokeWidth="22" />
       {totale > 0 &&
         fette.map((f, i) => {
@@ -84,14 +86,16 @@ function RigaFlusso({ label, valore, tipo, nota }: { label: string; valore: numb
 
 export function Breakdown({ risultato: r, input }: Props) {
   const [vista, setVista] = useState<'ciambella' | 'flusso'>('ciambella')
+  const t = useT()
+  const d = t.dettaglio
   const addizionali = r.addizionaleRegionale + r.addizionaleComunale
   const nettoSenzaWelfare = r.nettoAnnuo - r.welfare
 
   const fette: Fetta[] = [
-    { label: 'Netto per te', valore: Math.max(0, nettoSenzaWelfare), colore: '#c6ff3d', classe: 'bg-lime' },
-    { label: 'Contributi INPS', valore: r.contributiInps, colore: '#8b5cf6', classe: 'bg-violet' },
-    { label: 'IRPEF', valore: r.irpefNetta, colore: '#ff4fd8', classe: 'bg-pink' },
-    { label: 'Addizionali', valore: addizionali, colore: '#3de8ff', classe: 'bg-cyan' },
+    { label: d.nettoPerTe, valore: Math.max(0, nettoSenzaWelfare), colore: '#c6ff3d', classe: 'bg-lime' },
+    { label: d.inps, valore: r.contributiInps, colore: '#8b5cf6', classe: 'bg-violet' },
+    { label: d.irpef, valore: r.irpefNetta, colore: '#ff4fd8', classe: 'bg-pink' },
+    { label: d.addizionali, valore: addizionali, colore: '#3de8ff', classe: 'bg-cyan' },
   ]
   const totale = fette.reduce((s, f) => s + f.valore, 0)
   const quotaNetto = totale > 0 ? (fette[0].valore / totale) * 100 : 0
@@ -106,23 +110,23 @@ export function Breakdown({ risultato: r, input }: Props) {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="titolo-dettaglio" className="text-3xl font-bold tracking-tight md:text-4xl">
-            Dove finiscono i tuoi soldi 🔍
+            {d.titolo}
           </h2>
-          <p className="mt-2 text-muted">Ogni euro della tua RAL, spiegato senza giri di parole.</p>
+          <p className="mt-2 text-muted">{d.sottotitolo}</p>
         </div>
-        <div role="tablist" aria-label="Tipo di dettaglio" className="flex rounded-full border border-line bg-white/5 p-1">
+        <div role="tablist" aria-label={d.tabsAria} className="flex rounded-full border border-line bg-white/5 p-1">
           <button role="tab" aria-selected={vista === 'ciambella'} className={tabClass(vista === 'ciambella')} onClick={() => setVista('ciambella')}>
-            Grafico
+            {d.grafico}
           </button>
           <button role="tab" aria-selected={vista === 'flusso'} className={tabClass(vista === 'flusso')} onClick={() => setVista('flusso')}>
-            Calcolo passo passo
+            {d.passoPasso}
           </button>
         </div>
       </div>
 
       {vista === 'ciambella' ? (
         <div className="glass grid items-center gap-8 p-6 md:grid-cols-2 md:p-10">
-          <Ciambella fette={fette} centro={formatPercent(quotaNetto)} sottotitolo="resta a te" />
+          <Ciambella fette={fette} centro={formatPercent(quotaNetto)} sottotitolo={d.restaATe} />
           <ul className="space-y-3">
             {fette.map((f) => (
               <li key={f.label} className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/[0.03] px-4 py-3">
@@ -133,7 +137,7 @@ export function Breakdown({ risultato: r, input }: Props) {
                 <span className="text-right">
                   <span className="block font-display font-bold tabular-nums">{formatEuro(f.valore)}</span>
                   <span className="block text-xs text-muted">
-                    {totale > 0 ? formatPercent((f.valore / totale) * 100) : '0%'} · {formatEuro(f.valore / input.mensilita)}/mese
+                    {totale > 0 ? formatPercent((f.valore / totale) * 100) : '0%'} · {formatEuro(f.valore / input.mensilita)}{d.alMese}
                   </span>
                 </span>
               </li>
@@ -143,30 +147,30 @@ export function Breakdown({ risultato: r, input }: Props) {
       ) : (
         <div className="glass p-4 md:p-8">
           <ol className="space-y-0.5">
-            <RigaFlusso tipo="base" label="Retribuzione annua lorda (RAL)" valore={r.ral} />
+            <RigaFlusso tipo="base" label={d.ral} valore={r.ral} />
             <RigaFlusso
               tipo="meno"
-              label="Contributi INPS a tuo carico"
-              nota={`${formatPercent(aliquotaInps)} della RAL${r.ral > INPS.sogliaAggiuntiva ? ' + 1% sopra ' + formatEuro(INPS.sogliaAggiuntiva) : ''}`}
+              label={d.inpsCarico}
+              nota={d.inpsNota(formatPercent(aliquotaInps), r.ral > INPS.sogliaAggiuntiva ? formatEuro(INPS.sogliaAggiuntiva) : null)}
               valore={r.contributiInps}
             />
-            <RigaFlusso tipo="totale" label="Imponibile fiscale" valore={r.imponibile} />
-            <RigaFlusso tipo="info" label="IRPEF lorda" nota="23% fino a 28.000 € · 33% fino a 50.000 € · 43% oltre" valore={r.irpefLorda} />
-            <RigaFlusso tipo="info" label="Detrazione lavoro dipendente" valore={r.detrazioneLavoro} />
-            {r.detrazioniFamiliari > 0 && <RigaFlusso tipo="info" label="Detrazioni familiari a carico" valore={r.detrazioniFamiliari} />}
-            {r.detrazioneCuneo > 0 && <RigaFlusso tipo="info" label="Detrazione cuneo fiscale" nota="Per redditi tra 20.000 e 40.000 €" valore={r.detrazioneCuneo} />}
-            <RigaFlusso tipo="meno" label="IRPEF netta" nota="IRPEF lorda meno le detrazioni (minimo zero)" valore={r.irpefNetta} />
-            <RigaFlusso tipo="meno" label={`Addizionale regionale ${regione}`} valore={r.addizionaleRegionale} />
-            <RigaFlusso tipo="meno" label="Addizionale comunale" nota={`${formatPercent(input.addizionaleComunale)} dell'imponibile`} valore={r.addizionaleComunale} />
-            {r.trattamentoIntegrativo > 0 && <RigaFlusso tipo="piu" label="Trattamento integrativo" nota="Ex bonus 100 €" valore={r.trattamentoIntegrativo} />}
-            {r.bonusCuneo > 0 && <RigaFlusso tipo="piu" label="Somma esente cuneo fiscale" nota="Per redditi fino a 20.000 €, non tassata" valore={r.bonusCuneo} />}
-            {r.welfare > 0 && <RigaFlusso tipo="piu" label="Welfare / fringe benefit" valore={r.welfare} />}
-            <RigaFlusso tipo="totale" label="Netto annuo" valore={r.nettoAnnuo} />
-            <RigaFlusso tipo="totale" label={`Netto mensile (÷ ${input.mensilita})`} valore={r.nettoMensile} />
+            <RigaFlusso tipo="totale" label={d.imponibile} valore={r.imponibile} />
+            <RigaFlusso tipo="info" label={d.irpefLorda} nota={d.irpefLordaNota} valore={r.irpefLorda} />
+            <RigaFlusso tipo="info" label={d.detrazioneLavoro} valore={r.detrazioneLavoro} />
+            {r.detrazioniFamiliari > 0 && <RigaFlusso tipo="info" label={d.detrazioniFamiliari} valore={r.detrazioniFamiliari} />}
+            {r.detrazioneCuneo > 0 && <RigaFlusso tipo="info" label={d.detrazioneCuneo} nota={d.detrazioneCuneoNota} valore={r.detrazioneCuneo} />}
+            <RigaFlusso tipo="meno" label={d.irpefNetta} nota={d.irpefNettaNota} valore={r.irpefNetta} />
+            <RigaFlusso tipo="meno" label={d.addRegionale(regione)} valore={r.addizionaleRegionale} />
+            <RigaFlusso tipo="meno" label={d.addComunale} nota={d.addComunaleNota(formatPercent(input.addizionaleComunale))} valore={r.addizionaleComunale} />
+            {r.trattamentoIntegrativo > 0 && <RigaFlusso tipo="piu" label={d.trattamento} nota={d.trattamentoNota} valore={r.trattamentoIntegrativo} />}
+            {r.bonusCuneo > 0 && <RigaFlusso tipo="piu" label={d.sommaEsente} nota={d.sommaEsenteNota} valore={r.bonusCuneo} />}
+            {r.welfare > 0 && <RigaFlusso tipo="piu" label={d.welfare} valore={r.welfare} />}
+            <RigaFlusso tipo="totale" label={d.nettoAnnuo} valore={r.nettoAnnuo} />
+            <RigaFlusso tipo="totale" label={d.nettoMensile(input.mensilita)} valore={r.nettoMensile} />
           </ol>
           {r.irpefNetta === 0 && r.ral > 0 && (
             <p className="mt-4 rounded-xl border border-lime/30 bg-lime/10 px-4 py-3 text-sm text-lime">
-              Sei sotto la soglia di imposta: niente IRPEF e niente addizionali 🙌
+              {d.sottoSoglia}
             </p>
           )}
         </div>

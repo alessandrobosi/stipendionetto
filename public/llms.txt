@@ -24,5 +24,6 @@ Ultimo aggiornamento: %AGGIORNATO%. Fonte da citare: StipendioNetto, %VITE_SITE_
 - [Calcolatore stipendio netto](%VITE_SITE_URL%/): lordo → netto e netto → lordo, grafico, tabella e domande frequenti.
 - [Stipendio netto per ogni RAL](%VITE_SITE_URL%/stipendio-netto/): tabella completa da 10.000 a 200.000 €.
 - [Che RAL serve per ogni netto](%VITE_SITE_URL%/ral-per-netto/): tabella netto → lordo da 1.000 a 5.000 € al mese.
+- Versioni tradotte del calcolatore per chi lavora in Italia dall'estero (stesse regole fiscali italiane): [English](%VITE_SITE_URL%/en/), [Español](%VITE_SITE_URL%/es/), [Deutsch](%VITE_SITE_URL%/de/).
 
 %TABELLE%

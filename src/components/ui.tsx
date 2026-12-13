@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useT } from '../i18n'
 
 export function Label({ children, hint, htmlFor }: { children: ReactNode; hint?: string; htmlFor?: string }) {
   return (
@@ -63,14 +64,15 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 }
 
 export function Stepper({ value, onChange, min = 0, max = 15, label }: { value: number; onChange: (v: number) => void; min?: number; max?: number; label: string }) {
+  const t = useT()
   const btn = 'grid h-9 w-9 place-items-center rounded-full border border-line bg-white/5 text-lg font-bold transition hover:border-lime hover:text-lime disabled:opacity-30 disabled:hover:border-line disabled:hover:text-white'
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/[0.03] px-4 py-2.5">
       <span className="text-sm font-medium">{label}</span>
       <div className="flex items-center gap-3">
-        <button type="button" className={btn} aria-label={`Diminuisci ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+        <button type="button" className={btn} aria-label={t.form.diminuisci(label)} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
         <span className="w-5 text-center font-display text-lg font-bold tabular-nums" aria-live="polite">{value}</span>
-        <button type="button" className={btn} aria-label={`Aumenta ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+        <button type="button" className={btn} aria-label={t.form.aumenta(label)} disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
       </div>
     </div>
   )
