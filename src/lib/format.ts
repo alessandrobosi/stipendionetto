@@ -1,8 +1,23 @@
-const eur = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' })
-const eur2 = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })
-const num = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' })
+/**
+ * Formattazione di importi e percentuali nella lingua della pagina.
+ * La lingua si imposta una volta prima del render (main.tsx sul client, entry-server.tsx in build):
+ * ogni pagina è in una sola lingua, quindi basta uno stato a livello di modulo.
+ */
+let locale = 'it-IT'
+let eur: Intl.NumberFormat
+let eur2: Intl.NumberFormat
+let num: Intl.NumberFormat
 
+export function impostaLocale(l: string) {
+  locale = l
+  eur = new Intl.NumberFormat(l, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' })
+  eur2 = new Intl.NumberFormat(l, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })
+  num = new Intl.NumberFormat(l, { maximumFractionDigits: 0, useGrouping: 'always' })
+}
+impostaLocale('it-IT')
+
+export const localeCorrente = () => locale
 export const formatEuro = (n: number) => eur.format(n)
 export const formatEuroCent = (n: number) => eur2.format(n)
 export const formatNumero = (n: number) => num.format(n)
-export const formatPercent = (n: number) => `${n.toLocaleString('it-IT', { maximumFractionDigits: 1 })}%`
+export const formatPercent = (n: number) => `${n.toLocaleString(locale, { maximumFractionDigits: 1 })}%`

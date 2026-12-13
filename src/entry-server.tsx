@@ -2,27 +2,96 @@ import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import App from './App'
 import { FAQ } from './content/faq'
-import { TUTTE_LE_PAGINE, datiNetto, datiRal, jsonLdPagina, metaPagina, pathRal, pathNetto, RAL_PAGINE, NETTO_PAGINE, type Pagina } from './lib/pagine'
+import { TUTTE_LE_PAGINE, datiNetto, datiRal, jsonLdPagina, metaPagina as metaPaginaIt, pathRal, pathNetto, RAL_PAGINE, NETTO_PAGINE, type Pagina } from './lib/pagine'
 import { ANNO } from './lib/stipendio'
-import { formatEuro, formatNumero } from './lib/format'
+import { formatEuro, formatNumero, impostaLocale } from './lib/format'
+import { TESTI } from './i18n'
+import { LINGUE, LINGUE_ESTERE, infoLingua, type Lingua } from './i18n/lingue'
 
-export { TUTTE_LE_PAGINE, metaPagina }
+export { TUTTE_LE_PAGINE, LINGUE, LINGUE_ESTERE }
+
+const json = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c')
+const italiano = () => impostaLocale('it-IT')
+
+export function metaPagina(p: Pagina) {
+  italiano()
+  return metaPaginaIt(p)
+}
 
 /** Usato solo in build per generare l'HTML statico (prerender) di ogni pagina. */
-export function render(pagina: Pagina): string {
-  return renderToString(
+export function render(pagina: Pagina, lingua: Lingua = 'it'): string {
+  impostaLocale(infoLingua(lingua).locale)
+  const html = renderToString(
     <StrictMode>
-      <App pagina={pagina} />
+      <App pagina={pagina} lingua={lingua} />
     </StrictMode>,
   )
+  italiano()
+  return html
 }
 
 export function jsonLd(pagina: Pagina, siteUrl: string, dateModified: string): string[] {
-  return jsonLdPagina(pagina, siteUrl, FAQ, dateModified).map((o) => JSON.stringify(o).replace(/</g, '\\u003c'))
+  italiano()
+  return jsonLdPagina(pagina, siteUrl, FAQ, dateModified).map(json)
+}
+
+/** Meta e dati strutturati della home tradotta (en, es, de) */
+export function metaHomeEstera(lingua: Lingua, siteUrl: string, dateModified: string) {
+  const info = infoLingua(lingua)
+  impostaLocale(info.locale)
+  const t = TESTI[lingua]
+  const url = siteUrl + info.home
+  const title = t.meta.title(ANNO)
+  const faq = t.faq.lista()
+  const ld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'StipendioNetto',
+      alternateName: t.meta.appName(ANNO),
+      url,
+      applicationCategory: 'FinanceApplication',
+      operatingSystem: 'Web',
+      inLanguage: info.locale,
+      description: t.meta.appDescription(ANNO),
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.domanda, acceptedAnswer: { '@type': 'Answer', text: f.risposta } })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': url,
+      url,
+      name: title.replace(/ \| StipendioNetto$/, ''),
+      description: t.meta.description(ANNO),
+      inLanguage: info.locale,
+      isPartOf: { '@type': 'WebSite', name: 'StipendioNetto', url: siteUrl + '/' },
+      dateModified,
+      publisher: { '@type': 'Organization', name: 'StipendioNetto', url: siteUrl + '/' },
+    },
+  ]
+  const meta = {
+    path: info.home,
+    htmlLang: lingua,
+    ogLocale: info.ogLocale,
+    title,
+    description: t.meta.description(ANNO),
+    ogTitle: t.meta.ogTitle(ANNO),
+    ogDescription: t.meta.ogDescription(ANNO),
+    ogImageAlt: t.meta.ogImageAlt(ANNO),
+    jsonLd: ld.map(json),
+  }
+  italiano()
+  return meta
 }
 
 /** Tabelle in testo semplice per llms.txt */
 export function tabelleLlms(siteUrl: string): string {
+  italiano()
   const ral = RAL_PAGINE.map((r) => {
     const d = datiRal(r)
     return `| [${formatNumero(r)} €](${siteUrl}${pathRal(r)}) | ${formatEuro(d.mensile13)} | ${formatEuro(d.mensile14)} | ${formatEuro(d.r13.nettoAnnuo)} |`

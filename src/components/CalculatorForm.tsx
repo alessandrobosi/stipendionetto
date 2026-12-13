@@ -3,6 +3,7 @@ import type { InputStipendio } from '../lib/stipendio'
 import { REGIONI_ORDINATE } from '../lib/regioni'
 import { formatNumero } from '../lib/format'
 import { Chips, Label, Stepper, Toggle, inputClass } from './ui'
+import { useT } from '../i18n'
 
 const RAL_MAX_SLIDER = 150_000
 const NETTO_MAX_SLIDER = 8_000
@@ -71,12 +72,13 @@ function CampoImporto({ id, label, hint, valore, placeholder, max, maxSlider, st
 }
 
 function SwitchModalita({ modalita, onModalita }: { modalita: Modalita; onModalita: (m: Modalita) => void }) {
+  const t = useT()
   const opzioni: { value: Modalita; label: string }[] = [
-    { value: 'lordo', label: 'Lordo → Netto' },
-    { value: 'netto', label: 'Netto → Lordo' },
+    { value: 'lordo', label: t.form.lordoNetto },
+    { value: 'netto', label: t.form.nettoLordo },
   ]
   return (
-    <div role="radiogroup" aria-label="Tipo di calcolo" className="grid grid-cols-2 rounded-full border border-line bg-white/5 p-1">
+    <div role="radiogroup" aria-label={t.form.tipoCalcoloAria} className="grid grid-cols-2 rounded-full border border-line bg-white/5 p-1">
       {opzioni.map((o) => {
         const attivo = o.value === modalita
         return (
@@ -100,18 +102,19 @@ function SwitchModalita({ modalita, onModalita }: { modalita: Modalita; onModali
 
 export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTarget, onNettoTarget }: Props) {
   const [avanzate, setAvanzate] = useState(false)
+  const t = useT()
 
   return (
-    <form className="glass space-y-7 p-6 md:p-8" onSubmit={(e) => e.preventDefault()} aria-label="Calcolatore stipendio netto">
+    <form className="glass space-y-7 p-6 md:p-8" onSubmit={(e) => e.preventDefault()} aria-label={t.form.aria}>
       <SwitchModalita modalita={modalita} onModalita={onModalita} />
 
       {modalita === 'lordo' ? (
         <CampoImporto
           id="ral"
-          label="La tua RAL 💼"
-          hint="Retribuzione Annua Lorda"
+          label={t.form.ralLabel}
+          hint={t.form.ralHint}
           valore={input.ral}
-          placeholder="30.000"
+          placeholder={formatNumero(30_000)}
           max={5_000_000}
           maxSlider={RAL_MAX_SLIDER}
           step={500}
@@ -121,10 +124,10 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
       ) : (
         <CampoImporto
           id="netto"
-          label="Il netto che vuoi al mese 🎯"
-          hint="Ti diciamo la RAL da chiedere"
+          label={t.form.nettoLabel}
+          hint={t.form.nettoHint}
           valore={nettoTarget}
-          placeholder="1.800"
+          placeholder={formatNumero(1_800)}
           max={200_000}
           maxSlider={NETTO_MAX_SLIDER}
           step={50}
@@ -135,9 +138,9 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
 
       {/* Mensilità */}
       <div>
-        <Label hint="Quante buste paga all'anno">Mensilità</Label>
+        <Label hint={t.form.mensilitaHint}>{t.form.mensilitaLabel}</Label>
         <Chips
-          ariaLabel="Mensilità"
+          ariaLabel={t.form.mensilitaLabel}
           value={input.mensilita}
           onChange={(v) => onChange({ mensilita: v })}
           options={[12, 13, 14, 15].map((n) => ({ value: n, label: String(n) }))}
@@ -147,7 +150,7 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
       {/* Regione + contratto */}
       <div className="grid gap-6 md:grid-cols-2">
         <div>
-          <Label htmlFor="regione">Dove vivi 📍</Label>
+          <Label htmlFor="regione">{t.form.regioneLabel}</Label>
           <select
             id="regione"
             value={input.regione}
@@ -162,14 +165,14 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
           </select>
         </div>
         <div>
-          <Label>Contratto</Label>
+          <Label>{t.form.contrattoLabel}</Label>
           <Chips
-            ariaLabel="Tipo di contratto"
+            ariaLabel={t.form.contrattoAria}
             value={input.contratto}
             onChange={(v) => onChange({ contratto: v })}
             options={[
-              { value: 'indeterminato', label: 'Indeterminato' },
-              { value: 'determinato', label: 'Determinato' },
+              { value: 'indeterminato', label: t.form.indeterminato },
+              { value: 'determinato', label: t.form.determinato },
             ]}
           />
         </div>
@@ -183,7 +186,7 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
           onClick={() => setAvanzate((v) => !v)}
           className="flex w-full items-center justify-between text-left text-sm font-semibold text-white/90 hover:text-lime"
         >
-          <span>⚙️ Famiglia, apprendistato e altri dettagli</span>
+          <span>{t.form.avanzate}</span>
           <span className={`text-lime transition ${avanzate ? 'rotate-45' : ''}`} aria-hidden>
             +
           </span>
@@ -192,23 +195,23 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
         {avanzate && (
           <div className="mt-5 space-y-3">
             <Toggle
-              label="Apprendistato"
-              hint="Contributi INPS ridotti al 5,84%"
+              label={t.form.apprendista}
+              hint={t.form.apprendistaHint}
               checked={input.apprendista}
               onChange={(v) => onChange({ apprendista: v })}
             />
             <Toggle
-              label="Coniuge a carico"
-              hint="Reddito annuo del coniuge sotto i 2.840,51 €"
+              label={t.form.coniuge}
+              hint={t.form.coniugeHint}
               checked={input.coniugeACarico}
               onChange={(v) => onChange({ coniugeACarico: v })}
             />
-            <Stepper label="Figli a carico (21-29 anni)" value={input.figli} onChange={(v) => onChange({ figli: v })} />
+            <Stepper label={t.form.figli} value={input.figli} onChange={(v) => onChange({ figli: v })} />
             {input.figli > 0 && (
               <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/[0.03] px-4 py-2.5">
-                <span className="text-sm font-medium">Figli a carico al</span>
+                <span className="text-sm font-medium">{t.form.figliAl}</span>
                 <Chips
-                  ariaLabel="Percentuale di carico dei figli"
+                  ariaLabel={t.form.quotaFigliAria}
                   value={input.quotaFigli}
                   onChange={(v) => onChange({ quotaFigli: v })}
                   options={[
@@ -219,19 +222,19 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
               </div>
             )}
             <p className="px-1 text-xs text-muted">
-              I figli sotto i 21 anni non danno detrazioni in busta paga: ci pensa l'assegno unico INPS.
+              {t.form.notaFigli}
             </p>
-            <Stepper label="Altri familiari a carico" value={input.altriFamiliari} onChange={(v) => onChange({ altriFamiliari: v })} />
+            <Stepper label={t.form.altriFamiliari} value={input.altriFamiliari} onChange={(v) => onChange({ altriFamiliari: v })} />
             <Toggle
-              label="Trattamento integrativo"
-              hint="L'ex bonus 100 € al mese, per redditi fino a 28.000 €"
+              label={t.form.trattamento}
+              hint={t.form.trattamentoHint}
               checked={input.includiTrattamentoIntegrativo}
               onChange={(v) => onChange({ includiTrattamentoIntegrativo: v })}
             />
 
             <div className="grid gap-4 pt-2 sm:grid-cols-3">
               <div>
-                <Label htmlFor="giorni" hint="1-365">Giorni lavorati</Label>
+                <Label htmlFor="giorni" hint="1-365">{t.form.giorni}</Label>
                 <input
                   id="giorni"
                   type="number"
@@ -243,7 +246,7 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
                 />
               </div>
               <div>
-                <Label htmlFor="comunale" hint="%">Add. comunale</Label>
+                <Label htmlFor="comunale" hint="%">{t.form.comunale}</Label>
                 <input
                   id="comunale"
                   type="number"
@@ -256,7 +259,7 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
                 />
               </div>
               <div>
-                <Label htmlFor="welfare" hint="€/anno">Welfare / benefit</Label>
+                <Label htmlFor="welfare" hint={t.form.welfareHint}>{t.form.welfare}</Label>
                 <input
                   id="welfare"
                   inputMode="numeric"

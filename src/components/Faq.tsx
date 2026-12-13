@@ -1,6 +1,7 @@
-import { FAQ } from '../content/faq'
+import { useT } from '../i18n'
 import { ListaFaq } from './PagineSeo'
 
 export function Faq() {
-  return <ListaFaq faq={FAQ} />
+  const t = useT()
+  return <ListaFaq faq={t.faq.lista()} titolo={t.faq.titolo} />
 }

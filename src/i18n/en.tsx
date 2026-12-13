@@ -1,0 +1,273 @@
+import { DEFAULT_INPUT, calcolaStipendio } from '../lib/stipendio'
+import { formatEuro } from '../lib/format'
+import type { Testi } from './it'
+
+const netto = (ral: number) => formatEuro(calcolaStipendio({ ...DEFAULT_INPUT, ral }).nettoMensile)
+
+export const en: Testi = {
+  meta: {
+    title: (a) => `Italy Net Salary Calculator ${a}: gross to net for expats | StipendioNetto`,
+    description: (a) =>
+      `Working in Italy or moving there? Turn your gross annual salary (RAL) into your monthly net pay with ${a} Italian rules: IRPEF, INPS, regional taxes and tax credits. Free, no ads.`,
+    ogTitle: (a) => `Italy Net Salary Calculator ${a} | StipendioNetto`,
+    ogDescription: (a) => `Gross to net in 3 seconds, with Italian ${a} income tax (IRPEF), INPS and regional surcharges.`,
+    ogImageAlt: (a) => `StipendioNetto: Italy net salary calculator ${a}`,
+    appName: (a) => `Italy Net Salary Calculator ${a}`,
+    appDescription: (a) =>
+      `Net salary calculator for employees in Italy (${a}): from gross annual salary (RAL) to monthly take-home pay with IRPEF, INPS, regional and municipal surcharges, tax credits and the tax wedge cut.`,
+  },
+  header: {
+    brandAria: 'StipendioNetto, home',
+    navAria: 'Sections',
+    calcolatore: 'Calculator',
+    nettoPerRal: 'Salary tables 🇮🇹',
+    nettoALordo: 'Net to gross 🇮🇹',
+    faq: 'FAQ',
+    badge: (a) => `Italian tax ${a} ✨`,
+    lingueAria: 'Language',
+  },
+  hero: {
+    kicker: (a) => `Italy net salary calculator ${a}`,
+    h1: (
+      <>
+        How much do you <span className="text-neon">really</span> take home in Italy? 💸
+      </>
+    ),
+    sottotitolo: 'Enter your gross annual salary, get your monthly net pay. Or the other way round. No ads, no hassle.',
+    avviso: '🇮🇹 For salaries in Italy only',
+    expat: (
+      <>
+        Made for expats and foreigners who work in Italy or are about to: the calculation uses <span className="text-white">Italian tax rules</span>{' '}
+        for employees who are tax resident in Italy, not the rules of your home country.
+      </>
+    ),
+    punti: ['Real-time result', 'Step-by-step breakdown', 'No data stored'],
+  },
+  footer: {
+    descrizione: (a) =>
+      `Net salary calculator ${a} for employees in Italy, based on Italian tax law. Results are estimates and do not replace your payslip or the advice of a payroll consultant (consulente del lavoro).`,
+    navAria: 'Useful links',
+    calcola: 'Calculate your net pay',
+    tabellaRal: 'Net pay by gross salary (Italian)',
+    ralPerNetto: 'Gross salary for a net target (Italian)',
+    faq: 'FAQ',
+    privacy: 'Privacy policy (Italian)',
+    cookie: 'Cookie policy: zero cookies 🍪🚫',
+    fattoIn: (a) => `Made in Italy 🇮🇹 · ${a}`,
+  },
+  app: {
+    salta: 'Skip to calculator',
+    calcolaEsatto: 'Calculate your exact net pay 🧮',
+    calcolatoreAria: 'Calculator',
+    ralDaChiedere: 'Gross salary to ask',
+    nettoAlMese: 'Net per month',
+  },
+  form: {
+    aria: 'Italy net salary calculator',
+    tipoCalcoloAria: 'Calculation type',
+    lordoNetto: 'Gross → Net',
+    nettoLordo: 'Net → Gross',
+    ralLabel: 'Your gross salary (RAL) 💼',
+    ralHint: 'Gross annual salary',
+    nettoLabel: 'Net pay you want per month 🎯',
+    nettoHint: "We'll tell you the gross to ask for",
+    mensilitaLabel: 'Monthly payments',
+    mensilitaHint: 'Payslips per year (13th, 14th month)',
+    regioneLabel: 'Where you live 📍',
+    contrattoLabel: 'Contract',
+    contrattoAria: 'Contract type',
+    indeterminato: 'Permanent',
+    determinato: 'Fixed-term',
+    avanzate: '⚙️ Family, apprenticeship and other details',
+    apprendista: 'Apprenticeship',
+    apprendistaHint: 'INPS contributions reduced to 5.84%',
+    coniuge: 'Dependent spouse',
+    coniugeHint: "Spouse's annual income below €2,840.51",
+    figli: 'Dependent children (aged 21-29)',
+    figliAl: 'Children dependent at',
+    quotaFigliAria: 'Share of dependent children',
+    notaFigli: 'Children under 21 give no tax credit on the payslip: they are covered by the INPS universal child allowance (assegno unico).',
+    altriFamiliari: 'Other dependent relatives',
+    trattamento: 'Trattamento integrativo',
+    trattamentoHint: 'Former €100/month bonus, for incomes up to €28,000',
+    giorni: 'Days worked',
+    comunale: 'Municipal tax',
+    welfare: 'Welfare / benefits',
+    welfareHint: '€/year',
+    diminuisci: (x) => `Decrease ${x}`,
+    aumenta: (x) => `Increase ${x}`,
+  },
+  risultato: {
+    aria: 'Result',
+    titoloNetto: 'Your net pay per month',
+    titoloRal: 'Gross salary to ask for 🎯',
+    sottoRal: (netto, m) => (
+      <>
+        gross per year to get <span className="text-white">{netto}</span> net × {m} payments
+      </>
+    ),
+    sottoNetto: (annuo, m) => (
+      <>
+        over {m} payments · <span className="text-white">{annuo}</span> net per year
+      </>
+    ),
+    consiglio: (ral) => `💡 In the interview, round up: negotiate on ${ral}`,
+    tiResta: 'You keep',
+    delLordo: (p) => `${p} of gross`,
+    ral: 'Gross salary (RAL)',
+    inps: 'INPS social security',
+    irpef: 'IRPEF income tax (after credits)',
+    addizionali: 'Regional and municipal surcharges',
+    bonus: 'Tax wedge bonus and trattamento integrativo',
+    welfare: 'Welfare / benefits',
+    condividiTestoRal: (netto, ral) => `To take home ${netto} net per month in Italy you need a gross salary of ${ral} 👀 Calculate yours:`,
+    condividiTestoNetto: (ral, netto, m) => `A gross salary of ${ral} in Italy means ${netto} net per month (${m} payments) 💸 Calculate yours:`,
+    condividi: 'Share 🔗',
+    copiato: 'Link copied ✅',
+    dettaglio: 'Breakdown ↓',
+    disclaimer:
+      'Estimate for employees tax resident in Italy, using 2026 Italian tax rules. Your actual net pay depends on your collective agreement (CCNL), other income and year-end adjustments.',
+  },
+  dettaglio: {
+    titolo: 'Where your money goes 🔍',
+    sottotitolo: 'Every euro of your gross salary, explained in plain English.',
+    tabsAria: 'Breakdown type',
+    grafico: 'Chart',
+    passoPasso: 'Step by step',
+    ciambellaAria: 'Breakdown of gross salary',
+    restaATe: 'yours to keep',
+    nettoPerTe: 'Net for you',
+    inps: 'INPS contributions',
+    irpef: 'IRPEF income tax',
+    addizionali: 'Surcharges',
+    alMese: '/month',
+    ral: 'Gross annual salary (RAL)',
+    inpsCarico: 'Your INPS social security contributions',
+    inpsNota: (aliquota, soglia) => `${aliquota} of gross${soglia ? ' + 1% above ' + soglia : ''}`,
+    imponibile: 'Taxable income',
+    irpefLorda: 'Gross IRPEF',
+    irpefLordaNota: '23% up to €28,000 · 33% up to €50,000 · 43% above',
+    detrazioneLavoro: 'Employee tax credit',
+    detrazioniFamiliari: 'Credits for dependent family',
+    detrazioneCuneo: 'Tax wedge credit',
+    detrazioneCuneoNota: 'For incomes between €20,000 and €40,000',
+    irpefNetta: 'Net IRPEF',
+    irpefNettaNota: 'Gross IRPEF minus credits (minimum zero)',
+    addRegionale: (r) => `Regional surcharge, ${r}`,
+    addComunale: 'Municipal surcharge',
+    addComunaleNota: (p) => `${p} of taxable income`,
+    trattamento: 'Trattamento integrativo',
+    trattamentoNota: 'Former €100 bonus',
+    sommaEsente: 'Tax wedge tax-free amount',
+    sommaEsenteNota: 'For incomes up to €20,000, not taxed',
+    welfare: 'Welfare / fringe benefits',
+    nettoAnnuo: 'Net per year',
+    nettoMensile: (m) => `Net per month (÷ ${m})`,
+    sottoSoglia: "You're below the tax threshold: no IRPEF and no surcharges 🙌",
+  },
+  vibe: {
+    titolo: 'Your salary vibe check ✨',
+    sottotitolo: 'Your net pay translated into things everyone gets.',
+    oraria: 'Net hourly pay ⏱️',
+    oreNota: (ore) => `over about ${ore} hours worked per year`,
+    giornaliera: 'Every working day 📅',
+    giorniNota: (g) => `over ${g} working days`,
+    freedom: 'Your Tax Freedom Day 🗓️',
+    freedomNota: "until that day you're working to pay taxes and contributions",
+    permetti: (netto, m) => (
+      <>
+        With <span className="font-semibold text-white">{netto}</span> a month ({m} payments) you can afford…
+      </>
+    ),
+    equivalenti: ['espressos at the bar', 'spritzes', 'margherita pizzas', 'months of streaming'],
+    notaPrezzi: 'Average Italian prices, roughly. Yes, we know: rent eats half of it 🫠',
+  },
+  tabella: {
+    titolo: (a) => `Italy net salary table ${a} by gross salary 📊`,
+    sottotitolo: (r, m, c) =>
+      `${r}, ${m} payments, ${c.toLowerCase()} contract. Tap a row to load it into the calculator, or open the detail page (in Italian) with the comparison across regions.`,
+    caption: 'Monthly and annual net pay for gross salaries from €15,000 to €100,000',
+    ral: 'Gross (RAL)',
+    nettoMese: 'Net per month',
+    nettoAnno: 'Net per year',
+    tiResta: 'You keep',
+    dettaglio: 'Details',
+    calcolaCon: (ral) => `Calculate with gross salary ${ral}`,
+    linkDettaglio: 'Details 🇮🇹 →',
+  },
+  popolari: {
+    titolo: 'Most common searches',
+    nota: 'These detail pages are in Italian: the figures are the same as the calculator.',
+    nettoPerRal: 'Monthly net by gross salary',
+    ralPerNetto: 'Gross salary for a monthly net',
+    kLordi: (k) => `${k}k gross`,
+    netti: (n) => `${n} net`,
+    tutte: 'All →',
+    tutti: 'All →',
+  },
+  faq: {
+    titolo: 'Frequently asked questions 🤔',
+    lista: () => [
+      {
+        domanda: 'Does this calculator work for foreigners and expats working in Italy?',
+        risposta:
+          'Yes. It applies the Italian tax rules for 2026 to an employee who is tax resident in Italy, whatever their nationality. It does not calculate taxes for other countries. If you are not tax resident in Italy, or you are posted here by a foreign employer, your situation may differ: check it with a payroll consultant or a tax adviser.',
+      },
+      {
+        domanda: 'What is RAL and how is it different from net pay?',
+        risposta:
+          'RAL (retribuzione annua lorda) is the gross annual salary written in Italian job offers and contracts. Net pay (netto) is what actually reaches your bank account after INPS social security contributions, IRPEF income tax and regional and municipal surcharges, plus any bonuses paid through the payslip.',
+      },
+      {
+        domanda: 'How is net salary calculated in Italy?',
+        risposta:
+          'From the gross salary you subtract the employee INPS contributions (9.19%) to get taxable income. IRPEF is calculated on that by brackets, minus the employee tax credit, credits for dependent family and the tax wedge credit. Then the regional and municipal surcharges are subtracted and any bonuses (trattamento integrativo and the tax wedge tax-free amount) are added. The result is the annual net, which is divided by the number of monthly payments.',
+      },
+      {
+        domanda: 'What are the Italian income tax (IRPEF) brackets in 2026?',
+        risposta:
+          'In 2026 IRPEF has three brackets: 23% up to €28,000, 33% from €28,000 to €50,000 and 43% above €50,000. The 2026 Budget Law cut the second bracket from 35% to 33%.',
+      },
+      {
+        domanda: 'How much net per month on €30,000, €40,000 or €50,000 gross in Italy?',
+        risposta: `With 13 monthly payments, a permanent contract, residence in Lombardy (Milan area) and a 0.8% municipal surcharge, the estimated monthly net is about ${netto(30_000)} on €30,000 gross, ${netto(40_000)} on €40,000 and ${netto(50_000)} on €50,000. It changes with region, number of payments and dependents: use the calculator for your case.`,
+      },
+      {
+        domanda: 'Why 13 or 14 monthly payments?',
+        risposta:
+          'Most Italian employees receive a 13th month salary (tredicesima) in December, and some collective agreements, such as commerce and tourism, add a 14th (quattordicesima), usually in June or July. For the same gross salary the annual net is the same: with 14 payments each regular payslip is just lower.',
+      },
+      {
+        domanda: 'Is the impatriati regime (tax break for people moving to Italy) included?',
+        risposta:
+          'No. The impatriati regime (Legislative Decree 209/2023) can exempt part of the employment income of eligible workers who move their tax residence to Italy, but it has specific requirements on previous residence, qualifications and length of stay. The calculator applies the ordinary rules, so if you qualify your net pay will be higher: ask your employer or a tax adviser.',
+      },
+      {
+        domanda: 'Which region should I choose?',
+        risposta:
+          "The region (and the city) where you are resident on 1 January, which sets the regional and municipal surcharges. The regional surcharge ranges from 1.23% to 3.63% of taxable income in 2026; the municipal one is at most 0.8% (0.9% in Rome). If you move during the year, the region of residence on 1 January applies.",
+      },
+      {
+        domanda: 'How accurate is the result?',
+        risposta:
+          'It is a reliable estimate for an employee with a single income, based on the 2026 tax rules. Your real payslip can differ by a few tens of euros because of your collective agreement (CCNL), year-end adjustments (conguaglio), surcharges withheld for the previous year and other income or deductible expenses.',
+      },
+    ],
+  },
+  glossario: {
+    titolo: 'Italian payslip glossary 📖',
+    sottotitolo: 'The Italian words you will find in job offers and on your busta paga (payslip).',
+    voci: [
+      { termine: 'RAL', spiegazione: 'Retribuzione annua lorda: gross annual salary, the figure in job offers.' },
+      { termine: 'Netto in busta', spiegazione: 'Net pay: what you actually receive on your bank account each month.' },
+      { termine: 'Tredicesima / quattordicesima', spiegazione: '13th and 14th month salary, paid in December and (if your contract has it) in summer.' },
+      { termine: 'IRPEF', spiegazione: 'Italian national income tax, progressive in three brackets (23%, 33%, 43%).' },
+      { termine: 'INPS', spiegazione: 'The national social security institute: employees pay 9.19% of gross for pensions and benefits.' },
+      { termine: 'Addizionali', spiegazione: 'Regional and municipal surcharges on income tax, set by where you live.' },
+      { termine: 'Detrazioni', spiegazione: 'Tax credits that reduce IRPEF: for employees, dependent family and the tax wedge cut.' },
+      { termine: 'CCNL', spiegazione: 'National collective agreement for your sector: sets minimum pay, number of payments and allowances.' },
+      { termine: 'Conguaglio', spiegazione: 'Year-end tax adjustment on the payslip, usually in December or when you leave a job.' },
+      { termine: 'Codice fiscale', spiegazione: 'Italian tax code: you need it to be hired and paid.' },
+    ],
+  },
+}

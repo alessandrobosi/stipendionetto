@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from 'react'
 import { ANNO } from '../lib/stipendio'
+import { useT } from '../i18n'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
 import {
   IPOTESI,
@@ -420,34 +421,36 @@ export function IndiceNetto() {
 
 /** Link alle pagine più cercate: in fondo a ogni pagina, per il crawling e la navigazione */
 export function LinkPopolari() {
+  const t = useT().popolari
   return (
     <section aria-labelledby="titolo-popolari" className="mx-auto max-w-6xl px-5 pb-16">
-      <h2 id="titolo-popolari" className="text-2xl font-bold tracking-tight md:text-3xl">Le ricerche più comuni</h2>
+      <h2 id="titolo-popolari" className="text-2xl font-bold tracking-tight md:text-3xl">{t.titolo}</h2>
+      {t.nota && <p className="mt-2 text-muted">{t.nota}</p>}
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div>
-          <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">Netto mensile per RAL</h3>
+          <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">{t.nettoPerRal}</h3>
           <ul className="flex flex-wrap gap-2">
             {RAL_POPOLARI.map((x) => (
               <li key={x}>
-                <a href={pathRal(x)} className="inline-block rounded-full border border-line bg-white/5 px-3 py-1.5 text-sm text-white/80 transition hover:border-lime hover:text-lime">
-                  {formatNumero(x / 1000)}k lordi
+                <a href={pathRal(x)} hrefLang={t.nota ? 'it' : undefined} className="inline-block rounded-full border border-line bg-white/5 px-3 py-1.5 text-sm text-white/80 transition hover:border-lime hover:text-lime">
+                  {t.kLordi(formatNumero(x / 1000))}
                 </a>
               </li>
             ))}
-            <li><a href={PATH_INDICE_RAL} className="inline-block px-3 py-1.5 text-sm font-semibold text-lime">Tutte →</a></li>
+            <li><a href={PATH_INDICE_RAL} className="inline-block px-3 py-1.5 text-sm font-semibold text-lime">{t.tutte}</a></li>
           </ul>
         </div>
         <div>
-          <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">RAL per netto mensile</h3>
+          <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">{t.ralPerNetto}</h3>
           <ul className="flex flex-wrap gap-2">
             {NETTO_POPOLARI.map((x) => (
               <li key={x}>
-                <a href={pathNetto(x)} className="inline-block rounded-full border border-line bg-white/5 px-3 py-1.5 text-sm text-white/80 transition hover:border-lime hover:text-lime">
-                  {formatNumero(x)} € netti
+                <a href={pathNetto(x)} hrefLang={t.nota ? 'it' : undefined} className="inline-block rounded-full border border-line bg-white/5 px-3 py-1.5 text-sm text-white/80 transition hover:border-lime hover:text-lime">
+                  {t.netti(formatEuro(x))}
                 </a>
               </li>
             ))}
-            <li><a href={PATH_INDICE_NETTO} className="inline-block px-3 py-1.5 text-sm font-semibold text-lime">Tutti →</a></li>
+            <li><a href={PATH_INDICE_NETTO} className="inline-block px-3 py-1.5 text-sm font-semibold text-lime">{t.tutti}</a></li>
           </ul>
         </div>
       </div>
