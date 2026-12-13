@@ -8,8 +8,8 @@ import { assicuraTabella, CONSERVAZIONE_GIORNI, type Env } from '../_db'
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|wget|python|node-fetch/i
 const MAX = 80
 
-// oxlint-disable-next-line no-control-regex -- togliamo i caratteri di controllo
 function campo(v: unknown): string {
+  // oxlint-disable-next-line no-control-regex -- togliamo i caratteri di controllo
   return typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, '').trim().slice(0, MAX) : ''
 }
 
