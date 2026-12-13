@@ -1,0 +1,54 @@
+# StipendioNetto
+
+Calcolatore dello **stipendio netto 2026** per lavoratori dipendenti in Italia, pensato per la Gen Z: UI dark neon, risultato in tempo reale, zero pubblicità.
+
+## Funzioni
+
+- **Lordo → Netto**: dalla RAL al netto mensile e annuo.
+- **Netto → Lordo**: dal netto desiderato alla RAL da chiedere al colloquio.
+- **Dettaglio**: grafico a ciambella (netto, INPS, IRPEF, addizionali) e calcolo passo passo.
+- **Vibe check**: paga oraria e giornaliera, Tax Freedom Day, netto in caffè, spritz, pizze e streaming.
+- **Tabella RAL** da 15.000 a 100.000 € con le impostazioni scelte (clic su una riga per caricarla).
+- **FAQ** con dati strutturati `FAQPage`.
+- **Link condivisibili**: RAL, mensilità, regione e modalità restano nell'URL (`?ral=30000&m=13&reg=lombardia`).
+- **Mobile**: barra fissa col risultato quando la card non è visibile.
+
+## Comandi
+
+```bash
+npm install
+npm run dev       # sviluppo su http://localhost:5173
+npm test          # test del motore di calcolo (Vitest)
+npm run build     # build + prerender HTML in dist/
+npm run preview   # anteprima della build
+```
+
+## Struttura
+
+| Percorso | Contenuto |
+|---|---|
+| `src/lib/stipendio.ts` | Motore di calcolo: IRPEF, INPS, detrazioni, cuneo, trattamento integrativo, calcolo inverso |
+| `src/lib/regioni.ts` | Aliquote delle addizionali regionali |
+| `src/lib/urlState.ts` | Lettura e scrittura dei parametri nell'URL |
+| `src/content/faq.ts` | Testi delle FAQ (le cifre di esempio sono calcolate dal motore) |
+| `src/components/` | Componenti dell'interfaccia |
+| `src/entry-server.tsx`, `scripts/prerender.mjs` | Prerender dell'HTML in build, per SEO e crawler AI |
+| `public/` | `robots.txt`, `sitemap.xml`, `llms.txt`, favicon |
+
+## SEO e GEO
+
+- Title, description, Open Graph e schema `WebApplication` in `index.html`; schema `FAQPage` aggiunto in build.
+- L'HTML è prerenderizzato: anche i crawler che non eseguono JavaScript (molti bot AI) leggono tutti i contenuti.
+- `llms.txt` riassume regole e pagine per i motori generativi.
+
+## Da fare prima del lancio
+
+- [ ] Scegliere il dominio definitivo e sostituire `stipendionetto.app` in `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`.
+- [ ] **Verificare le aliquote**: IRPEF 2026 (33% nel secondo scaglione), soglia INPS 2026 per l'1% aggiuntivo (stimata a 56.224 €) e addizionali regionali in `src/lib/regioni.ts` (valori indicativi, da confrontare con le tabelle del Dipartimento Finanze).
+- [ ] Creare un'immagine Open Graph 1200×630 (`og:image`).
+- [ ] Self-hosting dei font (oggi da Google Fonts) per privacy e velocità.
+- [ ] Analytics rispettosi della privacy (es. Plausible) e banner cookie se necessario.
+
+## Limiti del calcolo
+
+È una stima per un lavoratore dipendente con un solo reddito. Non considera CCNL specifici, conguagli, oneri deducibili/detraibili, altri redditi, né le agevolazioni regionali particolari (es. detrazioni specifiche di alcune province autonome).

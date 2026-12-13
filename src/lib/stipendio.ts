@@ -1,0 +1,247 @@
+/**
+ * Motore di calcolo dello stipendio netto per lavoratori dipendenti, anno 2026.
+ *
+ * Fonti normative principali (da verificare a ogni Legge di Bilancio):
+ * - IRPEF 3 scaglioni, art. 11 TUIR come modificato dalla L. di Bilancio 2026 (23% / 33% / 43%)
+ * - Detrazioni lavoro dipendente, art. 13 TUIR
+ * - Cuneo fiscale strutturale, L. 207/2024 art. 1 c. 4-9 (somma esente + ulteriore detrazione)
+ * - Trattamento integrativo, DL 3/2020
+ * - Detrazioni familiari, art. 12 TUIR (figli 21-29 anni, coniuge, altri familiari)
+ *
+ * È una stima: non considera CCNL specifici, altri redditi, oneri deducibili/detraibili, conguagli.
+ */
+import { REGIONI, type Scaglione } from './regioni'
+
+export type Contratto = 'indeterminato' | 'determinato'
+
+export interface InputStipendio {
+  /** Retribuzione annua lorda in euro */
+  ral: number
+  mensilita: number
+  /** Chiave in REGIONI */
+  regione: string
+  /** Aliquota addizionale comunale in percentuale, es. 0.8 */
+  addizionaleComunale: number
+  contratto: Contratto
+  apprendista: boolean
+  /** Giorni di lavoro nell'anno (1-365) */
+  giorni: number
+  coniugeACarico: boolean
+  /** Figli tra 21 e 29 anni a carico (i più piccoli hanno l'assegno unico) */
+  figli: number
+  /** Percentuale di carico dei figli: 100 o 50 */
+  quotaFigli: 50 | 100
+  altriFamiliari: number
+  includiTrattamentoIntegrativo: boolean
+  /** Welfare / fringe benefit esenti, sommati al netto */
+  welfare: number
+}
+
+export interface RisultatoStipendio {
+  ral: number
+  contributiInps: number
+  imponibile: number
+  irpefLorda: number
+  detrazioneLavoro: number
+  detrazioniFamiliari: number
+  detrazioneCuneo: number
+  irpefNetta: number
+  addizionaleRegionale: number
+  addizionaleComunale: number
+  trattamentoIntegrativo: number
+  /** Somma esente da cuneo fiscale (redditi fino a 20.000 €) */
+  bonusCuneo: number
+  welfare: number
+  nettoAnnuo: number
+  nettoMensile: number
+  /** Trattenute totali (INPS + IRPEF + addizionali) */
+  trattenute: number
+}
+
+export const ANNO = 2026
+
+export const IRPEF_2026: Scaglione[] = [
+  [28_000, 23],
+  [50_000, 33],
+  [Infinity, 43],
+]
+
+export const INPS = {
+  aliquota: 9.19,
+  aliquotaApprendista: 5.84,
+  /** Prima fascia di retribuzione pensionabile: sopra si paga l'1% in più (stima 2026) */
+  sogliaAggiuntiva: 56_224,
+  aliquotaAggiuntiva: 1,
+}
+
+export const DEFAULT_INPUT: InputStipendio = {
+  ral: 30_000,
+  mensilita: 13,
+  regione: 'lombardia',
+  addizionaleComunale: 0.8,
+  contratto: 'indeterminato',
+  apprendista: false,
+  giorni: 365,
+  coniugeACarico: false,
+  figli: 0,
+  quotaFigli: 100,
+  altriFamiliari: 0,
+  includiTrattamentoIntegrativo: true,
+  welfare: 0,
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+/** Imposta progressiva per scaglioni; le aliquote sono in percentuale */
+export function impostaProgressiva(reddito: number, scaglioni: Scaglione[]): number {
+  let imposta = 0
+  let precedente = 0
+  for (const [limite, aliquota] of scaglioni) {
+    if (reddito <= precedente) break
+    imposta += ((Math.min(reddito, limite) - precedente) * aliquota) / 100
+    precedente = limite
+  }
+  return imposta
+}
+
+export function contributiInps(ral: number, apprendista: boolean): number {
+  const base = (ral * (apprendista ? INPS.aliquotaApprendista : INPS.aliquota)) / 100
+  const extra = Math.max(0, ral - INPS.sogliaAggiuntiva) * (INPS.aliquotaAggiuntiva / 100)
+  return base + extra
+}
+
+/** Art. 13 c. 1 TUIR, versione 2025-2026 */
+export function detrazioneLavoroDipendente(reddito: number, contratto: Contratto, giorni: number): number {
+  const periodo = giorni / 365
+  let d: number
+  if (reddito <= 15_000) {
+    d = 1_955 * periodo
+    const minimo = contratto === 'determinato' ? 1_380 : 690
+    d = Math.max(d, minimo)
+  } else if (reddito <= 28_000) {
+    d = (1_910 + (1_190 * (28_000 - reddito)) / 13_000) * periodo
+  } else if (reddito <= 50_000) {
+    d = ((1_910 * (50_000 - reddito)) / 22_000) * periodo
+  } else {
+    d = 0
+  }
+  if (reddito > 25_000 && reddito <= 35_000) d += 65 * periodo
+  return d
+}
+
+/** Cuneo fiscale: somma esente (fino a 20k) come % del reddito di lavoro dipendente */
+export function sommaEsenteCuneo(reddito: number): number {
+  if (reddito <= 0 || reddito > 20_000) return 0
+  const pct = reddito <= 8_500 ? 7.1 : reddito <= 15_000 ? 5.3 : 4.8
+  return (reddito * pct) / 100
+}
+
+/** Cuneo fiscale: ulteriore detrazione tra 20k e 40k */
+export function detrazioneCuneo(reddito: number): number {
+  if (reddito <= 20_000 || reddito > 40_000) return 0
+  if (reddito <= 32_000) return 1_000
+  return (1_000 * (40_000 - reddito)) / 8_000
+}
+
+export function detrazioneConiuge(reddito: number): number {
+  if (reddito <= 15_000) return 800 - (110 * reddito) / 15_000
+  if (reddito <= 40_000) {
+    if (reddito > 29_000 && reddito <= 29_200) return 700
+    if (reddito > 29_200 && reddito <= 34_700) return 710
+    if (reddito > 34_700 && reddito <= 35_000) return 720
+    if (reddito > 35_000 && reddito <= 35_100) return 710
+    if (reddito > 35_100 && reddito <= 35_200) return 700
+    return 690
+  }
+  if (reddito <= 80_000) return (690 * (80_000 - reddito)) / 40_000
+  return 0
+}
+
+export function detrazioneFigli(reddito: number, figli: number, quota: 50 | 100): number {
+  if (figli <= 0) return 0
+  const soglia = 95_000 + 15_000 * (figli - 1)
+  const coeff = Math.max(0, (soglia - reddito) / soglia)
+  return 950 * figli * coeff * (quota / 100)
+}
+
+export function detrazioneAltriFamiliari(reddito: number, n: number): number {
+  if (n <= 0) return 0
+  return 750 * n * Math.max(0, (80_000 - reddito) / 80_000)
+}
+
+export function calcolaStipendio(input: InputStipendio): RisultatoStipendio {
+  const ral = Math.max(0, input.ral || 0)
+  const giorni = Math.min(365, Math.max(1, input.giorni || 365))
+  const periodo = giorni / 365
+
+  const inps = contributiInps(ral, input.apprendista)
+  const imponibile = Math.max(0, ral - inps)
+
+  const irpefLorda = impostaProgressiva(imponibile, IRPEF_2026)
+  const dLavoro = ral > 0 ? detrazioneLavoroDipendente(imponibile, input.contratto, giorni) : 0
+  const dFamiliari =
+    (input.coniugeACarico ? detrazioneConiuge(imponibile) : 0) +
+    detrazioneFigli(imponibile, input.figli, input.quotaFigli) +
+    detrazioneAltriFamiliari(imponibile, input.altriFamiliari)
+  const dCuneo = detrazioneCuneo(imponibile)
+
+  const irpefNetta = Math.max(0, irpefLorda - dLavoro - dFamiliari - dCuneo)
+
+  // Trattamento integrativo (ex bonus 100 €)
+  let ti = 0
+  if (input.includiTrattamentoIntegrativo && ral > 0) {
+    if (imponibile <= 15_000) {
+      if (irpefLorda > dLavoro - 75 * periodo) ti = 1_200 * periodo
+    } else if (imponibile <= 28_000) {
+      const eccedenza = dLavoro + dFamiliari - irpefLorda
+      if (eccedenza > 0) ti = Math.min(1_200, eccedenza)
+    }
+  }
+
+  // Le addizionali si pagano solo se c'è IRPEF netta dovuta
+  const regione = REGIONI[input.regione] ?? REGIONI.lombardia
+  const addReg = irpefNetta > 0 ? impostaProgressiva(imponibile, regione.scaglioni) : 0
+  const addCom = irpefNetta > 0 ? (imponibile * Math.max(0, input.addizionaleComunale)) / 100 : 0
+
+  const bonusCuneo = sommaEsenteCuneo(imponibile)
+  const welfare = Math.max(0, input.welfare || 0)
+  const trattenute = inps + irpefNetta + addReg + addCom
+  const nettoAnnuo = ral - trattenute + ti + bonusCuneo + welfare
+  const mensilita = input.mensilita > 0 ? input.mensilita : 13
+
+  return {
+    ral,
+    contributiInps: round2(inps),
+    imponibile: round2(imponibile),
+    irpefLorda: round2(irpefLorda),
+    detrazioneLavoro: round2(dLavoro),
+    detrazioniFamiliari: round2(dFamiliari),
+    detrazioneCuneo: round2(dCuneo),
+    irpefNetta: round2(irpefNetta),
+    addizionaleRegionale: round2(addReg),
+    addizionaleComunale: round2(addCom),
+    trattamentoIntegrativo: round2(ti),
+    bonusCuneo: round2(bonusCuneo),
+    welfare: round2(welfare),
+    nettoAnnuo: round2(nettoAnnuo),
+    nettoMensile: round2(nettoAnnuo / mensilita),
+    trattenute: round2(trattenute),
+  }
+}
+
+/**
+ * Calcolo inverso: trova la RAL che produce il netto mensile desiderato
+ * (ricerca binaria: il netto cresce con la RAL quasi ovunque).
+ */
+export function ralDaNettoMensile(nettoMensile: number, base: Omit<InputStipendio, 'ral'>): number {
+  if (nettoMensile <= 0) return 0
+  let lo = 0
+  let hi = 2_000_000
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2
+    const r = calcolaStipendio({ ...base, ral: mid })
+    if (r.nettoMensile < nettoMensile) lo = mid
+    else hi = mid
+  }
+  return Math.round(hi)
+}
