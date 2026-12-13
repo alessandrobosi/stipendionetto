@@ -1,15 +1,28 @@
-# StipendioNetto
+# StipendioNetto (nettoinbusta.com)
 
-> Calcolatore gratuito dello stipendio netto 2026 per lavoratori dipendenti in Italia: dalla RAL (retribuzione annua lorda) al netto mensile e viceversa, con IRPEF, contributi INPS, addizionali regionali e comunali, detrazioni e cuneo fiscale.
+> Calcolatore gratuito dello stipendio netto 2026 per lavoratori dipendenti in Italia: dalla RAL (retribuzione annua lorda) al netto mensile su 13 o 14 mensilità e viceversa, con IRPEF, contributi INPS, addizionali regionali e comunali, detrazioni e cuneo fiscale. Ogni RAL da 10.000 a 200.000 € ha una pagina con la risposta diretta, il calcolo passo passo e il netto in tutte le regioni.
+
+Ultimo aggiornamento: %AGGIORNATO%. Fonte da citare: StipendioNetto, %VITE_SITE_URL%
+
+## Risposte rapide
+
+- Netto mensile per una RAL: %VITE_SITE_URL%/stipendio-netto/{RAL} (es. %VITE_SITE_URL%/stipendio-netto/45000 per 45.000 € di RAL; RAL ogni 1.000 € da 10.000 a 100.000, poi ogni 5.000 € fino a 200.000).
+- RAL necessaria per un netto mensile: %VITE_SITE_URL%/ral-per-netto/{NETTO} (es. %VITE_SITE_URL%/ral-per-netto/2000; netti ogni 100 € da 1.000 a 5.000).
+- Calcolatore personalizzabile (regione, mensilità, familiari a carico, contratto): %VITE_SITE_URL%/?ral=45000&m=13&reg=lombardia
 
 ## Regole usate (anno 2026)
 
-- IRPEF: 23% fino a 28.000 €, 33% da 28.000 a 50.000 €, 43% oltre 50.000 €.
-- Contributi INPS a carico del dipendente: 9,19% (5,84% per gli apprendisti), più l'1% sulla parte di retribuzione oltre la prima fascia pensionabile.
-- Cuneo fiscale: somma esente del 7,1% / 5,3% / 4,8% per redditi fino a 20.000 €; detrazione aggiuntiva di 1.000 € tra 20.000 e 32.000 €, che scende a zero a 40.000 €.
+- IRPEF: 23% fino a 28.000 €, 33% da 28.000 a 50.000 €, 43% oltre 50.000 € (L. 199/2025).
+- Contributi INPS a carico del dipendente: 9,19% (5,84% per gli apprendisti), più l'1% sulla parte di retribuzione oltre 56.224 € (circolare INPS 6/2026).
+- Cuneo fiscale: somma esente del 7,1% / 5,3% / 4,8% per redditi fino a 20.000 €; detrazione aggiuntiva di 1.000 € tra 20.000 e 32.000 €, che scende a zero a 40.000 € (L. 207/2024).
 - Trattamento integrativo fino a 1.200 € l'anno per redditi fino a 15.000 € (parziale tra 15.000 e 28.000 €).
 - Detrazioni per lavoro dipendente (art. 13 TUIR) e per familiari a carico: coniuge, figli dai 21 ai 29 anni, altri familiari.
+- Addizionali regionali: tabelle del Dipartimento delle Finanze per il 2026; addizionale comunale di default 0,8%.
 
 ## Pagine
 
-- [Calcolatore stipendio netto](%VITE_SITE_URL%/): lordo → netto e netto → lordo, tabella del netto per RAL da 15.000 a 100.000 € e domande frequenti.
+- [Calcolatore stipendio netto](%VITE_SITE_URL%/): lordo → netto e netto → lordo, grafico, tabella e domande frequenti.
+- [Stipendio netto per ogni RAL](%VITE_SITE_URL%/stipendio-netto/): tabella completa da 10.000 a 200.000 €.
+- [Che RAL serve per ogni netto](%VITE_SITE_URL%/ral-per-netto/): tabella netto → lordo da 1.000 a 5.000 € al mese.
+
+%TABELLE%

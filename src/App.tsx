@@ -6,10 +6,13 @@ import { MobileBar } from './components/MobileBar'
 import { RalTable } from './components/RalTable'
 import { ResultCard } from './components/ResultCard'
 import { VibeCheck } from './components/VibeCheck'
+import { Breadcrumb, IndiceNetto, IndiceRal, LinkPopolari, NettoFondo, NettoHero, RalDettaglio, RalFondo, RalHero } from './components/PagineSeo'
+import type { Pagina } from './lib/pagine'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type InputStipendio } from './lib/stipendio'
 import { leggiStatoUrl, scriviStatoUrl, type Modalita } from './lib/urlState'
 
-function Header() {
+function Header({ home }: { home: boolean }) {
+  const a = (h: string) => (home ? h : `/${h}`)
   return (
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
       <a href="/" className="font-display text-xl font-bold tracking-tight" aria-label="StipendioNetto, home">
@@ -18,8 +21,9 @@ function Header() {
       </a>
       <nav aria-label="Sezioni" className="hidden items-center gap-6 text-sm text-white/70 md:flex">
         <a href="#calcolatore" className="hover:text-lime">Calcolatore</a>
-        <a href="#tabella" className="hover:text-lime">Tabella RAL</a>
-        <a href="#faq" className="hover:text-lime">FAQ</a>
+        <a href="/stipendio-netto/" className="hover:text-lime">Netto per RAL</a>
+        <a href="/ral-per-netto/" className="hover:text-lime">Da netto a lordo</a>
+        <a href={a('#faq')} className="hover:text-lime">FAQ</a>
       </nav>
       <span className="rounded-full border border-lime/40 bg-lime/10 px-3 py-1 text-xs font-semibold whitespace-nowrap text-lime">
         IRPEF {ANNO} aggiornata ✨
@@ -67,9 +71,10 @@ function Footer() {
           </p>
         </div>
         <nav aria-label="Link utili" className="flex flex-col gap-2 md:items-end">
-          <a href="#calcolatore" className="hover:text-lime">Calcola il netto</a>
-          <a href="#tabella" className="hover:text-lime">Tabella netto per RAL</a>
-          <a href="#faq" className="hover:text-lime">Domande frequenti</a>
+          <a href="/" className="hover:text-lime">Calcola il netto</a>
+          <a href="/stipendio-netto/" className="hover:text-lime">Tabella netto per RAL</a>
+          <a href="/ral-per-netto/" className="hover:text-lime">Che RAL serve per un netto</a>
+          <a href="/#faq" className="hover:text-lime">Domande frequenti</a>
           <span>Fatto in Italia 🇮🇹 · {ANNO}</span>
         </nav>
       </div>
@@ -77,10 +82,11 @@ function Footer() {
   )
 }
 
-export default function App() {
-  const [input, setInput] = useState<InputStipendio>(DEFAULT_INPUT)
-  const [modalita, setModalita] = useState<Modalita>('lordo')
-  const [nettoTarget, setNettoTarget] = useState(1_800)
+export default function App({ pagina = { tipo: 'home' } }: { pagina?: Pagina }) {
+  const [input, setInput] = useState<InputStipendio>(() => (pagina.tipo === 'ral' ? { ...DEFAULT_INPUT, ral: pagina.ral } : DEFAULT_INPUT))
+  const [modalita, setModalita] = useState<Modalita>(pagina.tipo === 'netto' ? 'netto' : 'lordo')
+  const [nettoTarget, setNettoTarget] = useState(pagina.tipo === 'netto' ? pagina.netto : 1_800)
+  const home = pagina.tipo === 'home'
   const [urlLetto, setUrlLetto] = useState(false)
 
   // All'avvio carica eventuali parametri condivisi via link (dopo l'idratazione, per non creare differenze col prerender)
@@ -93,14 +99,15 @@ export default function App() {
     setUrlLetto(true)
   }, [])
 
-  // Tiene l'URL aggiornato, così il link è sempre condivisibile
+  // Tiene l'URL aggiornato, così il link è sempre condivisibile (sulle pagine statiche solo dopo una modifica)
+  const [modificato, setModificato] = useState(false)
   useEffect(() => {
-    if (!urlLetto) return
+    if (!urlLetto || (!home && !modificato)) return
     const t = setTimeout(() => {
       window.history.replaceState(null, '', scriviStatoUrl(input, modalita, nettoTarget) + window.location.hash)
     }, 300)
     return () => clearTimeout(t)
-  }, [input, modalita, nettoTarget, urlLetto])
+  }, [input, modalita, nettoTarget, urlLetto, home, modificato])
 
   const risultato = useMemo(() => {
     if (modalita === 'lordo') return calcolaStipendio(input)
@@ -109,7 +116,14 @@ export default function App() {
     return calcolaStipendio({ ...input, ral: ralDaNettoMensile(nettoTarget, resto) })
   }, [input, modalita, nettoTarget])
 
-  const aggiorna = (patch: Partial<InputStipendio>) => setInput((prev) => ({ ...prev, ...patch }))
+  const aggiorna = (patch: Partial<InputStipendio>) => {
+    setModificato(true)
+    setInput((prev) => ({ ...prev, ...patch }))
+  }
+  const aggiornaNetto = (n: number) => {
+    setModificato(true)
+    setNettoTarget(n)
+  }
 
   // Cambiando modalità si parte dal risultato attuale, così i numeri restano coerenti
   const cambiaModalita = (m: Modalita) => {
@@ -130,9 +144,20 @@ export default function App() {
       <a href="#calcolatore" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:text-ink">
         Vai al calcolatore
       </a>
-      <Header />
+      <Header home={home} />
+      {!home && <Breadcrumb pagina={pagina} />}
       <main>
-        <Hero />
+        {home && <Hero />}
+        {pagina.tipo === 'ral' && <RalHero ral={pagina.ral} />}
+        {pagina.tipo === 'netto' && <NettoHero netto={pagina.netto} />}
+        {pagina.tipo === 'indice-ral' && <IndiceRal />}
+        {pagina.tipo === 'indice-netto' && <IndiceNetto />}
+        {pagina.tipo === 'ral' && <RalDettaglio ral={pagina.ral} />}
+        {!home && (
+          <h2 className="mx-auto max-w-6xl px-5 pb-6 text-2xl font-bold tracking-tight md:text-3xl">
+            Calcola il tuo netto esatto 🧮
+          </h2>
+        )}
         <section id="calcolatore" aria-label="Calcolatore" className="mx-auto grid max-w-6xl scroll-mt-6 items-start gap-6 px-5 pb-20 lg:grid-cols-[1.15fr_1fr]">
           <CalculatorForm
             input={input}
@@ -140,14 +165,17 @@ export default function App() {
             modalita={modalita}
             onModalita={cambiaModalita}
             nettoTarget={nettoTarget}
-            onNettoTarget={setNettoTarget}
+            onNettoTarget={aggiornaNetto}
           />
           <ResultCard risultato={risultato} mensilita={input.mensilita} modalita={modalita} />
         </section>
-        <Breakdown risultato={risultato} input={input} />
-        <VibeCheck risultato={risultato} mensilita={input.mensilita} />
-        <RalTable input={input} ralAttuale={risultato.ral} onSeleziona={selezionaRal} />
-        <Faq />
+        {pagina.tipo !== 'ral' && <Breakdown risultato={risultato} input={input} />}
+        {home && <VibeCheck risultato={risultato} mensilita={input.mensilita} />}
+        {home && <RalTable input={input} ralAttuale={risultato.ral} onSeleziona={selezionaRal} />}
+        {pagina.tipo === 'ral' && <RalFondo ral={pagina.ral} />}
+        {pagina.tipo === 'netto' && <NettoFondo netto={pagina.netto} />}
+        <LinkPopolari />
+        {home && <Faq />}
       </main>
       <Footer />
       <MobileBar
