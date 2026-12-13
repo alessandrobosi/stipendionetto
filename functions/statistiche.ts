@@ -22,11 +22,54 @@ function autorizzato(request: Request, password: string): boolean {
   const h = request.headers.get('authorization') ?? ''
   if (!h.startsWith('Basic ')) return false
   try {
-    const dec = atob(h.slice(6))
-    return confronta(dec.slice(dec.indexOf(':') + 1), password)
+    // Decodifica in UTF-8, così funzionano anche password con accenti
+    const bytes = Uint8Array.from(atob(h.slice(6).trim()), (c) => c.charCodeAt(0))
+    const dec = new TextDecoder().decode(bytes)
+    return confronta(dec.slice(dec.indexOf(':') + 1).trim(), password.trim())
   } catch {
     return false
   }
+}
+
+type Calcolo = { verso: string; ral: number; netto: number | null; mensilita: number | null; regione: string; contratto: string; apprendista: number; anno_parziale: number; figli: number | null; coniuge: number; welfare: number; rientro: string }
+
+const euro = (n: number) => `${Math.round(n).toLocaleString('it-IT')} €`
+const media = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
+function mediana(xs: number[]): number {
+  if (!xs.length) return 0
+  const s = [...xs].sort((a, b) => a - b)
+  const m = s.length >> 1
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
+}
+
+const NOMI_RIENTRO: Record<string, string> = {
+  no: 'Nessuno',
+  nuovo: 'Nuovo regime (dal 2024)',
+  nuovoFigli: 'Nuovo regime con figli',
+  previgente: 'Regime previgente',
+  previgenteProroga: 'Previgente con proroga',
+  previgenteProroga3: 'Previgente con proroga (3 figli)',
+}
+
+/** Tabella "gruppo → quanti, RAL media, RAL mediana, netto mensile medio" */
+function tabellaStipendi(titolo: string, nomeGruppo: string, calcoli: Calcolo[], gruppo: (c: Calcolo) => string, perRal = false): string {
+  const mappa = new Map<string, Calcolo[]>()
+  for (const c of calcoli) {
+    const k = gruppo(c)
+    mappa.set(k, [...(mappa.get(k) ?? []), c])
+  }
+  const righe = [...mappa.entries()].sort((a, b) => (perRal ? Math.min(...a[1].map((c) => c.ral)) - Math.min(...b[1].map((c) => c.ral)) : b[1].length - a[1].length))
+  const max = Math.max(1, ...righe.map(([, cs]) => cs.length))
+  const corpo = righe.length
+    ? righe
+        .map(([k, cs]) => {
+          const ral = cs.map((c) => c.ral)
+          const netti = cs.map((c) => c.netto ?? 0).filter((n) => n > 0)
+          return `<tr><td>${esc(k)}</td><td class="n"><div class="bar" style="width:${(cs.length / max) * 100}%"></div><span>${num(cs.length)}</span></td><td class="r">${euro(media(ral))}</td><td class="r">${euro(mediana(ral))}</td><td class="r">${netti.length ? euro(media(netti)) : '—'}</td></tr>`
+        })
+        .join('')
+    : '<tr><td colspan="5" class="muted">Ancora nessun dato in questo periodo.</td></tr>'
+  return `<section><h2>${titolo}</h2><table><thead><tr><th>${nomeGruppo}</th><th class="r">Calcoli</th><th class="r">RAL media</th><th class="r">RAL mediana</th><th class="r">Netto mensile medio</th></tr></thead><tbody>${corpo}</tbody></table></section>`
 }
 
 const HEADERS = {
@@ -81,6 +124,34 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
     q(db, 'SELECT paese, COUNT(*) n FROM eventi WHERE ts >= ? GROUP BY paese ORDER BY n DESC LIMIT 15', da),
     q(db, 'SELECT lingua, COUNT(*) n FROM eventi WHERE ts >= ? GROUP BY lingua ORDER BY n DESC', da),
   ])
+  // Valori dei calcoli: escludiamo RAL fuori scala (prove o errori di battitura) dalle medie
+  const calcoliTutti = (await q(db, 'SELECT verso, ral, netto, mensilita, regione, contratto, apprendista, anno_parziale, figli, coniuge, welfare, rientro FROM calcoli WHERE ts >= ? ORDER BY ts DESC LIMIT 50000', da)) as unknown as Calcolo[]
+  const cv = calcoliTutti.filter((c) => c.ral >= 5_000 && c.ral <= 300_000)
+  const ralCv = cv.map((c) => c.ral)
+  const nettiCv = cv.map((c) => c.netto ?? 0).filter((n) => n > 0)
+  const fascia = (r: number) => (r >= 100_000 ? '100.000 € e oltre' : `${(Math.floor(r / 5_000) * 5_000).toLocaleString('it-IT')}–${(Math.floor(r / 5_000) * 5_000 + 5_000).toLocaleString('it-IT')} €`)
+  const sezioneStipendi = `
+<section><h2>Stipendi inseriti</h2>
+<p class="muted">Valori inseriti nel calcolatore, salvati in forma anonima e arrotondati (RAL a 500 €, netto a 10 €). Sono esclusi dalle medie i calcoli con RAL sotto 5.000 € o sopra 300.000 € (${num(calcoliTutti.length - cv.length)} in questo periodo). Attenzione: una persona che prova più valori conta più volte, e chi usa il sito non è un campione rappresentativo dei lavoratori italiani.</p>
+<div class="kpi">${(
+    [
+      ['Calcoli con valori', num(cv.length)],
+      ['RAL media', euro(media(ralCv))],
+      ['RAL mediana', euro(mediana(ralCv))],
+      ['Netto mensile medio', euro(media(nettiCv))],
+      ['Netto mensile mediano', euro(mediana(nettiCv))],
+    ] as [string, string][]
+  )
+    .map(([t, v]) => `<div><small>${t}</small><b>${v}</b></div>`)
+    .join('')}</div></section>
+${tabellaStipendi('Per fascia di RAL', 'Fascia', cv, (c) => fascia(c.ral), true)}
+${tabellaStipendi('Per regione', 'Regione', cv, (c) => c.regione || '—')}
+${tabellaStipendi('Per tipo di contratto', 'Contratto', cv, (c) => (c.apprendista ? `${c.contratto} (apprendista)` : c.contratto))}
+${tabellaStipendi('Per mensilità', 'Mensilità', cv, (c) => String(c.mensilita ?? '—'))}
+${tabellaStipendi('Rientro dei cervelli', 'Regime', cv, (c) => NOMI_RIENTRO[c.rientro] ?? c.rientro)}
+${tabellaStipendi('Famiglia', 'Situazione', cv, (c) => [c.coniuge ? 'coniuge a carico' : '', c.figli ? `${c.figli} figli a carico` : ''].filter(Boolean).join(', ') || 'nessun familiare a carico')}
+${tabellaStipendi('Cosa cercano', 'Verso del calcolo', cv, (c) => (c.verso === 'netto' ? 'Dal netto desiderato alla RAL' : 'Dalla RAL al netto'))}`
+
   const quanti = (nome: string) => Number(perNome.find((r) => r.nome === nome)?.n ?? 0)
   const kpi: [string, number][] = [
     ['Eventi totali', Number(tot[0]?.n ?? 0)],
@@ -105,13 +176,14 @@ main{max-width:1100px;margin:auto;padding:24px 18px 60px}h1{font-size:26px;margi
 .kpi div{background:#14141f;border:1px solid #232333;border-radius:14px;padding:14px}.kpi b{display:block;font-size:26px}.kpi small{color:#9a9aab}
 table{width:100%;border-collapse:collapse;background:#14141f;border:1px solid #232333;border-radius:14px;overflow:hidden}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #1f1f2e;vertical-align:top;font-size:14px}
 th{color:#9a9aab;font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}td.n{position:relative;width:170px;text-align:right;font-variant-numeric:tabular-nums}
-.bar{position:absolute;left:0;top:6px;bottom:6px;background:linear-gradient(90deg,#c6ff3d33,#3de2ff33);border-radius:6px}td.n span{position:relative}
+.bar{position:absolute;left:0;top:6px;bottom:6px;background:linear-gradient(90deg,#c6ff3d33,#3de2ff33);border-radius:6px}td.n span{position:relative}th.r,td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px}
 </style></head><body><main>
 <h1>Statistiche <span>clic</span></h1>
 <p class="muted">Contatore anonimo e senza cookie di nettoinbusta.com. Le visite e le pagine viste sono su Cloudflare Web Analytics; qui ci sono le azioni. Orari in UTC, dati conservati ${CONSERVAZIONE_GIORNI} giorni.</p>
 <nav class="periodi">${periodi}</nav>
 <div class="kpi">${kpi.map(([t, n]) => `<div><small>${t}</small><b>${num(n)}</b></div>`).join('')}</div>
+${sezioneStipendi}
 ${tabella('Cosa cliccano', ['Tipo', 'Elemento', 'Dove porta', 'Clic'], clic, ['nome', 'etichetta', 'destinazione'], '"Dove porta" è la pagina o il sito di destinazione per i link, oppure attiva/disattiva per gli interruttori.')}
 ${tabella('Calcoli fatti', ['Verso e fascia di RAL', 'Calcoli'], calcoli, ['etichetta'], 'Un calcolo viene contato quando l’utente smette di modificare i valori per qualche secondo. La RAL è arrotondata a fasce di 5.000 €.')}
 ${tabella('Giorno per giorno', ['Giorno', 'Calcoli', 'Clic', 'Totale'], perGiorno, ['giorno', 'calcoli', 'clic'])}

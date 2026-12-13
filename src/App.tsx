@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Breakdown } from './components/Breakdown'
 import { CalculatorForm } from './components/CalculatorForm'
 import { Faq } from './components/Faq'
@@ -16,7 +16,7 @@ import { LINGUE, type Lingua } from './i18n/lingue'
 import type { Pagina } from './lib/pagine'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type InputStipendio } from './lib/stipendio'
 import { linkCaffe } from './lib/sito'
-import { fasciaRal, traccia } from './lib/tracciamento'
+import { arrotonda, fasciaRal, traccia } from './lib/tracciamento'
 import { leggiStatoUrl, scriviStatoUrl, type Modalita } from './lib/urlState'
 
 /** Selettore lingua: semplici link alle home tradotte (nessun cookie), mantenendo i valori del calcolo nella query */
@@ -177,15 +177,34 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
     return calcolaStipendio({ ...input, ral: ralDaNettoMensile(nettoTarget, resto) })
   }, [input, modalita, nettoTarget])
 
-  // Statistica anonima: un evento "calcolo" quando l'utente smette di modificare i valori (solo fascia di RAL, mai il dato esatto)
+  // Statistica anonima: quando l'utente smette di modificare i valori per qualche secondo registriamo il calcolo,
+  // con i valori arrotondati (RAL a 500 €, netto a 10 €) per le medie degli stipendi. Nessun identificativo.
+  const ultimoInvio = useRef('')
   useEffect(() => {
     if (!modificato) return
     const t = setTimeout(() => {
       const verso = modalita === 'netto' ? 'netto→lordo' : 'lordo→netto'
-      traccia('calcolo', `${verso} · ${fasciaRal(risultato.ral)}`, input.rientro && input.rientro !== 'no' ? `rientro: ${input.rientro}` : input.regione)
+      const dati = {
+        verso: modalita,
+        ral: arrotonda(risultato.ral, 500),
+        netto: arrotonda(risultato.nettoMensile, 10),
+        mensilita: input.mensilita,
+        regione: input.regione,
+        contratto: input.contratto,
+        apprendista: input.apprendista,
+        annoParziale: input.giorni < 365,
+        figli: input.figli,
+        coniuge: input.coniugeACarico,
+        welfare: input.welfare > 0,
+        rientro: input.rientro ?? 'no',
+      }
+      const chiave = JSON.stringify(dati)
+      if (chiave === ultimoInvio.current) return
+      ultimoInvio.current = chiave
+      traccia('calcolo', `${verso} · ${fasciaRal(risultato.ral)}`, input.rientro && input.rientro !== 'no' ? `rientro: ${input.rientro}` : input.regione, dati)
     }, 2500)
     return () => clearTimeout(t)
-  }, [risultato, modalita, modificato, input.rientro, input.regione])
+  }, [risultato, modalita, modificato, input])
 
   const aggiorna = (patch: Partial<InputStipendio>) => {
     setModificato(true)

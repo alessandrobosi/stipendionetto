@@ -24,7 +24,9 @@ export async function assicuraTabella(db: D1): Promise<void> {
   if (pronto) return
   await db.exec(
     'CREATE TABLE IF NOT EXISTS eventi (ts INTEGER NOT NULL, giorno TEXT NOT NULL, nome TEXT NOT NULL, etichetta TEXT, destinazione TEXT, pagina TEXT, lingua TEXT, dispositivo TEXT, paese TEXT);' +
-      ' CREATE INDEX IF NOT EXISTS eventi_giorno ON eventi (giorno);',
+      ' CREATE INDEX IF NOT EXISTS eventi_giorno ON eventi (giorno);' +
+      ' CREATE TABLE IF NOT EXISTS calcoli (ts INTEGER NOT NULL, giorno TEXT NOT NULL, verso TEXT, ral INTEGER, netto INTEGER, mensilita INTEGER, regione TEXT, contratto TEXT, apprendista INTEGER, anno_parziale INTEGER, figli INTEGER, coniuge INTEGER, welfare INTEGER, rientro TEXT, lingua TEXT, dispositivo TEXT, paese TEXT);' +
+      ' CREATE INDEX IF NOT EXISTS calcoli_ts ON calcoli (ts);',
   )
   pronto = true
 }

@@ -41,9 +41,47 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       .prepare('INSERT INTO eventi (ts, giorno, nome, etichetta, destinazione, pagina, lingua, dispositivo, paese) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(ora, new Date(ora).toISOString().slice(0, 10), nome, campo(d.l), campo(d.t), campo(d.p), campo(d.lg), dispositivo, campo(cf?.country).slice(0, 2))
       .run()
+    // Valori del calcolo (già arrotondati dal sito) per le medie degli stipendi
+    const v = nome === 'calcolo' && d.d && typeof d.d === 'object' ? (d.d as Record<string, unknown>) : null
+    if (v) {
+      const intero = (x: unknown, min: number, max: number) => {
+        const n = Math.round(Number(x))
+        return Number.isFinite(n) && n >= min && n <= max ? n : null
+      }
+      const bool = (x: unknown) => (x === true ? 1 : 0)
+      const ral = intero(v.ral, 0, 10_000_000)
+      if (ral !== null) {
+        await db
+          .prepare(
+            'INSERT INTO calcoli (ts, giorno, verso, ral, netto, mensilita, regione, contratto, apprendista, anno_parziale, figli, coniuge, welfare, rientro, lingua, dispositivo, paese) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          )
+          .bind(
+            ora,
+            new Date(ora).toISOString().slice(0, 10),
+            v.verso === 'netto' ? 'netto' : 'lordo',
+            Math.round(ral / 500) * 500,
+            intero(v.netto, 0, 1_000_000),
+            intero(v.mensilita, 12, 16),
+            campo(v.regione).slice(0, 30),
+            v.contratto === 'determinato' ? 'determinato' : 'indeterminato',
+            bool(v.apprendista),
+            bool(v.annoParziale),
+            intero(v.figli, 0, 20),
+            bool(v.coniuge),
+            bool(v.welfare),
+            campo(v.rientro).slice(0, 20) || 'no',
+            campo(d.lg),
+            dispositivo,
+            campo(cf?.country).slice(0, 2),
+          )
+          .run()
+      }
+    }
     // Ogni tanto cancella gli eventi più vecchi del periodo di conservazione
     if (Math.random() < 0.01) {
-      await db.prepare('DELETE FROM eventi WHERE ts < ?').bind(ora - CONSERVAZIONE_GIORNI * 86_400_000).run()
+      const limite = ora - CONSERVAZIONE_GIORNI * 86_400_000
+      await db.prepare('DELETE FROM eventi WHERE ts < ?').bind(limite).run()
+      await db.prepare('DELETE FROM calcoli WHERE ts < ?').bind(limite).run()
     }
   } catch {
     // Una statistica persa non è un problema

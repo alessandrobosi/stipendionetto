@@ -21,7 +21,7 @@ function pulisci(s: string | null | undefined): string {
 }
 
 /** Registra un evento. Non blocca mai la pagina: se l'invio fallisce non succede nulla. */
-export function traccia(nome: string, etichetta = '', destinazione = ''): void {
+export function traccia(nome: string, etichetta = '', destinazione = '', dati?: Record<string, string | number | boolean>): void {
   if (!attivo()) return
   try {
     const corpo = JSON.stringify({
@@ -31,6 +31,7 @@ export function traccia(nome: string, etichetta = '', destinazione = ''): void {
       p: window.location.pathname.slice(0, MAX),
       lg: document.documentElement.lang.slice(0, 5),
       m: window.innerWidth < 768 ? 'mobile' : 'desktop',
+      ...(dati ? { d: dati } : {}),
     })
     const blob = new Blob([corpo], { type: 'application/json' })
     if (navigator.sendBeacon?.(ENDPOINT, blob)) return
@@ -86,3 +87,6 @@ export function fasciaRal(ral: number): string {
   const da = Math.floor(ral / 5_000) * 5
   return `${da}-${da + 5}k`
 }
+
+/** Arrotonda a un multiplo di passo (per salvare valori indicativi, mai quelli esatti) */
+export const arrotonda = (n: number, passo: number) => (Number.isFinite(n) ? Math.round(n / passo) * passo : 0)
