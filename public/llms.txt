@@ -12,4 +12,4 @@
 
 ## Pagine
 
-- [Calcolatore stipendio netto](https://stipendionetto-229.pages.dev/): lordo → netto e netto → lordo, tabella del netto per RAL da 15.000 a 100.000 € e domande frequenti.
+- [Calcolatore stipendio netto](%VITE_SITE_URL%/): lordo → netto e netto → lordo, tabella del netto per RAL da 15.000 a 100.000 € e domande frequenti.
