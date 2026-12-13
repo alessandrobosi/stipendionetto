@@ -16,7 +16,7 @@ import { LINGUE, type Lingua } from './i18n/lingue'
 import type { Pagina } from './lib/pagine'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type InputStipendio } from './lib/stipendio'
 import { linkCaffe } from './lib/sito'
-import { arrotonda, fasciaRal, traccia } from './lib/tracciamento'
+import { arrotonda, conVisita, fasciaRal, traccia } from './lib/tracciamento'
 import { leggiStatoUrl, scriviStatoUrl, type Modalita } from './lib/urlState'
 
 /** Selettore lingua: semplici link alle home tradotte (nessun cookie), mantenendo i valori del calcolo nella query */
@@ -37,7 +37,7 @@ function SelettoreLingua({ pagina }: { pagina: Pagina }) {
           onClick={(e) => {
             if (l.codice === attuale) return
             e.preventDefault()
-            window.location.href = pathEquivalente(pagina, l.codice) + window.location.search
+            window.location.href = conVisita(pathEquivalente(pagina, l.codice) + window.location.search)
           }}
           className={`rounded-full px-2 py-1 uppercase transition ${l.codice === attuale ? 'bg-white text-ink' : 'text-white/70 hover:text-lime'}`}
         >

@@ -32,15 +32,15 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const nome = campo(d.n)
   if (!/^[a-z][a-z0-9_-]{0,30}$/.test(nome)) return ok
   const dispositivo = d.m === 'mobile' ? 'mobile' : 'desktop'
-  const cf = (request as Request & { cf?: { country?: string } }).cf
+  const cf = (request as Request & { cf?: { country?: string; region?: string } }).cf
   const ora = Date.now()
   const visita = /^[a-z0-9]{4,12}$/.test(String(d.v ?? '')) ? String(d.v) : null
 
   try {
     await assicuraTabella(db)
     await db
-      .prepare('INSERT INTO eventi (ts, giorno, nome, etichetta, destinazione, pagina, lingua, dispositivo, paese, visita) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(ora, new Date(ora).toISOString().slice(0, 10), nome, campo(d.l), campo(d.t), campo(d.p), campo(d.lg), dispositivo, campo(cf?.country).slice(0, 2), visita)
+      .prepare('INSERT INTO eventi (ts, giorno, nome, etichetta, destinazione, pagina, lingua, dispositivo, paese, visita, provenienza, area) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(ora, new Date(ora).toISOString().slice(0, 10), nome, campo(d.l), campo(d.t), campo(d.p), campo(d.lg), dispositivo, campo(cf?.country).slice(0, 2), visita, campo(d.r).toLowerCase().slice(0, 60), campo(cf?.region).slice(0, 40))
       .run()
     // Valori del calcolo (già arrotondati dal sito) per le medie degli stipendi
     const v = nome === 'calcolo' && d.d && typeof d.d === 'object' ? (d.d as Record<string, unknown>) : null

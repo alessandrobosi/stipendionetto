@@ -29,9 +29,10 @@ export async function assicuraTabella(db: D1): Promise<void> {
       ' CREATE INDEX IF NOT EXISTS calcoli_ts ON calcoli (ts);',
   )
   // Colonna "visita" aggiunta dopo: su tabelle già esistenti la aggiungiamo (se c'è già, SQLite dà errore e lo ignoriamo)
-  for (const t of ['eventi', 'calcoli']) {
+  // Colonne aggiunte dopo la prima versione
+  for (const [t, col] of [['eventi', 'visita'], ['calcoli', 'visita'], ['eventi', 'provenienza'], ['eventi', 'area']]) {
     try {
-      await db.exec(`ALTER TABLE ${t} ADD COLUMN visita TEXT`)
+      await db.exec(`ALTER TABLE ${t} ADD COLUMN ${col} TEXT`)
     } catch {
       // già presente
     }
