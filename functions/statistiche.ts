@@ -110,7 +110,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
   const da = Date.now() - giorni * 86_400_000
 
   const [tot, perNome, perGiorno, clic, calcoli, pagine, disp, paesi, lingue] = await Promise.all([
-    q(db, "SELECT COUNT(*) n, COUNT(DISTINCT visita) visite, COUNT(DISTINCT CASE WHEN nome = 'calcolo' THEN visita END) visiteCalcolo FROM eventi WHERE ts >= ?", da),
+    q(db, "SELECT COUNT(*) n FROM eventi WHERE ts >= ?", da),
     q(db, 'SELECT nome, COUNT(*) n FROM eventi WHERE ts >= ? GROUP BY nome', da),
     q(
       db,
@@ -160,10 +160,42 @@ ${tabellaStipendi('Rientro dei cervelli', 'Regime', cv, (c) => NOMI_RIENTRO[c.ri
 ${tabellaStipendi('Famiglia', 'Situazione', cv, (c) => [c.coniuge ? 'coniuge a carico' : '', c.figli ? `${c.figli} figli a carico` : ''].filter(Boolean).join(', ') || 'nessun familiare a carico')}
 ${tabellaStipendi('Cosa cercano', 'Verso del calcolo', cv, (c) => (c.verso === 'netto' ? 'Dal netto desiderato alla RAL' : 'Dalla RAL al netto'))}`
 
+  // Quanto "giocano" col calcolatore: calcoli e azioni per visita
+  const perVisita = await q(
+    db,
+    "SELECT visita, SUM(nome = 'calcolo') calcoli, COUNT(*) azioni FROM eventi WHERE ts >= ? AND visita IS NOT NULL GROUP BY visita",
+    da,
+  )
+  const conCalcolo = perVisita.filter((r) => Number(r.calcoli) > 0)
+  const calcoliPerVisita = conCalcolo.map((r) => Number(r.calcoli))
+  const azioniPerVisita = perVisita.map((r) => Number(r.azioni))
+  const fasceCambi: [string, (n: number) => boolean][] = [
+    ['1 calcolo', (n) => n === 1],
+    ['2-3 calcoli', (n) => n >= 2 && n <= 3],
+    ['4-10 calcoli', (n) => n >= 4 && n <= 10],
+    ['11-25 calcoli', (n) => n >= 11 && n <= 25],
+    ['più di 25 calcoli', (n) => n > 25],
+  ]
+  const righeCambi = fasceCambi.map(([f, test]) => ({ fascia: f, n: calcoliPerVisita.filter(test).length }))
+  const dec = (n: number) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 })
+  const sezioneUtenti = `
+<section><h2>Visite e cambi</h2>
+<p class="muted">Una visita è una persona che apre una pagina del sito (se ricarica la pagina conta come nuova visita). I cambi sono i calcoli: ogni volta che modifica un valore e si ferma qualche secondo.</p>
+<div class="kpi">${(
+    [
+      ['Visite con almeno un\u2019azione', num(perVisita.length)],
+      ['Visite con almeno un calcolo', num(conCalcolo.length)],
+      ['Calcoli per visita (media)', dec(media(calcoliPerVisita))],
+      ['Calcoli per visita (mediana)', dec(mediana(calcoliPerVisita))],
+      ['Azioni per visita (media)', dec(media(azioniPerVisita))],
+    ] as [string, string][]
+  )
+    .map(([t, v]) => `<div><small>${t}</small><b>${v}</b></div>`)
+    .join('')}</div></section>
+${tabella('Quanti cambi fa ogni visita', ['Calcoli nella visita', 'Visite'], righeCambi as unknown as Riga[], ['fascia'], 'Solo visite con almeno un calcolo.')}`
+
   const quanti = (nome: string) => Number(perNome.find((r) => r.nome === nome)?.n ?? 0)
   const kpi: [string, number][] = [
-    ['Visite con almeno un\u2019azione', Number(tot[0]?.visite ?? 0)],
-    ['Visite con almeno un calcolo', Number(tot[0]?.visiteCalcolo ?? 0)],
     ['Eventi totali', Number(tot[0]?.n ?? 0)],
     ['Calcoli', quanti('calcolo')],
     ['Clic su link', quanti('link')],
@@ -193,6 +225,7 @@ th{color:#9a9aab;font-weight:500;font-size:12px;text-transform:uppercase;letter-
 <p class="muted">Contatore anonimo e senza cookie di nettoinbusta.com. Le visite e le pagine viste sono su Cloudflare Web Analytics; qui ci sono le azioni. Una <em>visita</em> è una pagina aperta in cui qualcuno ha fatto almeno un\u2019azione (contata dal 13 dicembre 2026 sera; non riconosce la stessa persona tra visite diverse). I <em>calcoli</em> contano ogni volta che si cambia un valore e ci si ferma qualche secondo, quindi una sola persona ne fa spesso parecchi. Orari in UTC, dati conservati ${CONSERVAZIONE_GIORNI} giorni.</p>
 <nav class="periodi">${periodi}</nav>
 <div class="kpi">${kpi.map(([t, n]) => `<div><small>${t}</small><b>${num(n)}</b></div>`).join('')}</div>
+${sezioneUtenti}
 ${sezioneStipendi}
 ${tabella('Cosa cliccano', ['Tipo', 'Elemento', 'Dove porta', 'Clic'], clic, ['nome', 'etichetta', 'destinazione'], '"Dove porta" è la pagina o il sito di destinazione per i link, oppure attiva/disattiva per gli interruttori.')}
 ${tabella('Calcoli fatti', ['Verso e fascia di RAL', 'Calcoli'], calcoli, ['etichetta'], 'Un calcolo viene contato quando l’utente smette di modificare i valori per qualche secondo. La RAL è arrotondata a fasce di 5.000 €.')}
