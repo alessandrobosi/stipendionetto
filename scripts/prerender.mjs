@@ -13,7 +13,7 @@ const siteUrl = loadEnv('production', root, 'VITE_').VITE_SITE_URL?.replace(/\/+
 if (!siteUrl) throw new Error('VITE_SITE_URL non definita (vedi .env)')
 const oggi = new Date().toISOString().slice(0, 10)
 
-const { render, jsonLd, metaPagina, metaHomeEstera, tabelleLlms, TUTTE_LE_PAGINE, LINGUE, LINGUE_ESTERE } = await import(ssrEntry)
+const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE } = await import(ssrEntry)
 const template = await readFile(`${dist}/index.html`, 'utf8')
 if (!template.includes('<div id="root"></div>')) throw new Error('Segnaposto #root non trovato in dist/index.html')
 
@@ -25,11 +25,20 @@ function sostituisci(html, regex, valore) {
   return html.replace(regex, valore)
 }
 
-/** hreflang tra le home nelle varie lingue (le pagine per RAL e per netto esistono solo in italiano) */
-const hreflang = [
-  ...LINGUE.map((l) => `<link rel="alternate" hreflang="${l.codice}" href="${siteUrl}${l.home}" />`),
-  `<link rel="alternate" hreflang="x-default" href="${siteUrl}/" />`,
-]
+/**
+ * Gruppi di pagine equivalenti nelle varie lingue, per hreflang (HTML e sitemap):
+ * le quattro home, e ogni pagina per RAL (più l'indice) in italiano e inglese. x-default = italiano.
+ */
+const metaEn = PAGINE_EN.map((p) => ({ p, m: metaPaginaInglese(p, siteUrl, oggi) }))
+const gruppi = new Map()
+const aggiungiGruppo = (voci) => voci.forEach(([, path]) => gruppi.set(path, voci))
+aggiungiGruppo(LINGUE.map((l) => [l.codice, l.home]))
+for (const { m } of metaEn) aggiungiGruppo([['it', m.pathIt], ['en', m.path]])
+const alternati = (path) => {
+  const g = gruppi.get(path)
+  return g ? [...g, ['x-default', g[0][1]]] : []
+}
+const hreflang = (path) => alternati(path).map(([c, u]) => `<link rel="alternate" hreflang="${c}" href="${siteUrl}${u}" />`)
 
 function pagina(p, { noindex = false } = {}) {
   const m = metaPagina(p)
@@ -49,7 +58,7 @@ function pagina(p, { noindex = false } = {}) {
   const extra = [
     noindex ? '<meta name="robots" content="noindex" />' : '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />',
     `<meta property="article:modified_time" content="${oggi}" />`,
-    ...(p.tipo === 'home' && !noindex ? hreflang : []),
+    ...(noindex ? [] : hreflang(m.path)),
     ...jsonLd(p, siteUrl, oggi).map((j) => `<script type="application/ld+json">${j}</script>`),
   ]
   html = html.replace('</head>', `    ${extra.join('\n    ')}\n  </head>`)
@@ -58,9 +67,8 @@ function pagina(p, { noindex = false } = {}) {
   return { m, html }
 }
 
-/** Home tradotta: stesso template, con lingua, meta e dati strutturati della lingua */
-function paginaEstera(lingua) {
-  const m = metaHomeEstera(lingua.codice, siteUrl, oggi)
+/** Pagina tradotta (home en/es/de o pagina per RAL in inglese): stesso template, con lingua, meta e dati strutturati della lingua */
+function paginaEstera(lingua, p, m) {
   const url = siteUrl + m.path
   let html = template
   html = sostituisci(html, /<html lang="it">/, `<html lang="${m.htmlLang}">`)
@@ -79,12 +87,12 @@ function paginaEstera(lingua) {
   const extra = [
     '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />',
     `<meta property="article:modified_time" content="${oggi}" />`,
-    ...LINGUE.filter((l) => l.codice !== lingua.codice).map((l) => `<meta property="og:locale:alternate" content="${l.ogLocale}" />`),
-    ...hreflang,
+    ...LINGUE.filter((l) => l.codice !== lingua && alternati(m.path).some(([c]) => c === l.codice)).map((l) => `<meta property="og:locale:alternate" content="${l.ogLocale}" />`),
+    ...hreflang(m.path),
     ...m.jsonLd.map((j) => `<script type="application/ld+json">${j}</script>`),
   ]
   html = html.replace('</head>', `    ${extra.join('\n    ')}\n  </head>`)
-  html = html.replace('<div id="root"></div>', `<div id="root">${render({ tipo: 'home' }, lingua.codice)}</div>`)
+  html = html.replace('<div id="root"></div>', `<div id="root">${render(p, lingua)}</div>`)
   if (html.includes('%VITE_SITE_URL%')) throw new Error(`Segnaposto %VITE_SITE_URL% rimasto in ${m.path}`)
   return { m, html }
 }
@@ -102,8 +110,12 @@ for (const p of TUTTE_LE_PAGINE) {
   urls.push(m.path)
   kb += html.length / 1024
 }
-for (const l of LINGUE_ESTERE) {
-  const { m, html } = paginaEstera(l)
+const tradotte = [
+  ...LINGUE_ESTERE.map((l) => ({ lingua: l.codice, p: { tipo: 'home' }, m: metaHomeEstera(l.codice, siteUrl, oggi) })),
+  ...metaEn.map(({ p, m }) => ({ lingua: 'en', p, m })),
+]
+for (const { lingua, p, m: meta } of tradotte) {
+  const { m, html } = paginaEstera(lingua, p, meta)
   const file = fileDi(m.path)
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, html)
@@ -118,14 +130,10 @@ await rm(`${root}dist-ssr`, { recursive: true, force: true })
 
 // sitemap.xml generata da tutte le pagine
 const priorita = (u) => (u === '/' ? '1.0' : u.endsWith('/') ? '0.9' : '0.8')
-const home = new Set(LINGUE.map((l) => l.home))
-const alternate = [
-  ...LINGUE.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.codice}" href="${siteUrl}${l.home}" />`),
-  `    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/" />`,
-].join('\n')
+const alternateXml = (u) => alternati(u).map(([c, x]) => `    <xhtml:link rel="alternate" hreflang="${c}" href="${siteUrl}${x}" />\n`).join('')
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls.map((u) => `  <url>\n    <loc>${siteUrl}${u}</loc>\n${home.has(u) ? alternate + '\n' : ''}    <lastmod>${oggi}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priorita(u)}</priority>\n  </url>`).join('\n')}
+${urls.map((u) => `  <url>\n    <loc>${siteUrl}${u}</loc>\n${alternateXml(u)}    <lastmod>${oggi}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priorita(u)}</priority>\n  </url>`).join('\n')}
 </urlset>
 `
 await writeFile(`${dist}/sitemap.xml`, sitemap)

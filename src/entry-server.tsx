@@ -6,9 +6,10 @@ import { TUTTE_LE_PAGINE, datiNetto, datiRal, jsonLdPagina, metaPagina as metaPa
 import { ANNO } from './lib/stipendio'
 import { formatEuro, formatNumero, impostaLocale } from './lib/format'
 import { TESTI } from './i18n'
+import { PAGINE_EN, jsonLdPaginaEn, metaPaginaEn } from './lib/pagineEn'
 import { LINGUE, LINGUE_ESTERE, infoLingua, type Lingua } from './i18n/lingue'
 
-export { TUTTE_LE_PAGINE, LINGUE, LINGUE_ESTERE }
+export { TUTTE_LE_PAGINE, LINGUE, LINGUE_ESTERE, PAGINE_EN }
 
 const json = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c')
 const italiano = () => impostaLocale('it-IT')
@@ -33,6 +34,27 @@ export function render(pagina: Pagina, lingua: Lingua = 'it'): string {
 export function jsonLd(pagina: Pagina, siteUrl: string, dateModified: string): string[] {
   italiano()
   return jsonLdPagina(pagina, siteUrl, FAQ, dateModified).map(json)
+}
+
+/** Meta e dati strutturati di una pagina per RAL (o dell'indice) in inglese, nella stessa forma di metaHomeEstera */
+export function metaPaginaInglese(p: Pagina, siteUrl: string, dateModified: string) {
+  impostaLocale('en-GB')
+  const m = metaPaginaEn(p)
+  const titolo = m.title.replace(/ \| StipendioNetto$/, '')
+  const meta = {
+    path: m.path,
+    pathIt: m.pathIt,
+    htmlLang: 'en',
+    ogLocale: 'en_GB',
+    title: m.title,
+    description: m.description,
+    ogTitle: titolo,
+    ogDescription: m.description,
+    ogImageAlt: TESTI.en.meta.ogImageAlt(ANNO),
+    jsonLd: jsonLdPaginaEn(p, siteUrl, dateModified).map(json),
+  }
+  italiano()
+  return meta
 }
 
 /** Meta e dati strutturati della home tradotta (en, es, de) */
