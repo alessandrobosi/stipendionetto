@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stipendionetto.app/sitemap.xml
+Sitemap: https://stipendionetto-229.pages.dev/sitemap.xml

@@ -43,7 +43,7 @@ npm run preview   # anteprima della build
 
 ## Da fare prima del lancio
 
-- [ ] Scegliere il dominio definitivo e sostituire `stipendionetto.app` in `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`.
+- [ ] Scegliere il dominio definitivo e sostituire `stipendionetto-229.pages.dev` in `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`.
 - [ ] **Verificare le aliquote**: IRPEF 2026 (33% nel secondo scaglione), soglia INPS 2026 per l'1% aggiuntivo (stimata a 56.224 €) e addizionali regionali in `src/lib/regioni.ts` (valori indicativi, da confrontare con le tabelle del Dipartimento Finanze).
 - [ ] Creare un'immagine Open Graph 1200×630 (`og:image`).
 - [ ] Self-hosting dei font (oggi da Google Fonts) per privacy e velocità.
