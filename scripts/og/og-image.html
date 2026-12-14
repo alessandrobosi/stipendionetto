@@ -1,40 +1,55 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- Sorgente di public/og-image.png. Rigenera con:
-  google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot=public/og-image.png scripts/og/og-image.html -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<!-- Sorgente di public/og-image.png (1200x630), stesso stile del sito: scontrino, serif + monospazio.
+  Usa i font installati in node_modules, quindi va aperto dalla cartella del progetto. Rigenera con:
+  chromium --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot=public/og-image.png scripts/og/og-image.html -->
 <style>
-  :root{--ink:#07070b;--lime:#c6ff3d;--violet:#8b5cf6;--pink:#ff4fd8;--cyan:#3de8ff;--muted:#a1a1b5}
+  @font-face{font-family:"Instrument Serif";font-style:normal;src:url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2) format("woff2")}
+  @font-face{font-family:"Instrument Serif";font-style:italic;src:url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2) format("woff2")}
+  @font-face{font-family:"JetBrains Mono";font-weight:100 800;src:url(../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2) format("woff2")}
+  @font-face{font-family:"Inter";font-weight:100 900;src:url(../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format("woff2")}
+  :root{--ink:#0d0d0c;--paper:#efede6;--lime:#c6ff3d;--coral:#ff6a4d;--muted:#9b9a92;--line:#ffffff17}
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:1200px;height:630px;overflow:hidden}
-  body{background:var(--ink);color:#fff;font-family:Inter,sans-serif;position:relative;
-    background-image:
-      radial-gradient(900px 600px at 0% -15%, #8b5cf655, transparent 60%),
-      radial-gradient(800px 560px at 105% 0%, #ff4fd838, transparent 60%),
-      radial-gradient(700px 480px at 55% 125%, #c6ff3d26, transparent 60%);}
-  .grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 75%)}
-  .wrap{position:absolute;inset:0;padding:64px 72px;display:flex;flex-direction:column}
-  .brand{display:flex;align-items:center;gap:16px;font-family:"Space Grotesk";font-weight:700;font-size:30px;letter-spacing:-.5px}
-  .logo{width:56px;height:56px;border-radius:16px;background:#07070b;border:2px solid #c6ff3d55;display:grid;place-items:center;color:var(--lime);font-family:"Arial Black",Arial;font-weight:900;font-size:34px;box-shadow:0 0 32px #c6ff3d55}
-  .pill{margin-left:auto;font-family:"Space Grotesk";font-weight:700;font-size:22px;padding:10px 20px;border-radius:999px;background:var(--lime);color:var(--ink);box-shadow:0 0 36px #c6ff3d88}
-  h1{font-family:"Space Grotesk";font-weight:700;font-size:96px;line-height:1;letter-spacing:-3px;margin-top:58px}
-  .neon{background:linear-gradient(90deg,var(--lime),var(--cyan) 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{margin-top:26px;font-size:30px;color:#d6d6e2;font-weight:500}
-  .chips{margin-top:auto;display:flex;gap:14px}
-  .chip{font-size:22px;font-weight:600;padding:12px 22px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0d;color:#e9e9f2}
-  .chip b{color:var(--lime);font-weight:600}
-  .url{position:absolute;right:72px;bottom:72px;font-size:22px;color:var(--muted);font-weight:500}
+  body{background:var(--ink);color:var(--paper);font-family:Inter,sans-serif;display:grid;grid-template-columns:1fr 430px;gap:64px;padding:64px 72px}
+  .left{display:flex;flex-direction:column;justify-content:space-between}
+  .brand{font-family:"JetBrains Mono";font-weight:600;font-size:28px;letter-spacing:-.5px}
+  .brand i{font-style:normal;color:var(--lime)}
+  .kicker{font-family:"JetBrains Mono";font-size:18px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:"Instrument Serif";font-weight:400;font-size:84px;line-height:1;letter-spacing:-1px;margin-top:20px}
+  h1 em{color:var(--lime)}
+  .sub{margin-top:24px;font-size:22px;line-height:1.4;color:#efede6bb;max-width:560px}
+  .url{font-family:"JetBrains Mono";font-size:20px;color:var(--muted)}
+  .receipt{align-self:center;background:var(--paper);color:var(--ink);border-radius:14px;padding:36px 36px 30px;font-family:"JetBrains Mono"}
+  .r-label{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#0d0d0c99}
+  .r-big{font-size:76px;font-weight:600;letter-spacing:-3px;margin-top:10px;line-height:1}
+  .r-sub{font-family:Inter;font-size:17px;color:#0d0d0ca6;margin-top:10px}
+  ul{list-style:none;margin-top:24px;border-top:1px dashed #0d0d0c40;font-size:18px}
+  li{display:flex;align-items:baseline;gap:10px;padding-top:13px}
+  li span:first-child{color:#0d0d0cbb}
+  li .dots{flex:1;border-bottom:2px dotted #0d0d0c40;transform:translateY(-4px)}
+  li b{font-weight:600}
+  li.tax b{color:#d8442a}
 </style></head>
 <body>
-  <div class="grid"></div>
-  <div class="wrap">
-    <div class="brand"><div class="logo">€</div>StipendioNetto<span class="pill">2026</span></div>
-    <h1>Da lordo a netto<br><span class="neon">in 3 secondi.</span></h1>
-    <p class="sub">IRPEF, INPS, addizionali e cuneo fiscale. Gratis, senza pubblicità.</p>
-    <div class="chips">
-      <span class="chip"><b>→</b> Lordo a netto</span>
-      <span class="chip"><b>←</b> Netto a lordo</span>
-      <span class="chip"><b>✦</b> Vibe check</span>
+  <div class="left">
+    <div class="brand">stipendio<i>/</i>netto</div>
+    <div>
+      <p class="kicker">Calcolo stipendio netto 2026</p>
+      <h1>Quanto ti entra <em>davvero</em> in tasca?</h1>
+      <p class="sub">IRPEF, INPS, addizionali e cuneo fiscale. Gratis, senza pubblicità.</p>
     </div>
+    <p class="url">nettoinbusta.com</p>
+  </div>
+  <div class="receipt">
+    <p class="r-label">Il tuo netto al mese</p>
+    <p class="r-big">1.802 €</p>
+    <p class="r-sub">RAL 30.000 € · 13 mensilità · Lombardia</p>
+    <ul>
+      <li><span>RAL</span><span class="dots"></span><b>30.000 €</b></li>
+      <li><span>INPS</span><span class="dots"></span><b>- 2.757 €</b></li>
+      <li class="tax"><span>IRPEF</span><span class="dots"></span><b>- 3.222 €</b></li>
+      <li><span>Addizionali</span><span class="dots"></span><b>- 596 €</b></li>
+    </ul>
   </div>
 </body></html>
