@@ -103,6 +103,25 @@ export const de: Testi = {
     comunale: 'Gemeindezuschlag',
     welfare: 'Welfare / Benefits',
     welfareHint: '€/Jahr',
+    ccnl: 'Tarifvertrag (CCNL)',
+    ccnlHint: 'Optional: legt die Anzahl der Monatsgehälter fest',
+    ccnlOpzioni: {
+      no: 'Nicht angegeben',
+      commercio: 'Handel und Dienstleistungen',
+      turismo: 'Tourismus und Gastgewerbe',
+      logistica: 'Logistik und Güterverkehr',
+      studi: 'Freiberufliche Kanzleien',
+      multiservizi: 'Reinigung und Facility-Services',
+      vigilanza: 'Private Sicherheitsdienste',
+      alimentare: 'Lebensmittelindustrie',
+      farmacie: 'Private Apotheken',
+      metalmeccanico: 'Metall- und Elektroindustrie',
+      pubblico: 'Öffentlicher Dienst',
+      altro: 'Anderer Tarifvertrag',
+    },
+    ccnlNota: (m) =>
+      (m === 14 ? 'Dein Tarifvertrag sieht 14 Monatsgehälter vor: das 14. kommt meist im Juni oder Juli.' : m === 13 ? 'Dein Tarifvertrag sieht 13 Monatsgehälter vor: das 13. kommt im Dezember.' : 'Schau auf deiner Gehaltsabrechnung oder im Vertrag nach, wie viele Monatsgehälter du bekommst, und wähle sie oben.') +
+      ' Das Jahresnetto bleibt gleich, nur jede einzelne Abrechnung ändert sich. Tarifliche Mindestlöhne und der Branchen-Pensionsfonds sind nicht berücksichtigt.',
     rientro: '✈️ Impatriati-Regelung (Zuzug nach Italien)',
     rientroHint: 'Hast du deinen steuerlichen Wohnsitz aus dem Ausland nach Italien verlegt?',
     rientroOpzioni: {

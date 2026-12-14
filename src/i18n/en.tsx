@@ -103,6 +103,25 @@ export const en: Testi = {
     comunale: 'Municipal tax',
     welfare: 'Welfare / benefits',
     welfareHint: '€/year',
+    ccnl: 'Collective agreement (CCNL)',
+    ccnlHint: 'Optional: sets the number of monthly payments in your contract',
+    ccnlOpzioni: {
+      no: 'Not specified',
+      commercio: 'Retail and services (commercio)',
+      turismo: 'Tourism, hotels and restaurants',
+      logistica: 'Logistics and freight transport',
+      studi: 'Professional offices',
+      multiservizi: 'Cleaning and multi-services',
+      vigilanza: 'Private security',
+      alimentare: 'Food industry',
+      farmacie: 'Private pharmacies',
+      metalmeccanico: 'Engineering and metalworking industry',
+      pubblico: 'Public sector',
+      altro: 'Other agreement',
+    },
+    ccnlNota: (m) =>
+      (m === 14 ? 'Your agreement has 14 monthly payments: the 14th usually arrives in June or July.' : m === 13 ? 'Your agreement has 13 monthly payments: the 13th arrives in December.' : 'Check your payslip or contract for the number of monthly payments and pick it above.') +
+      ' Your yearly net pay stays the same, only each payslip changes. Grade minimums and the sector pension fund are not included in the estimate.',
     rientro: '✈️ Impatriati regime (moved to Italy)',
     rientroHint: 'Did you move your tax residence to Italy from abroad?',
     rientroOpzioni: {

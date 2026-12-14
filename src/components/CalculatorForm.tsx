@@ -5,6 +5,7 @@ import { formatNumero } from '../lib/format'
 import { Chips, Label, Stepper, Toggle, inputClass } from './ui'
 import { useT } from '../i18n'
 import { REGIMI_RIENTRO, quotaTassataRientro, type RegimeRientro } from '../lib/rientro'
+import { CCNL, MENSILITA_CCNL, type Ccnl } from '../lib/ccnl'
 
 const RAL_MAX_SLIDER = 150_000
 const NETTO_MAX_SLIDER = 8_000
@@ -113,6 +114,17 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
   if (rientro !== rientroVisto) {
     setRientroVisto(rientro)
     if (rientro !== 'no') setAvanzate(true)
+  }
+  // Stessa cosa per il CCNL
+  const ccnl = input.ccnl ?? 'no'
+  const [ccnlVisto, setCcnlVisto] = useState(ccnl)
+  if (ccnl !== ccnlVisto) {
+    setCcnlVisto(ccnl)
+    if (ccnl !== 'no') setAvanzate(true)
+  }
+  const scegliCcnl = (c: Ccnl) => {
+    const m = MENSILITA_CCNL[c]
+    onChange(m ? { ccnl: c, mensilita: m } : { ccnl: c })
   }
 
   return (
@@ -242,6 +254,23 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
               checked={input.includiTrattamentoIntegrativo}
               onChange={(v) => onChange({ includiTrattamentoIntegrativo: v })}
             />
+
+            <div className="rounded-2xl border border-line bg-white/[0.03] px-4 py-3">
+              <Label htmlFor="ccnl" hint={t.form.ccnlHint}>{t.form.ccnl}</Label>
+              <select
+                id="ccnl"
+                value={ccnl}
+                onChange={(e) => scegliCcnl(e.target.value as Ccnl)}
+                className={`${inputClass} ${selectClass}`}
+              >
+                {CCNL.map((c) => (
+                  <option key={c} value={c} className="bg-surface">
+                    {t.form.ccnlOpzioni[c]}
+                  </option>
+                ))}
+              </select>
+              {ccnl !== 'no' && <p className="mt-2 text-xs text-muted">{t.form.ccnlNota(MENSILITA_CCNL[ccnl])}</p>}
+            </div>
 
             <div className="rounded-2xl border border-line bg-white/[0.03] px-4 py-3">
               <Label htmlFor="rientro" hint={t.form.rientroHint}>{t.form.rientro}</Label>

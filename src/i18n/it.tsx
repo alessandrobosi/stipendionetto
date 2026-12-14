@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react'
 import { FAQ as FAQ_IT, type Faq } from '../content/faq'
 import type { RegimeRientro } from '../lib/rientro'
+import type { Ccnl } from '../lib/ccnl'
 
 export interface VoceGlossario {
   termine: string
@@ -98,6 +99,11 @@ export interface Testi {
     comunale: string
     welfare: string
     welfareHint: string
+    ccnl: string
+    ccnlHint: string
+    ccnlOpzioni: Record<Ccnl, string>
+    /** m = mensilità del CCNL, null se non fisse */
+    ccnlNota: (m: number | null) => string
     rientro: string
     rientroHint: string
     rientroOpzioni: Record<RegimeRientro, string>
@@ -301,6 +307,25 @@ export const it: Testi = {
     comunale: 'Add. comunale',
     welfare: 'Welfare / benefit',
     welfareHint: '€/anno',
+    ccnl: 'Contratto collettivo (CCNL)',
+    ccnlHint: 'Facoltativo: imposta le mensilità del tuo contratto',
+    ccnlOpzioni: {
+      no: 'Non specificato',
+      commercio: 'Commercio e terziario',
+      turismo: 'Turismo e pubblici esercizi',
+      logistica: 'Logistica, trasporto merci e spedizione',
+      studi: 'Studi professionali',
+      multiservizi: 'Pulizie e multiservizi',
+      vigilanza: 'Vigilanza privata',
+      alimentare: 'Industria alimentare',
+      farmacie: 'Farmacie private',
+      metalmeccanico: 'Metalmeccanico industria',
+      pubblico: 'Pubblico impiego',
+      altro: 'Altro contratto',
+    },
+    ccnlNota: (m) =>
+      (m === 14 ? 'Il tuo CCNL prevede 14 mensilità: la quattordicesima arriva di solito tra giugno e luglio.' : m === 13 ? 'Il tuo CCNL prevede 13 mensilità: la tredicesima arriva a dicembre.' : 'Controlla in busta paga o nel contratto quante mensilità hai e sceglile qui sopra.') +
+      ' Il netto annuo non cambia, cambia quanto prendi ogni mese. Minimi di livello e fondo pensione di categoria non sono inclusi nella stima.',
     rientro: '✈️ Rientro dei cervelli (impatriati)',
     rientroHint: "Hai spostato la residenza fiscale in Italia dall'estero?",
     rientroOpzioni: {

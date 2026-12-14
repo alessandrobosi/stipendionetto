@@ -103,6 +103,25 @@ export const es: Testi = {
     comunale: 'Recargo municipal',
     welfare: 'Welfare / beneficios',
     welfareHint: '€/año',
+    ccnl: 'Convenio colectivo (CCNL)',
+    ccnlHint: 'Opcional: fija el número de pagas de tu contrato',
+    ccnlOpzioni: {
+      no: 'Sin especificar',
+      commercio: 'Comercio y servicios',
+      turismo: 'Turismo y hostelería',
+      logistica: 'Logística y transporte de mercancías',
+      studi: 'Despachos profesionales',
+      multiservizi: 'Limpieza y multiservicios',
+      vigilanza: 'Seguridad privada',
+      alimentare: 'Industria alimentaria',
+      farmacie: 'Farmacias privadas',
+      metalmeccanico: 'Industria metalmecánica',
+      pubblico: 'Sector público',
+      altro: 'Otro convenio',
+    },
+    ccnlNota: (m) =>
+      (m === 14 ? 'Tu convenio prevé 14 pagas: la decimocuarta suele llegar entre junio y julio.' : m === 13 ? 'Tu convenio prevé 13 pagas: la decimotercera llega en diciembre.' : 'Mira en tu nómina o contrato cuántas pagas tienes y elígelas arriba.') +
+      ' El neto anual no cambia, cambia lo que cobras cada mes. Los mínimos de categoría y el fondo de pensiones del sector no se incluyen en la estimación.',
     rientro: '✈️ Régimen de impatriados (rientro dei cervelli)',
     rientroHint: '¿Has trasladado tu residencia fiscal a Italia desde el extranjero?',
     rientroOpzioni: {
