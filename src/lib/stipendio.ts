@@ -12,10 +12,13 @@
  * - Rientro dei cervelli (lavoratori impatriati): art. 5 D.Lgs. 209/2023 (trasferiti dal 2024) e
  *   art. 16 D.Lgs. 147/2015 (regime previgente, trasferiti fino al 2023). Vedi rientro.ts
  *
- * È una stima: non considera CCNL specifici, altri redditi, oneri deducibili/detraibili, conguagli.
+ * Il CCNL (facoltativo, vedi ccnl.ts) cambia solo le mensilità, non il netto annuo.
+ *
+ * È una stima: non considera minimi e fondi dei CCNL, altri redditi, oneri deducibili/detraibili, conguagli.
  */
 import { REGIONI, addizionaleRegionale, impostaProgressiva, type Scaglione } from './regioni'
 import { redditoImponibileRientro, type RegimeRientro } from './rientro'
+import type { Ccnl } from './ccnl'
 
 export { impostaProgressiva }
 
@@ -44,6 +47,8 @@ export interface InputStipendio {
   welfare: number
   /** Rientro dei cervelli (regime impatriati); 'no' = regole ordinarie */
   rientro: RegimeRientro
+  /** CCNL applicato (facoltativo): serve a proporre le mensilità giuste */
+  ccnl?: Ccnl
 }
 
 export interface RisultatoStipendio {
