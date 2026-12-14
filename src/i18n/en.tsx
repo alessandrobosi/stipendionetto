@@ -24,23 +24,23 @@ export const en: Testi = {
     navAria: 'Sections',
     calcolatore: 'Calculator',
     nettoPerRal: 'Salary tables',
-    nettoALordo: 'Net to gross 🇮🇹',
+    nettoALordo: 'Net to gross',
     faq: 'FAQ',
-    badge: (a) => `Italian tax ${a} ✨`,
+    badge: (a) => `Italian tax ${a}`,
     lingueAria: 'Language',
   },
   hero: {
     kicker: (a) => `Italy net salary calculator ${a}`,
     h1: (
       <>
-        How much do you <span className="text-neon">really</span> take home in Italy? 💸
+        How much do you <span className="text-neon">really</span> take home in Italy?
       </>
     ),
     sottotitolo: 'Enter your gross annual salary, get your monthly net pay. Or the other way round. No ads, no hassle.',
-    avviso: '🇮🇹 For salaries in Italy only',
+    avviso: 'For salaries in Italy only',
     expat: (
       <>
-        Made for expats and foreigners who work in Italy or are about to: the calculation uses <span className="text-white">Italian tax rules</span>{' '}
+        Made for expats and foreigners who work in Italy or are about to: the calculation uses <span className="text-paper">Italian tax rules</span>{' '}
         for employees who are tax resident in Italy, not the rules of your home country.
       </>
     ),
@@ -55,9 +55,9 @@ export const en: Testi = {
     ralPerNetto: 'Gross salary for a net target (Italian)',
     faq: 'FAQ',
     privacy: 'Privacy policy (Italian)',
-    cookie: 'Cookie policy: zero cookies 🍪🚫',
-    fattoIn: (a) => `Made in Italy 🇮🇹 · ${a}`,
-    caffe: 'Buy me a coffee ☕',
+    cookie: 'Cookie policy: zero cookies',
+    fattoIn: (a) => `Made in Italy · ${a}`,
+    caffe: 'Buy me a coffee',
   },
   supporto: {
     titolo: 'Found this useful?',
@@ -66,7 +66,7 @@ export const en: Testi = {
   },
   app: {
     salta: 'Skip to calculator',
-    calcolaEsatto: 'Calculate your exact net pay 🧮',
+    calcolaEsatto: 'Calculate your exact net pay',
     calcolatoreAria: 'Calculator',
     ralDaChiedere: 'Gross salary to ask',
     nettoAlMese: 'Net per month',
@@ -76,18 +76,18 @@ export const en: Testi = {
     tipoCalcoloAria: 'Calculation type',
     lordoNetto: 'Gross → Net',
     nettoLordo: 'Net → Gross',
-    ralLabel: 'Your gross salary (RAL) 💼',
+    ralLabel: 'Your gross salary (RAL)',
     ralHint: 'Gross annual salary',
-    nettoLabel: 'Net pay you want per month 🎯',
+    nettoLabel: 'Net pay you want per month',
     nettoHint: "We'll tell you the gross to ask for",
     mensilitaLabel: 'Monthly payments',
     mensilitaHint: 'Payslips per year (13th, 14th month)',
-    regioneLabel: 'Where you live 📍',
+    regioneLabel: 'Where you live',
     contrattoLabel: 'Contract',
     contrattoAria: 'Contract type',
     indeterminato: 'Permanent',
     determinato: 'Fixed-term',
-    avanzate: '⚙️ Family, apprenticeship and other details',
+    avanzate: 'Family, apprenticeship and other details',
     apprendista: 'Apprenticeship',
     apprendistaHint: 'INPS contributions reduced to 5.84%',
     coniuge: 'Dependent spouse',
@@ -122,7 +122,7 @@ export const en: Testi = {
     ccnlNota: (m) =>
       (m === 14 ? 'Your agreement has 14 monthly payments: the 14th usually arrives in June or July.' : m === 13 ? 'Your agreement has 13 monthly payments: the 13th arrives in December.' : 'Check your payslip or contract for the number of monthly payments and pick it above.') +
       ' Your yearly net pay stays the same, only each payslip changes. Grade minimums and the sector pension fund are not included in the estimate.',
-    rientro: '✈️ Impatriati regime (moved to Italy)',
+    rientro: 'Impatriati regime (moved to Italy)',
     rientroHint: 'Did you move your tax residence to Italy from abroad?',
     rientroOpzioni: {
       no: 'No, ordinary rules',
@@ -142,18 +142,18 @@ export const en: Testi = {
   risultato: {
     aria: 'Result',
     titoloNetto: 'Your net pay per month',
-    titoloRal: 'Gross salary to ask for 🎯',
+    titoloRal: 'Gross salary to ask for',
     sottoRal: (netto, m) => (
       <>
-        gross per year to get <span className="text-white">{netto}</span> net × {m} payments
+        gross per year to get <span className="font-semibold">{netto}</span> net × {m} payments
       </>
     ),
     sottoNetto: (annuo, m) => (
       <>
-        over {m} payments · <span className="text-white">{annuo}</span> net per year
+        over {m} payments · <span className="font-semibold">{annuo}</span> net per year
       </>
     ),
-    consiglio: (ral) => `💡 In the interview, round up: negotiate on ${ral}`,
+    consiglio: (ral) => `In the interview, round up: negotiate on ${ral}`,
     tiResta: 'You keep',
     delLordo: (p) => `${p} of gross`,
     ral: 'Gross salary (RAL)',
@@ -162,16 +162,16 @@ export const en: Testi = {
     addizionali: 'Regional and municipal surcharges',
     bonus: 'Tax wedge bonus and trattamento integrativo',
     welfare: 'Welfare / benefits',
-    condividiTestoRal: (netto, ral) => `To take home ${netto} net per month in Italy you need a gross salary of ${ral} 👀 Calculate yours:`,
-    condividiTestoNetto: (ral, netto, m) => `A gross salary of ${ral} in Italy means ${netto} net per month (${m} payments) 💸 Calculate yours:`,
-    condividi: 'Share 🔗',
-    copiato: 'Link copied ✅',
+    condividiTestoRal: (netto, ral) => `To take home ${netto} net per month in Italy you need a gross salary of ${ral}. Calculate yours:`,
+    condividiTestoNetto: (ral, netto, m) => `A gross salary of ${ral} in Italy means ${netto} net per month (${m} payments). Calculate yours:`,
+    condividi: 'Share',
+    copiato: 'Link copied',
     dettaglio: 'Breakdown ↓',
     disclaimer:
       'Estimate for employees tax resident in Italy, using 2026 Italian tax rules. Your actual net pay depends on your collective agreement (CCNL), other income and year-end adjustments.',
   },
   dettaglio: {
-    titolo: 'Where your money goes 🔍',
+    titolo: 'Where your money goes',
     sottotitolo: 'Every euro of your gross salary, explained in plain English.',
     tabsAria: 'Breakdown type',
     grafico: 'Chart',
@@ -208,27 +208,27 @@ export const en: Testi = {
     welfare: 'Welfare / fringe benefits',
     nettoAnnuo: 'Net per year',
     nettoMensile: (m) => `Net per month (÷ ${m})`,
-    sottoSoglia: "You're below the tax threshold: no IRPEF and no surcharges 🙌",
+    sottoSoglia: "You're below the tax threshold: no IRPEF and no surcharges",
   },
   vibe: {
-    titolo: 'Your salary vibe check ✨',
+    titolo: 'Your salary in real life',
     sottotitolo: 'Your net pay translated into things everyone gets.',
-    oraria: 'Net hourly pay ⏱️',
+    oraria: 'Net hourly pay',
     oreNota: (ore) => `over about ${ore} hours worked per year`,
-    giornaliera: 'Every working day 📅',
+    giornaliera: 'Every working day',
     giorniNota: (g) => `over ${g} working days`,
-    freedom: 'Your Tax Freedom Day 🗓️',
+    freedom: 'Your Tax Freedom Day',
     freedomNota: "until that day you're working to pay taxes and contributions",
     permetti: (netto, m) => (
       <>
-        With <span className="font-semibold text-white">{netto}</span> a month ({m} payments) you can afford…
+        With <span className="font-semibold text-paper">{netto}</span> a month ({m} payments) you can afford…
       </>
     ),
     equivalenti: ['espressos at the bar', 'spritzes', 'margherita pizzas', 'months of streaming'],
-    notaPrezzi: 'Average Italian prices, roughly. Yes, we know: rent eats half of it 🫠',
+    notaPrezzi: 'Average Italian prices, roughly. Yes, we know: rent eats half of it.',
   },
   tabella: {
-    titolo: (a) => `Italy net salary table ${a} by gross salary 📊`,
+    titolo: (a) => `Italy net salary table ${a} by gross salary`,
     sottotitolo: (r, m, c) =>
       `${r}, ${m} payments, ${c.toLowerCase()} contract. Tap a row to load it into the calculator, or open the detail page with the comparison across regions.`,
     caption: 'Monthly and annual net pay for gross salaries from €15,000 to €100,000',
@@ -242,7 +242,7 @@ export const en: Testi = {
   },
   popolari: {
     titolo: 'Most common searches',
-    nota: 'The net-to-gross pages are in Italian 🇮🇹: the figures are the same as the calculator.',
+    nota: 'The net-to-gross pages are in Italian: the figures are the same as the calculator.',
     nettoPerRal: 'Monthly net by gross salary',
     ralPerNetto: 'Gross salary for a monthly net',
     kLordi: (k) => `${k}k gross`,
@@ -251,7 +251,7 @@ export const en: Testi = {
     tutti: 'All →',
   },
   faq: {
-    titolo: 'Frequently asked questions 🤔',
+    titolo: 'Frequently asked questions',
     lista: () => [
       {
         domanda: 'Does this calculator work for foreigners and expats working in Italy?',
@@ -299,7 +299,7 @@ export const en: Testi = {
     ],
   },
   glossario: {
-    titolo: 'Italian payslip glossary 📖',
+    titolo: 'Italian payslip glossary',
     sottotitolo: 'The Italian words you will find in job offers and on your busta paga (payslip).',
     voci: [
       { termine: 'RAL', spiegazione: 'Retribuzione annua lorda: gross annual salary, the figure in job offers.' },

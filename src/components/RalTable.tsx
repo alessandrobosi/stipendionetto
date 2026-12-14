@@ -28,7 +28,7 @@ export function RalTable({ input, ralAttuale, onSeleziona }: Props) {
 
   return (
     <section id="tabella" aria-labelledby="titolo-tabella" className="mx-auto max-w-6xl px-5 pb-20">
-      <h2 id="titolo-tabella" className="text-3xl font-bold tracking-tight md:text-4xl">
+      <h2 id="titolo-tabella" className="text-4xl md:text-5xl">
         {tb.titolo(ANNO)}
       </h2>
       <p className="mt-2 text-muted">
@@ -56,13 +56,13 @@ export function RalTable({ input, ralAttuale, onSeleziona }: Props) {
                   onClick={() => onSeleziona(r.ral)}
                   className={`cursor-pointer border-b border-line/50 transition last:border-0 ${attiva ? 'bg-lime/10' : 'hover:bg-white/[0.04]'}`}
                 >
-                  <th scope="row" className="px-5 py-3.5 font-display font-bold tabular-nums">
+                  <th scope="row" className="px-5 py-3.5 font-display font-semibold tabular-nums">
                     <button type="button" className="text-left hover:text-lime focus-visible:text-lime focus-visible:outline-none" aria-label={tb.calcolaCon(formatEuro(r.ral))}>
                       {formatEuro(r.ral)}
                     </button>
                   </th>
-                  <td className={`px-5 py-3.5 font-display font-bold tabular-nums ${attiva ? 'text-lime' : ''}`}>{formatEuro(r.nettoMensile)}</td>
-                  <td className="px-5 py-3.5 tabular-nums text-white/80">{formatEuro(r.nettoAnnuo)}</td>
+                  <td className={`px-5 py-3.5 font-display font-semibold tabular-nums ${attiva ? 'text-lime' : ''}`}>{formatEuro(r.nettoMensile)}</td>
+                  <td className="px-5 py-3.5 tabular-nums text-paper/80">{formatEuro(r.nettoAnnuo)}</td>
                   <td className="px-5 py-3.5 text-sm text-muted tabular-nums">{formatPercent((r.nettoAnnuo / r.ral) * 100)}</td>
                   <td className="px-5 py-3.5 text-right text-sm">
                     {RAL_PAGINE.includes(r.ral) && (

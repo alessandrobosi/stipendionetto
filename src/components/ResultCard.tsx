@@ -11,15 +11,13 @@ interface Props {
   modalita: Modalita
 }
 
-function Riga({ label, valore, segno, colore }: { label: string; valore: number; segno: '−' | '+'; colore: string }) {
+function Riga({ label, valore, segno }: { label: string; valore: number; segno: '−' | '+' }) {
   if (valore <= 0) return null
   return (
-    <li className="flex items-center justify-between gap-4 py-2.5">
-      <span className="flex items-center gap-2.5 text-sm text-white/80">
-        <span className={`h-2.5 w-2.5 rounded-full ${colore}`} aria-hidden />
-        {label}
-      </span>
-      <span className={`font-display font-bold whitespace-nowrap tabular-nums ${segno === '+' ? 'text-lime' : 'text-white'}`}>
+    <li className="flex items-baseline gap-2 py-2">
+      <span className="text-ink/75">{label}</span>
+      <span className="flex-1 translate-y-[-3px] border-b border-dotted border-ink/25" aria-hidden />
+      <span className="font-semibold whitespace-nowrap tabular-nums">
         {segno} {formatEuro(valore)}
       </span>
     </li>
@@ -56,7 +54,7 @@ function BottoneCondividi({ testo }: { testo: string }) {
       type="button"
       onClick={condividi}
       data-ev-nome="condividi"
-      className="rounded-full bg-gradient-to-r from-lime to-cyan px-4 py-3 text-sm font-bold text-ink transition hover:brightness-110 active:scale-[0.98]"
+      className="rounded-md bg-ink px-4 py-3 text-sm font-semibold text-paper transition hover:bg-ink/85 active:translate-y-px"
     >
       {stato === 'copiato' ? t.risultato.copiato : t.risultato.condividi}
     </button>
@@ -72,63 +70,63 @@ export function ResultCard({ risultato: r, mensilita, modalita }: Props) {
   const bonus = r.trattamentoIntegrativo + r.bonusCuneo
 
   return (
-    <section id="risultato" aria-live="polite" aria-label={t.risultato.aria} className="relative overflow-hidden rounded-3xl p-[1.5px] lg:sticky lg:top-6">
-      {/* Bordo gradiente */}
-      <div className="absolute inset-0 bg-gradient-to-br from-lime via-cyan to-pink opacity-80" aria-hidden />
-      <div className="relative rounded-[calc(1.5rem-1.5px)] bg-surface/95 p-6 md:p-8">
-        <p className="text-sm font-medium tracking-wide text-muted uppercase">
+    <section id="risultato" aria-live="polite" aria-label={t.risultato.aria} className="lg:sticky lg:top-6">
+      {/* Scontrino: carta chiara, cifre in monospazio */}
+      <div className="rounded-xl bg-paper p-6 text-ink md:p-8">
+        <p className="font-display text-xs tracking-wider text-ink/60 uppercase">
           {inverso ? t.risultato.titoloRal : t.risultato.titoloNetto}
         </p>
-        <p className="mt-2 font-display text-5xl leading-none font-bold tracking-tight tabular-nums md:text-6xl">
-          <span className="text-neon">{formatEuro(principaleAnimato)}</span>
+        <p className="mt-3 font-display text-5xl leading-none font-semibold tracking-tighter tabular-nums md:text-6xl">
+          {formatEuro(principaleAnimato)}
         </p>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-ink/65">
           {inverso ? t.risultato.sottoRal(formatEuro(r.nettoMensile), mensilita) : t.risultato.sottoNetto(formatEuro(r.nettoAnnuo), mensilita)}
         </p>
         {inverso && r.ral > 0 && (
-          <p className="mt-3 inline-block rounded-full border border-pink/40 bg-pink/10 px-3 py-1 text-xs font-semibold text-pink">
+          <p className="mt-4 border-l-2 border-ink pl-3 text-sm font-medium">
             {t.risultato.consiglio(formatEuro(Math.ceil(r.ral / 1_000) * 1_000))}
           </p>
         )}
 
         {r.ral > 0 && (
           <div className="mt-6">
-            <div className="mb-2 flex justify-between text-xs text-muted">
+            <div className="mb-2 flex justify-between text-xs text-ink/60">
               <span>{t.risultato.tiResta}</span>
-              <span className="font-semibold text-lime">{t.risultato.delLordo(formatPercent(quotaTua))}</span>
+              <span className="font-display font-semibold text-ink">{t.risultato.delLordo(formatPercent(quotaTua))}</span>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
+            <div className="h-2 overflow-hidden rounded-sm bg-ink/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-lime to-cyan transition-[width] duration-500"
+                className="h-full bg-ink transition-[width] duration-500"
                 style={{ width: `${Math.min(100, quotaTua)}%` }}
               />
             </div>
           </div>
         )}
 
-        <ul className="mt-6 divide-y divide-line border-t border-line">
-          <li className="flex items-center justify-between gap-4 py-2.5">
-            <span className="text-sm text-white/80">{t.risultato.ral}</span>
-            <span className="font-display font-bold tabular-nums">{formatEuro(r.ral)}</span>
+        <ul className="mt-6 border-t border-dashed border-ink/25 font-display text-[0.8125rem]">
+          <li className="flex items-baseline gap-2 py-2">
+            <span>{t.risultato.ral}</span>
+            <span className="flex-1 translate-y-[-3px] border-b border-dotted border-ink/25" aria-hidden />
+            <span className="font-semibold tabular-nums">{formatEuro(r.ral)}</span>
           </li>
-          <Riga label={t.risultato.inps} valore={r.contributiInps} segno="−" colore="bg-violet" />
-          <Riga label={t.risultato.irpef} valore={r.irpefNetta} segno="−" colore="bg-pink" />
-          <Riga label={t.risultato.addizionali} valore={addizionali} segno="−" colore="bg-cyan" />
-          <Riga label={t.risultato.bonus} valore={bonus} segno="+" colore="bg-lime" />
-          <Riga label={t.risultato.welfare} valore={r.welfare} segno="+" colore="bg-lime" />
+          <Riga label={t.risultato.inps} valore={r.contributiInps} segno="−" />
+          <Riga label={t.risultato.irpef} valore={r.irpefNetta} segno="−" />
+          <Riga label={t.risultato.addizionali} valore={addizionali} segno="−" />
+          <Riga label={t.risultato.bonus} valore={bonus} segno="+" />
+          <Riga label={t.risultato.welfare} valore={r.welfare} segno="+" />
         </ul>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
           <BottoneCondividi testo={testoCondivisione(t, r, mensilita, inverso)} />
           <a
             href="#dettaglio"
-            className="rounded-full border border-line px-4 py-3 text-center text-sm font-semibold text-white/85 transition hover:border-white/40 hover:text-white"
+            className="rounded-md border border-ink/25 px-4 py-3 text-center text-sm font-semibold transition hover:border-ink"
           >
             {t.risultato.dettaglio}
           </a>
         </div>
 
-        <p className="mt-5 text-xs leading-relaxed text-muted">
+        <p className="mt-5 border-t border-dashed border-ink/25 pt-4 text-xs leading-relaxed text-ink/55">
           {t.risultato.disclaimer}
         </p>
       </div>

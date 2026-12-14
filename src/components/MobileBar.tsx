@@ -33,12 +33,12 @@ export function MobileBar({ valore, etichetta }: { valore: number; etichetta: st
       href="#risultato"
       aria-hidden={!visibile}
       tabIndex={visibile ? 0 : -1}
-      className={`fixed inset-x-3 bottom-3 z-40 flex items-center justify-between rounded-2xl border border-lime/40 bg-ink/90 px-5 py-3 shadow-[0_0_40px_-10px] shadow-lime/60 backdrop-blur-xl transition duration-300 lg:hidden ${
+      className={`fixed inset-x-3 bottom-3 z-40 flex items-center justify-between rounded-lg bg-paper px-5 py-3 text-ink transition duration-300 lg:hidden ${
         visibile ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-24 opacity-0'
       }`}
     >
-      <span className="text-xs text-muted">{etichetta}</span>
-      <span className="font-display text-2xl font-bold text-lime tabular-nums">{formatEuro(valore)}</span>
+      <span className="text-xs text-ink/60">{etichetta}</span>
+      <span className="font-display text-2xl font-semibold tabular-nums">{formatEuro(valore)}</span>
     </a>
   )
 }

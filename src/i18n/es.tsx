@@ -23,25 +23,25 @@ export const es: Testi = {
     brandAria: 'StipendioNetto, inicio',
     navAria: 'Secciones',
     calcolatore: 'Calculadora',
-    nettoPerRal: 'Tablas de sueldos 🇮🇹',
-    nettoALordo: 'De neto a bruto 🇮🇹',
+    nettoPerRal: 'Tablas de sueldos',
+    nettoALordo: 'De neto a bruto',
     faq: 'Preguntas',
-    badge: (a) => `Fiscalidad italiana ${a} ✨`,
+    badge: (a) => `Fiscalidad italiana ${a}`,
     lingueAria: 'Idioma',
   },
   hero: {
     kicker: (a) => `Calculadora de sueldo neto en Italia ${a}`,
     h1: (
       <>
-        ¿Cuánto cobras <span className="text-neon">de verdad</span> en Italia? 💸
+        ¿Cuánto cobras <span className="text-neon">de verdad</span> en Italia?
       </>
     ),
     sottotitolo: 'Pon tu salario bruto anual y te decimos el neto al mes. O al revés. Sin anuncios, sin complicaciones.',
-    avviso: '🇮🇹 Solo para sueldos en Italia',
+    avviso: 'Solo para sueldos en Italia',
     expat: (
       <>
         Pensada para extranjeros y expats que trabajan en Italia o están a punto de hacerlo: el cálculo usa las{' '}
-        <span className="text-white">reglas fiscales italianas</span> para residentes fiscales en Italia, no las de tu país de origen.
+        <span className="text-paper">reglas fiscales italianas</span> para residentes fiscales en Italia, no las de tu país de origen.
       </>
     ),
     punti: ['Resultado en tiempo real', 'Cálculo explicado paso a paso', 'No guardamos tus datos'],
@@ -55,9 +55,9 @@ export const es: Testi = {
     ralPerNetto: 'Bruto necesario para un neto (en italiano)',
     faq: 'Preguntas frecuentes',
     privacy: 'Política de privacidad (en italiano)',
-    cookie: 'Política de cookies: cero cookies 🍪🚫',
-    fattoIn: (a) => `Hecho en Italia 🇮🇹 · ${a}`,
-    caffe: 'Invítame a un café ☕',
+    cookie: 'Política de cookies: cero cookies',
+    fattoIn: (a) => `Hecho en Italia · ${a}`,
+    caffe: 'Invítame a un café',
   },
   supporto: {
     titolo: '¿Te ha sido útil?',
@@ -66,7 +66,7 @@ export const es: Testi = {
   },
   app: {
     salta: 'Ir a la calculadora',
-    calcolaEsatto: 'Calcula tu neto exacto 🧮',
+    calcolaEsatto: 'Calcula tu neto exacto',
     calcolatoreAria: 'Calculadora',
     ralDaChiedere: 'Bruto a pedir',
     nettoAlMese: 'Neto al mes',
@@ -76,18 +76,18 @@ export const es: Testi = {
     tipoCalcoloAria: 'Tipo de cálculo',
     lordoNetto: 'Bruto → Neto',
     nettoLordo: 'Neto → Bruto',
-    ralLabel: 'Tu salario bruto (RAL) 💼',
+    ralLabel: 'Tu salario bruto (RAL)',
     ralHint: 'Retribución bruta anual',
-    nettoLabel: 'El neto que quieres al mes 🎯',
+    nettoLabel: 'El neto que quieres al mes',
     nettoHint: 'Te decimos el bruto que pedir',
     mensilitaLabel: 'Pagas al año',
     mensilitaHint: 'Nóminas al año (13.ª, 14.ª paga)',
-    regioneLabel: 'Dónde vives 📍',
+    regioneLabel: 'Dónde vives',
     contrattoLabel: 'Contrato',
     contrattoAria: 'Tipo de contrato',
     indeterminato: 'Indefinido',
     determinato: 'Temporal',
-    avanzate: '⚙️ Familia, aprendizaje y otros detalles',
+    avanzate: 'Familia, aprendizaje y otros detalles',
     apprendista: 'Contrato de aprendizaje',
     apprendistaHint: 'Cotizaciones INPS reducidas al 5,84%',
     coniuge: 'Cónyuge a cargo',
@@ -122,7 +122,7 @@ export const es: Testi = {
     ccnlNota: (m) =>
       (m === 14 ? 'Tu convenio prevé 14 pagas: la decimocuarta suele llegar entre junio y julio.' : m === 13 ? 'Tu convenio prevé 13 pagas: la decimotercera llega en diciembre.' : 'Mira en tu nómina o contrato cuántas pagas tienes y elígelas arriba.') +
       ' El neto anual no cambia, cambia lo que cobras cada mes. Los mínimos de categoría y el fondo de pensiones del sector no se incluyen en la estimación.',
-    rientro: '✈️ Régimen de impatriados (rientro dei cervelli)',
+    rientro: 'Régimen de impatriados (rientro dei cervelli)',
     rientroHint: '¿Has trasladado tu residencia fiscal a Italia desde el extranjero?',
     rientroOpzioni: {
       no: 'No, reglas ordinarias',
@@ -142,18 +142,18 @@ export const es: Testi = {
   risultato: {
     aria: 'Resultado',
     titoloNetto: 'Tu neto al mes',
-    titoloRal: 'El bruto que debes pedir 🎯',
+    titoloRal: 'El bruto que debes pedir',
     sottoRal: (netto, m) => (
       <>
-        brutos al año para cobrar <span className="text-white">{netto}</span> netos × {m} pagas
+        brutos al año para cobrar <span className="font-semibold">{netto}</span> netos × {m} pagas
       </>
     ),
     sottoNetto: (annuo, m) => (
       <>
-        en {m} pagas · <span className="text-white">{annuo}</span> netos al año
+        en {m} pagas · <span className="font-semibold">{annuo}</span> netos al año
       </>
     ),
-    consiglio: (ral) => `💡 En la entrevista redondea hacia arriba: negocia sobre ${ral}`,
+    consiglio: (ral) => `En la entrevista redondea hacia arriba: negocia sobre ${ral}`,
     tiResta: 'Te queda',
     delLordo: (p) => `${p} del bruto`,
     ral: 'Bruto anual (RAL)',
@@ -162,16 +162,16 @@ export const es: Testi = {
     addizionali: 'Recargos regional y municipal',
     bonus: 'Bono cuña fiscal y trattamento integrativo',
     welfare: 'Welfare / beneficios',
-    condividiTestoRal: (netto, ral) => `Para cobrar ${netto} netos al mes en Italia necesitas un bruto de ${ral} 👀 Calcula el tuyo:`,
-    condividiTestoNetto: (ral, netto, m) => `Con un bruto de ${ral} en Italia cobras ${netto} netos al mes (${m} pagas) 💸 Calcula el tuyo:`,
-    condividi: 'Compartir 🔗',
-    copiato: 'Enlace copiado ✅',
+    condividiTestoRal: (netto, ral) => `Para cobrar ${netto} netos al mes en Italia necesitas un bruto de ${ral}. Calcula el tuyo:`,
+    condividiTestoNetto: (ral, netto, m) => `Con un bruto de ${ral} en Italia cobras ${netto} netos al mes (${m} pagas). Calcula el tuyo:`,
+    condividi: 'Compartir',
+    copiato: 'Enlace copiado',
     dettaglio: 'Detalle ↓',
     disclaimer:
       'Estimación para trabajadores con residencia fiscal en Italia, con las reglas fiscales italianas de 2026. El neto real depende del convenio colectivo (CCNL), de otros ingresos y de las regularizaciones.',
   },
   dettaglio: {
-    titolo: 'A dónde va tu dinero 🔍',
+    titolo: 'A dónde va tu dinero',
     sottotitolo: 'Cada euro de tu salario bruto, explicado sin rodeos.',
     tabsAria: 'Tipo de detalle',
     grafico: 'Gráfico',
@@ -208,27 +208,27 @@ export const es: Testi = {
     welfare: 'Welfare / retribución en especie',
     nettoAnnuo: 'Neto anual',
     nettoMensile: (m) => `Neto mensual (÷ ${m})`,
-    sottoSoglia: 'Estás por debajo del umbral de tributación: sin IRPEF ni recargos 🙌',
+    sottoSoglia: 'Estás por debajo del umbral de tributación: sin IRPEF ni recargos',
   },
   vibe: {
-    titolo: 'Vibe check de tu sueldo ✨',
+    titolo: 'Tu sueldo, en la práctica',
     sottotitolo: 'Tu neto traducido a cosas que todos entendemos.',
-    oraria: 'Sueldo neto por hora ⏱️',
+    oraria: 'Sueldo neto por hora',
     oreNota: (ore) => `sobre unas ${ore} horas trabajadas al año`,
-    giornaliera: 'Cada día de trabajo 📅',
+    giornaliera: 'Cada día de trabajo',
     giorniNota: (g) => `sobre ${g} días laborables`,
-    freedom: 'Tu Tax Freedom Day 🗓️',
+    freedom: 'Tu Tax Freedom Day',
     freedomNota: 'hasta ese día trabajas para pagar impuestos y cotizaciones',
     permetti: (netto, m) => (
       <>
-        Con <span className="font-semibold text-white">{netto}</span> al mes ({m} pagas) te puedes permitir…
+        Con <span className="font-semibold text-paper">{netto}</span> al mes ({m} pagas) te puedes permitir…
       </>
     ),
     equivalenti: ['cafés en el bar', 'spritz', 'pizzas margarita', 'meses de streaming'],
-    notaPrezzi: 'Precios medios orientativos en Italia. Sí, ya lo sabemos: el alquiler se come la mitad 🫠',
+    notaPrezzi: 'Precios medios orientativos en Italia. Sí, ya lo sabemos: el alquiler se come la mitad.',
   },
   tabella: {
-    titolo: (a) => `Tabla de sueldo neto en Italia ${a} por salario bruto 📊`,
+    titolo: (a) => `Tabla de sueldo neto en Italia ${a} por salario bruto`,
     sottotitolo: (r, m, c) =>
       `${r}, ${m} pagas, contrato ${c.toLowerCase()}. Toca una fila para cargarla en la calculadora o abre el detalle (en italiano) con la comparación entre regiones.`,
     caption: 'Sueldo neto mensual y anual para salarios brutos de 15.000 a 100.000 euros',
@@ -238,7 +238,7 @@ export const es: Testi = {
     tiResta: 'Te queda',
     dettaglio: 'Detalle',
     calcolaCon: (ral) => `Calcular con un bruto de ${ral}`,
-    linkDettaglio: 'Detalle 🇮🇹 →',
+    linkDettaglio: 'Detalle →',
   },
   popolari: {
     titolo: 'Las búsquedas más comunes',
@@ -251,7 +251,7 @@ export const es: Testi = {
     tutti: 'Todos →',
   },
   faq: {
-    titolo: 'Preguntas frecuentes 🤔',
+    titolo: 'Preguntas frecuentes',
     lista: () => [
       {
         domanda: '¿Sirve esta calculadora para extranjeros y expats que trabajan en Italia?',
@@ -299,7 +299,7 @@ export const es: Testi = {
     ],
   },
   glossario: {
-    titolo: 'Glosario de la nómina italiana 📖',
+    titolo: 'Glosario de la nómina italiana',
     sottotitolo: 'Las palabras en italiano que encontrarás en las ofertas de trabajo y en tu busta paga (nómina).',
     voci: [
       { termine: 'RAL', spiegazione: 'Retribuzione annua lorda: salario bruto anual, la cifra de las ofertas de trabajo.' },
