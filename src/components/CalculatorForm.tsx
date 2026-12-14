@@ -22,7 +22,7 @@ interface Props {
 }
 
 const selectClass =
-  "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22%23c6ff3d%22><path d=%22M5 7l5 6 5-6z%22/></svg>')] bg-[length:1.1rem] bg-[right_1rem_center] bg-no-repeat pr-10"
+  "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22%239b9a92%22><path d=%22M5 7l5 6 5-6z%22/></svg>')] bg-[length:1.1rem] bg-[right_1rem_center] bg-no-repeat pr-10"
 
 const soloNumero = (s: string) => Number(s.replace(/[^\d]/g, '')) || 0
 
@@ -45,7 +45,7 @@ function CampoImporto({ id, label, hint, valore, placeholder, max, maxSlider, st
     <div>
       <Label htmlFor={id} hint={hint}>{label}</Label>
       <div className="relative">
-        <span className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 font-display text-3xl font-bold text-lime">€</span>
+        <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-display text-2xl text-muted">€</span>
         <input
           id={id}
           inputMode="numeric"
@@ -53,7 +53,7 @@ function CampoImporto({ id, label, hint, valore, placeholder, max, maxSlider, st
           value={valore ? formatNumero(valore) : ''}
           placeholder={placeholder}
           onChange={(e) => onChange(Math.min(soloNumero(e.target.value), max))}
-          className={`${inputClass} py-4 pl-12 font-display text-3xl font-bold tabular-nums md:text-4xl`}
+          className={`${inputClass} py-4 pl-11 font-display text-3xl font-semibold tracking-tight tabular-nums md:text-4xl`}
         />
       </div>
       <input
@@ -67,7 +67,7 @@ function CampoImporto({ id, label, hint, valore, placeholder, max, maxSlider, st
         className="range-neon mt-4 w-full"
         style={{ ['--p' as string]: `${percentuale}%` }}
       />
-      <div className="mt-1 flex justify-between text-xs text-muted">
+      <div className="mt-1 flex justify-between font-display text-[0.6875rem] text-muted">
         <span>0 €</span>
         <span>{etichettaMax}</span>
       </div>
@@ -82,7 +82,7 @@ function SwitchModalita({ modalita, onModalita }: { modalita: Modalita; onModali
     { value: 'netto', label: t.form.nettoLordo },
   ]
   return (
-    <div role="radiogroup" aria-label={t.form.tipoCalcoloAria} className="grid grid-cols-2 rounded-full border border-line bg-white/5 p-1">
+    <div role="radiogroup" aria-label={t.form.tipoCalcoloAria} className="grid grid-cols-2 rounded-lg border border-line bg-white/5 p-1">
       {opzioni.map((o) => {
         const attivo = o.value === modalita
         return (
@@ -92,8 +92,8 @@ function SwitchModalita({ modalita, onModalita }: { modalita: Modalita; onModali
             role="radio"
             aria-checked={attivo}
             onClick={() => onModalita(o.value)}
-            className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-              attivo ? 'bg-gradient-to-r from-lime to-cyan text-ink shadow-[0_0_24px_-6px] shadow-lime/70' : 'text-white/70 hover:text-white'
+            className={`rounded-md px-4 py-2.5 text-sm font-semibold transition ${
+              attivo ? 'bg-lime text-ink' : 'text-paper/70 hover:text-paper'
             }`}
           >
             {o.label}
@@ -195,10 +195,10 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
           type="button"
           aria-expanded={avanzate}
           onClick={() => setAvanzate((v) => !v)}
-          className="flex w-full items-center justify-between text-left text-sm font-semibold text-white/90 hover:text-lime"
+          className="flex w-full items-center justify-between text-left text-sm font-semibold text-paper/90 hover:text-lime"
         >
           <span>{t.form.avanzate}</span>
-          <span className={`text-lime transition ${avanzate ? 'rotate-45' : ''}`} aria-hidden>
+          <span className={`font-display text-lg text-muted transition ${avanzate ? 'rotate-45' : ''}`} aria-hidden>
             +
           </span>
         </button>
@@ -219,7 +219,7 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
             />
             <Stepper label={t.form.figli} value={input.figli} onChange={(v) => onChange({ figli: v })} />
             {input.figli > 0 && (
-              <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/[0.03] px-4 py-2.5">
+              <div className="flex items-center justify-between gap-4 rounded-lg border border-line bg-white/[0.03] px-4 py-2.5">
                 <span className="text-sm font-medium">{t.form.figliAl}</span>
                 <Chips
                   ariaLabel={t.form.quotaFigliAria}
@@ -243,7 +243,7 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
               onChange={(v) => onChange({ includiTrattamentoIntegrativo: v })}
             />
 
-            <div className="rounded-2xl border border-line bg-white/[0.03] px-4 py-3">
+            <div className="rounded-lg border border-line bg-white/[0.03] px-4 py-3">
               <Label htmlFor="rientro" hint={t.form.rientroHint}>{t.form.rientro}</Label>
               <select
                 id="rientro"

@@ -23,25 +23,25 @@ export const de: Testi = {
     brandAria: 'StipendioNetto, Startseite',
     navAria: 'Bereiche',
     calcolatore: 'Rechner',
-    nettoPerRal: 'Gehaltstabellen 🇮🇹',
-    nettoALordo: 'Netto zu brutto 🇮🇹',
+    nettoPerRal: 'Gehaltstabellen',
+    nettoALordo: 'Netto zu brutto',
     faq: 'FAQ',
-    badge: (a) => `Italienisches Steuerrecht ${a} ✨`,
+    badge: (a) => `Italienisches Steuerrecht ${a}`,
     lingueAria: 'Sprache',
   },
   hero: {
     kicker: (a) => `Brutto-Netto-Rechner Italien ${a}`,
     h1: (
       <>
-        Wie viel bleibt dir in Italien <span className="text-neon">wirklich</span>? 💸
+        Wie viel bleibt dir in Italien <span className="text-neon">wirklich</span>?
       </>
     ),
     sottotitolo: 'Gib dein Bruttojahresgehalt ein, wir sagen dir dein Netto pro Monat. Oder umgekehrt. Ohne Werbung, ohne Stress.',
-    avviso: '🇮🇹 Nur für Gehälter in Italien',
+    avviso: 'Nur für Gehälter in Italien',
     expat: (
       <>
         Gemacht für Expats und alle, die in Italien arbeiten oder bald anfangen: Gerechnet wird nach{' '}
-        <span className="text-white">italienischem Steuerrecht</span> für in Italien steuerlich Ansässige, nicht nach den Regeln deines Heimatlandes.
+        <span className="text-paper">italienischem Steuerrecht</span> für in Italien steuerlich Ansässige, nicht nach den Regeln deines Heimatlandes.
       </>
     ),
     punti: ['Ergebnis in Echtzeit', 'Rechnung Schritt für Schritt', 'Keine Daten gespeichert'],
@@ -55,9 +55,9 @@ export const de: Testi = {
     ralPerNetto: 'Nötiges Brutto für ein Netto (italienisch)',
     faq: 'Häufige Fragen',
     privacy: 'Datenschutz (italienisch)',
-    cookie: 'Cookie-Richtlinie: null Cookies 🍪🚫',
-    fattoIn: (a) => `Made in Italy 🇮🇹 · ${a}`,
-    caffe: 'Spendier mir einen Kaffee ☕',
+    cookie: 'Cookie-Richtlinie: null Cookies',
+    fattoIn: (a) => `Made in Italy · ${a}`,
+    caffe: 'Spendier mir einen Kaffee',
   },
   supporto: {
     titolo: 'War das hilfreich?',
@@ -66,7 +66,7 @@ export const de: Testi = {
   },
   app: {
     salta: 'Zum Rechner',
-    calcolaEsatto: 'Berechne dein genaues Netto 🧮',
+    calcolaEsatto: 'Berechne dein genaues Netto',
     calcolatoreAria: 'Rechner',
     ralDaChiedere: 'Brutto zum Verhandeln',
     nettoAlMese: 'Netto pro Monat',
@@ -76,18 +76,18 @@ export const de: Testi = {
     tipoCalcoloAria: 'Art der Berechnung',
     lordoNetto: 'Brutto → Netto',
     nettoLordo: 'Netto → Brutto',
-    ralLabel: 'Dein Bruttogehalt (RAL) 💼',
+    ralLabel: 'Dein Bruttogehalt (RAL)',
     ralHint: 'Bruttojahresgehalt',
-    nettoLabel: 'Gewünschtes Netto pro Monat 🎯',
+    nettoLabel: 'Gewünschtes Netto pro Monat',
     nettoHint: 'Wir sagen dir das nötige Brutto',
     mensilitaLabel: 'Gehälter pro Jahr',
     mensilitaHint: 'Abrechnungen pro Jahr (13., 14. Gehalt)',
-    regioneLabel: 'Wo du wohnst 📍',
+    regioneLabel: 'Wo du wohnst',
     contrattoLabel: 'Vertrag',
     contrattoAria: 'Vertragsart',
     indeterminato: 'Unbefristet',
     determinato: 'Befristet',
-    avanzate: '⚙️ Familie, Ausbildung und weitere Details',
+    avanzate: 'Familie, Ausbildung und weitere Details',
     apprendista: 'Ausbildungsvertrag (apprendistato)',
     apprendistaHint: 'INPS-Beiträge auf 5,84 % reduziert',
     coniuge: 'Unterhaltsberechtigter Ehepartner',
@@ -103,7 +103,7 @@ export const de: Testi = {
     comunale: 'Gemeindezuschlag',
     welfare: 'Welfare / Benefits',
     welfareHint: '€/Jahr',
-    rientro: '✈️ Impatriati-Regelung (Zuzug nach Italien)',
+    rientro: 'Impatriati-Regelung (Zuzug nach Italien)',
     rientroHint: 'Hast du deinen steuerlichen Wohnsitz aus dem Ausland nach Italien verlegt?',
     rientroOpzioni: {
       no: 'Nein, normale Regeln',
@@ -123,18 +123,18 @@ export const de: Testi = {
   risultato: {
     aria: 'Ergebnis',
     titoloNetto: 'Dein Netto pro Monat',
-    titoloRal: 'Das Brutto zum Verhandeln 🎯',
+    titoloRal: 'Das Brutto zum Verhandeln',
     sottoRal: (netto, m) => (
       <>
-        brutto im Jahr für <span className="text-white">{netto}</span> netto × {m} Gehälter
+        brutto im Jahr für <span className="font-semibold">{netto}</span> netto × {m} Gehälter
       </>
     ),
     sottoNetto: (annuo, m) => (
       <>
-        bei {m} Gehältern · <span className="text-white">{annuo}</span> netto im Jahr
+        bei {m} Gehältern · <span className="font-semibold">{annuo}</span> netto im Jahr
       </>
     ),
-    consiglio: (ral) => `💡 Im Vorstellungsgespräch aufrunden: verhandle auf ${ral}`,
+    consiglio: (ral) => `Im Vorstellungsgespräch aufrunden: verhandle auf ${ral}`,
     tiResta: 'Dir bleiben',
     delLordo: (p) => `${p} vom Brutto`,
     ral: 'Bruttogehalt (RAL)',
@@ -143,16 +143,16 @@ export const de: Testi = {
     addizionali: 'Regional- und Gemeindezuschlag',
     bonus: 'Steuerkeil-Bonus und trattamento integrativo',
     welfare: 'Welfare / Benefits',
-    condividiTestoRal: (netto, ral) => `Für ${netto} netto im Monat in Italien brauchst du ${ral} brutto 👀 Rechne deins aus:`,
-    condividiTestoNetto: (ral, netto, m) => `Mit ${ral} brutto in Italien bleiben ${netto} netto im Monat (${m} Gehälter) 💸 Rechne deins aus:`,
-    condividi: 'Teilen 🔗',
-    copiato: 'Link kopiert ✅',
+    condividiTestoRal: (netto, ral) => `Für ${netto} netto im Monat in Italien brauchst du ${ral} brutto. Rechne deins aus:`,
+    condividiTestoNetto: (ral, netto, m) => `Mit ${ral} brutto in Italien bleiben ${netto} netto im Monat (${m} Gehälter). Rechne deins aus:`,
+    condividi: 'Teilen',
+    copiato: 'Link kopiert',
     dettaglio: 'Details ↓',
     disclaimer:
       'Schätzung für in Italien steuerlich ansässige Arbeitnehmer nach italienischem Steuerrecht 2026. Das tatsächliche Netto hängt vom Tarifvertrag (CCNL), weiteren Einkünften und Ausgleichsbuchungen ab.',
   },
   dettaglio: {
-    titolo: 'Wohin dein Geld geht 🔍',
+    titolo: 'Wohin dein Geld geht',
     sottotitolo: 'Jeder Euro deines Bruttogehalts, ohne Umschweife erklärt.',
     tabsAria: 'Art der Aufschlüsselung',
     grafico: 'Diagramm',
@@ -189,27 +189,27 @@ export const de: Testi = {
     welfare: 'Welfare / Sachbezüge',
     nettoAnnuo: 'Netto pro Jahr',
     nettoMensile: (m) => `Netto pro Monat (÷ ${m})`,
-    sottoSoglia: 'Du liegst unter der Steuergrenze: keine IRPEF und keine Zuschläge 🙌',
+    sottoSoglia: 'Du liegst unter der Steuergrenze: keine IRPEF und keine Zuschläge',
   },
   vibe: {
-    titolo: 'Vibe-Check deines Gehalts ✨',
+    titolo: 'Dein Gehalt im Alltag',
     sottotitolo: 'Dein Netto übersetzt in Dinge, die jeder versteht.',
-    oraria: 'Netto-Stundenlohn ⏱️',
+    oraria: 'Netto-Stundenlohn',
     oreNota: (ore) => `bei rund ${ore} Arbeitsstunden im Jahr`,
-    giornaliera: 'Jeder Arbeitstag 📅',
+    giornaliera: 'Jeder Arbeitstag',
     giorniNota: (g) => `bei ${g} Arbeitstagen`,
-    freedom: 'Dein Tax Freedom Day 🗓️',
+    freedom: 'Dein Tax Freedom Day',
     freedomNota: 'bis zu diesem Tag arbeitest du für Steuern und Abgaben',
     permetti: (netto, m) => (
       <>
-        Mit <span className="font-semibold text-white">{netto}</span> im Monat ({m} Gehälter) kannst du dir leisten…
+        Mit <span className="font-semibold text-paper">{netto}</span> im Monat ({m} Gehälter) kannst du dir leisten…
       </>
     ),
     equivalenti: ['Espressi an der Bar', 'Spritz', 'Pizze Margherita', 'Monate Streaming'],
-    notaPrezzi: 'Ungefähre Durchschnittspreise in Italien. Ja, wir wissen es: die Miete frisst die Hälfte 🫠',
+    notaPrezzi: 'Ungefähre Durchschnittspreise in Italien. Ja, wir wissen es: die Miete frisst die Hälfte.',
   },
   tabella: {
-    titolo: (a) => `Nettogehalt-Tabelle Italien ${a} nach Bruttogehalt 📊`,
+    titolo: (a) => `Nettogehalt-Tabelle Italien ${a} nach Bruttogehalt`,
     sottotitolo: (r, m, c) =>
       `${r}, ${m} Gehälter, ${c.toLowerCase()}er Vertrag. Tippe auf eine Zeile, um sie in den Rechner zu laden, oder öffne die Detailseite (italienisch) mit dem Vergleich der Regionen.`,
     caption: 'Monatliches und jährliches Netto für Bruttogehälter von 15.000 bis 100.000 Euro',
@@ -219,7 +219,7 @@ export const de: Testi = {
     tiResta: 'Dir bleiben',
     dettaglio: 'Details',
     calcolaCon: (ral) => `Mit ${ral} brutto berechnen`,
-    linkDettaglio: 'Details 🇮🇹 →',
+    linkDettaglio: 'Details →',
   },
   popolari: {
     titolo: 'Die häufigsten Suchanfragen',
@@ -232,7 +232,7 @@ export const de: Testi = {
     tutti: 'Alle →',
   },
   faq: {
-    titolo: 'Häufige Fragen 🤔',
+    titolo: 'Häufige Fragen',
     lista: () => [
       {
         domanda: 'Funktioniert der Rechner für Ausländer und Expats, die in Italien arbeiten?',
@@ -280,7 +280,7 @@ export const de: Testi = {
     ],
   },
   glossario: {
-    titolo: 'Glossar der italienischen Gehaltsabrechnung 📖',
+    titolo: 'Glossar der italienischen Gehaltsabrechnung',
     sottotitolo: 'Die italienischen Begriffe, die du in Stellenangeboten und auf deiner busta paga (Gehaltsabrechnung) findest.',
     voci: [
       { termine: 'RAL', spiegazione: 'Retribuzione annua lorda: Bruttojahresgehalt, die Zahl in Stellenangeboten.' },

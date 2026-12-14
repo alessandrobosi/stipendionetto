@@ -229,14 +229,14 @@ export const it: Testi = {
     nettoPerRal: 'Netto per RAL',
     nettoALordo: 'Da netto a lordo',
     faq: 'FAQ',
-    badge: (a) => `IRPEF ${a} aggiornata ✨`,
+    badge: (a) => `IRPEF ${a} aggiornata`,
     lingueAria: 'Lingua',
   },
   hero: {
     kicker: (a) => `Calcolo stipendio netto ${a}`,
     h1: (
       <>
-        Quanto ti entra <span className="text-neon">davvero</span> in tasca? 💸
+        Quanto ti entra <span className="text-neon">davvero</span> in tasca?
       </>
     ),
     sottotitolo: 'Metti la RAL, ti diciamo il netto al mese. Oppure il contrario. Niente pubblicità, niente sbatti.',
@@ -253,9 +253,9 @@ export const it: Testi = {
     ralPerNetto: 'Che RAL serve per un netto',
     faq: 'Domande frequenti',
     privacy: 'Privacy policy',
-    cookie: 'Cookie policy: zero cookie 🍪🚫',
-    fattoIn: (a) => `Fatto in Italia 🇮🇹 · ${a}`,
-    caffe: 'Offrimi un caffè ☕',
+    cookie: 'Cookie policy: zero cookie',
+    fattoIn: (a) => `Fatto in Italia · ${a}`,
+    caffe: 'Offrimi un caffè',
   },
   supporto: {
     titolo: 'Ti è stato utile?',
@@ -264,7 +264,7 @@ export const it: Testi = {
   },
   app: {
     salta: 'Vai al calcolatore',
-    calcolaEsatto: 'Calcola il tuo netto esatto 🧮',
+    calcolaEsatto: 'Calcola il tuo netto esatto',
     calcolatoreAria: 'Calcolatore',
     ralDaChiedere: 'RAL da chiedere',
     nettoAlMese: 'Netto al mese',
@@ -274,18 +274,18 @@ export const it: Testi = {
     tipoCalcoloAria: 'Tipo di calcolo',
     lordoNetto: 'Lordo → Netto',
     nettoLordo: 'Netto → Lordo',
-    ralLabel: 'La tua RAL 💼',
+    ralLabel: 'La tua RAL',
     ralHint: 'Retribuzione Annua Lorda',
-    nettoLabel: 'Il netto che vuoi al mese 🎯',
+    nettoLabel: 'Il netto che vuoi al mese',
     nettoHint: 'Ti diciamo la RAL da chiedere',
     mensilitaLabel: 'Mensilità',
     mensilitaHint: "Quante buste paga all'anno",
-    regioneLabel: 'Dove vivi 📍',
+    regioneLabel: 'Dove vivi',
     contrattoLabel: 'Contratto',
     contrattoAria: 'Tipo di contratto',
     indeterminato: 'Indeterminato',
     determinato: 'Determinato',
-    avanzate: '⚙️ Famiglia, apprendistato e altri dettagli',
+    avanzate: 'Famiglia, apprendistato e altri dettagli',
     apprendista: 'Apprendistato',
     apprendistaHint: 'Contributi INPS ridotti al 5,84%',
     coniuge: 'Coniuge a carico',
@@ -301,7 +301,7 @@ export const it: Testi = {
     comunale: 'Add. comunale',
     welfare: 'Welfare / benefit',
     welfareHint: '€/anno',
-    rientro: '✈️ Rientro dei cervelli (impatriati)',
+    rientro: 'Rientro dei cervelli (impatriati)',
     rientroHint: "Hai spostato la residenza fiscale in Italia dall'estero?",
     rientroOpzioni: {
       no: 'No, regole ordinarie',
@@ -321,18 +321,18 @@ export const it: Testi = {
   risultato: {
     aria: 'Risultato',
     titoloNetto: 'Il tuo netto al mese',
-    titoloRal: 'La RAL da chiedere 🎯',
+    titoloRal: 'La RAL da chiedere',
     sottoRal: (netto, m) => (
       <>
-        lordi l'anno per avere <span className="text-white">{netto}</span> netti × {m} mensilità
+        lordi l'anno per avere <span className="font-semibold">{netto}</span> netti × {m} mensilità
       </>
     ),
     sottoNetto: (annuo, m) => (
       <>
-        per {m} mensilità · <span className="text-white">{annuo}</span> netti l'anno
+        per {m} mensilità · <span className="font-semibold">{annuo}</span> netti l'anno
       </>
     ),
-    consiglio: (ral) => `💡 Al colloquio arrotonda per eccesso: tratta su ${ral}`,
+    consiglio: (ral) => `Al colloquio arrotonda per eccesso: tratta su ${ral}`,
     tiResta: 'Ti resta',
     delLordo: (p) => `${p} del lordo`,
     ral: 'RAL',
@@ -341,15 +341,15 @@ export const it: Testi = {
     addizionali: 'Addizionali regionale e comunale',
     bonus: 'Bonus cuneo e trattamento integrativo',
     welfare: 'Welfare / benefit',
-    condividiTestoRal: (netto, ral) => `Per prendere ${netto} netti al mese serve una RAL di ${ral} 👀 Calcola la tua:`,
-    condividiTestoNetto: (ral, netto, m) => `Con una RAL di ${ral} entrano ${netto} netti al mese (${m} mensilità) 💸 Calcola il tuo:`,
-    condividi: 'Condividi 🔗',
-    copiato: 'Link copiato ✅',
+    condividiTestoRal: (netto, ral) => `Per prendere ${netto} netti al mese serve una RAL di ${ral}. Calcola la tua:`,
+    condividiTestoNetto: (ral, netto, m) => `Con una RAL di ${ral} entrano ${netto} netti al mese (${m} mensilità). Calcola il tuo:`,
+    condividi: 'Condividi',
+    copiato: 'Link copiato',
     dettaglio: 'Dettaglio ↓',
     disclaimer: 'Stima per lavoro dipendente con le regole fiscali 2026. Il netto reale dipende da CCNL, altri redditi e conguagli.',
   },
   dettaglio: {
-    titolo: 'Dove finiscono i tuoi soldi 🔍',
+    titolo: 'Dove finiscono i tuoi soldi',
     sottotitolo: 'Ogni euro della tua RAL, spiegato senza giri di parole.',
     tabsAria: 'Tipo di dettaglio',
     grafico: 'Grafico',
@@ -386,27 +386,27 @@ export const it: Testi = {
     welfare: 'Welfare / fringe benefit',
     nettoAnnuo: 'Netto annuo',
     nettoMensile: (m) => `Netto mensile (÷ ${m})`,
-    sottoSoglia: 'Sei sotto la soglia di imposta: niente IRPEF e niente addizionali 🙌',
+    sottoSoglia: 'Sei sotto la soglia di imposta: niente IRPEF e niente addizionali',
   },
   vibe: {
-    titolo: 'Vibe check del tuo stipendio ✨',
+    titolo: 'Il tuo stipendio, in pratica',
     sottotitolo: 'Il tuo netto tradotto in cose che capiamo tutti.',
-    oraria: 'Paga oraria netta ⏱️',
+    oraria: 'Paga oraria netta',
     oreNota: (ore) => `su circa ${ore} ore lavorate l'anno`,
-    giornaliera: 'Ogni giorno di lavoro 📅',
+    giornaliera: 'Ogni giorno di lavoro',
     giorniNota: (g) => `su ${g} giorni lavorativi`,
-    freedom: 'Il tuo Tax Freedom Day 🗓️',
+    freedom: 'Il tuo Tax Freedom Day',
     freedomNota: 'fino a quel giorno lavori per pagare tasse e contributi',
     permetti: (netto, m) => (
       <>
-        Con <span className="font-semibold text-white">{netto}</span> al mese ({m} mensilità) ti puoi permettere…
+        Con <span className="font-semibold text-paper">{netto}</span> al mese ({m} mensilità) ti puoi permettere…
       </>
     ),
     equivalenti: ['caffè al bar', 'spritz', 'pizze margherita', 'mesi di streaming'],
-    notaPrezzi: "Prezzi medi indicativi. Sì, lo sappiamo: l'affitto se ne mangia metà 🫠",
+    notaPrezzi: "Prezzi medi indicativi. Sì, lo sappiamo: l'affitto se ne mangia metà.",
   },
   tabella: {
-    titolo: (a) => `Tabella stipendio netto ${a} per RAL 📊`,
+    titolo: (a) => `Tabella stipendio netto ${a} per RAL`,
     sottotitolo: (r, m, c) =>
       `${r}, ${m} mensilità, contratto ${c.toLowerCase()}. Tocca una riga per caricarla nel calcolatore, o apri il dettaglio con il confronto tra regioni.`,
     caption: 'Stipendio netto mensile e annuo per RAL da 15.000 a 100.000 euro',
@@ -429,7 +429,7 @@ export const it: Testi = {
     tutti: 'Tutti →',
   },
   faq: {
-    titolo: 'Domande frequenti 🤔',
+    titolo: 'Domande frequenti',
     lista: () => FAQ_IT,
   },
   glossario: null,

@@ -24,7 +24,7 @@ function SelettoreLingua({ pagina }: { pagina: Pagina }) {
   const t = useT()
   const attuale = useLingua()
   return (
-    <nav aria-label={t.header.lingueAria} className="flex items-center rounded-full border border-line bg-white/5 p-0.5 text-xs font-semibold">
+    <nav aria-label={t.header.lingueAria} className="flex items-center rounded-md border border-line bg-white/5 p-0.5 text-xs font-semibold">
       {LINGUE.map((l) => (
         <a
           key={l.codice}
@@ -39,7 +39,7 @@ function SelettoreLingua({ pagina }: { pagina: Pagina }) {
             e.preventDefault()
             window.location.href = conVisita(pathEquivalente(pagina, l.codice) + window.location.search)
           }}
-          className={`rounded-full px-2 py-1 uppercase transition ${l.codice === attuale ? 'bg-white text-ink' : 'text-white/70 hover:text-lime'}`}
+          className={`rounded px-2 py-1 uppercase transition ${l.codice === attuale ? 'bg-paper text-ink' : 'text-paper/70 hover:text-lime'}`}
         >
           {l.codice}
         </a>
@@ -55,19 +55,18 @@ function Header({ pagina }: { pagina: Pagina }) {
   const homePath = LINGUE.find((l) => l.codice === lingua)!.home
   const a = (h: string) => (home ? h : `${homePath}${h}`)
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
-      <a href={homePath} className="font-display text-xl font-bold tracking-tight" aria-label={t.header.brandAria}>
-        Stipendio<span className="text-lime">Netto</span>
-        <span className="text-pink">.</span>
+    <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 border-b border-line px-5 py-4">
+      <a href={homePath} className="font-display text-base font-semibold tracking-tight" aria-label={t.header.brandAria}>
+        stipendio<span className="text-lime">/</span>netto
       </a>
-      <nav aria-label={t.header.navAria} className="hidden items-center gap-6 text-sm text-white/70 md:flex">
+      <nav aria-label={t.header.navAria} className="hidden items-center gap-6 text-sm text-paper/70 md:flex">
         <a href="#calcolatore" className="hover:text-lime">{t.header.calcolatore}</a>
         <a href={indiceRalPer(lingua)} className="hover:text-lime">{t.header.nettoPerRal}</a>
         <a href="/ral-per-netto/" className="hover:text-lime">{t.header.nettoALordo}</a>
         <a href={a('#faq')} className="hover:text-lime">{t.header.faq}</a>
       </nav>
       <div className="flex items-center gap-3">
-        <span className="hidden rounded-full border border-lime/40 bg-lime/10 px-3 py-1 text-xs font-semibold whitespace-nowrap text-lime sm:inline-block">
+        <span className="hidden font-display text-xs whitespace-nowrap text-muted sm:inline-block">
           {t.header.badge(ANNO)}
         </span>
         <SelettoreLingua pagina={pagina} />
@@ -79,24 +78,15 @@ function Header({ pagina }: { pagina: Pagina }) {
 function Hero() {
   const t = useT()
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-8 pb-10 text-center md:pt-14">
+    <section className="mx-auto max-w-6xl px-5 pt-10 pb-12 md:pt-16">
       {t.hero.avviso && (
-        <p className="mb-5 inline-block rounded-full border border-pink/50 bg-pink/10 px-4 py-1.5 text-sm font-semibold text-pink">{t.hero.avviso}</p>
+        <p className="mb-6 border-l-2 border-coral pl-3 text-sm font-medium text-coral">{t.hero.avviso}</p>
       )}
-      <p className="mb-4 text-sm font-medium tracking-[0.2em] text-muted uppercase">{t.hero.kicker(ANNO)}</p>
-      <h1 className="mx-auto max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">{t.hero.h1}</h1>
-      <p className="mx-auto mt-5 max-w-xl text-lg text-muted">{t.hero.sottotitolo}</p>
-      {t.hero.expat && <p className="mx-auto mt-4 max-w-2xl text-base text-muted">{t.hero.expat}</p>}
-      <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-white/60">
-        {t.hero.punti.map((p) => (
-          <li key={p} className="flex items-center gap-2">
-            <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-lime" fill="currentColor" aria-hidden>
-              <path d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z" />
-            </svg>
-            {p}
-          </li>
-        ))}
-      </ul>
+      <p className="mb-5 font-display text-xs tracking-wider text-muted uppercase">{t.hero.kicker(ANNO)}</p>
+      <h1 className="max-w-4xl text-5xl md:text-7xl">{t.hero.h1}</h1>
+      <p className="mt-6 max-w-xl text-lg text-paper/75">{t.hero.sottotitolo}</p>
+      {t.hero.expat && <p className="mt-4 max-w-2xl text-base text-muted">{t.hero.expat}</p>}
+      <p className="mt-6 font-display text-xs text-muted">{t.hero.punti.join(' · ')}</p>
     </section>
   )
 }
@@ -110,9 +100,8 @@ function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 text-sm text-muted md:grid-cols-[1fr_auto]">
         <div>
-          <p className="font-display text-lg font-bold text-white">
-            Stipendio<span className="text-lime">Netto</span>
-            <span className="text-pink">.</span>
+          <p className="font-display text-base font-semibold text-paper">
+            stipendio<span className="text-lime">/</span>netto
           </p>
           <p className="mt-2 max-w-xl">{t.footer.descrizione(ANNO)}</p>
         </div>
@@ -245,7 +234,7 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
         {pagina.tipo === 'indice-netto' && <IndiceNetto />}
         {pagina.tipo === 'ral' && (estera ? <RalDettaglioEn ral={pagina.ral} /> : <RalDettaglio ral={pagina.ral} />)}
         {!home && (
-          <h2 className="mx-auto max-w-6xl px-5 pb-6 text-2xl font-bold tracking-tight md:text-3xl">
+          <h2 className="mx-auto max-w-6xl px-5 pb-6 text-3xl md:text-4xl">
             {t.app.calcolaEsatto}
           </h2>
         )}

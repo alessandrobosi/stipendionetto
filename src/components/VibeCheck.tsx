@@ -8,12 +8,7 @@ const ORE_ANNUE = 1_720
 const GIORNI_LAVORATIVI = 220
 
 /** Prezzi medi indicativi in Italia */
-const EQUIVALENTI = [
-  { emoji: '☕', prezzo: 1.3 },
-  { emoji: '🍹', prezzo: 7 },
-  { emoji: '🍕', prezzo: 8.5 },
-  { emoji: '📺', prezzo: 13.99 },
-]
+const EQUIVALENTI = [1.3, 7, 8.5, 13.99]
 
 export function VibeCheck({ risultato: r, mensilita }: { risultato: RisultatoStipendio; mensilita: number }) {
   const t = useT()
@@ -26,46 +21,44 @@ export function VibeCheck({ risultato: r, mensilita }: { risultato: RisultatoSti
 
   return (
     <section id="vibe-check" aria-labelledby="titolo-vibe" className="mx-auto max-w-6xl px-5 pb-20">
-      <h2 id="titolo-vibe" className="text-3xl font-bold tracking-tight md:text-4xl">
+      <h2 id="titolo-vibe" className="text-4xl md:text-5xl">
         {v.titolo}
       </h2>
       <p className="mt-2 text-muted">{v.sottotitolo}</p>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        <div className="glass p-6">
-          <p className="text-sm text-muted">{v.oraria}</p>
-          <p className="mt-2 font-display text-4xl font-bold text-lime tabular-nums">{formatEuroCent(orario)}</p>
-          <p className="mt-1 text-xs text-muted">{v.oreNota(formatNumero(ORE_ANNUE))}</p>
+      <dl className="mt-8 grid border-y border-line md:grid-cols-3 md:divide-x md:divide-line">
+        <div className="py-6 md:pr-6">
+          <dt className="text-sm text-muted">{v.oraria}</dt>
+          <dd className="mt-2 font-display text-4xl font-semibold tracking-tight tabular-nums">{formatEuroCent(orario)}</dd>
+          <dd className="mt-1 text-xs text-muted">{v.oreNota(formatNumero(ORE_ANNUE))}</dd>
         </div>
-        <div className="glass p-6">
-          <p className="text-sm text-muted">{v.giornaliera}</p>
-          <p className="mt-2 font-display text-4xl font-bold text-cyan tabular-nums">{formatEuroCent(giornaliero)}</p>
-          <p className="mt-1 text-xs text-muted">{v.giorniNota(GIORNI_LAVORATIVI)}</p>
+        <div className="border-t border-line py-6 md:border-t-0 md:px-6">
+          <dt className="text-sm text-muted">{v.giornaliera}</dt>
+          <dd className="mt-2 font-display text-4xl font-semibold tracking-tight tabular-nums">{formatEuroCent(giornaliero)}</dd>
+          <dd className="mt-1 text-xs text-muted">{v.giorniNota(GIORNI_LAVORATIVI)}</dd>
         </div>
-        <div className="glass relative overflow-hidden p-6">
-          <div className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-pink/30 blur-3xl" aria-hidden />
-          <p className="text-sm text-muted">{v.freedom}</p>
-          <p className="mt-2 font-display text-4xl font-bold text-pink">{freedom ? data.format(freedom) : '—'}</p>
-          <p className="mt-1 text-xs text-muted">{v.freedomNota}</p>
+        <div className="border-t border-line py-6 md:border-t-0 md:pl-6">
+          <dt className="text-sm text-muted">{v.freedom}</dt>
+          <dd className="mt-2 font-display text-4xl font-semibold tracking-tight text-coral">{freedom ? data.format(freedom) : '—'}</dd>
+          <dd className="mt-1 text-xs text-muted">{v.freedomNota}</dd>
         </div>
-      </div>
+      </dl>
 
-      <div className="glass mt-4 p-6">
-        <p className="text-sm text-muted">
+      <div className="mt-10 grid gap-6 md:grid-cols-[1fr_1.4fr] md:gap-10">
+        <p className="text-paper/80">
           {v.permetti(formatEuroCent(nettoMese), mensilita)}
         </p>
-        <ul className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {EQUIVALENTI.map((e, i) => (
-            <li key={e.emoji} className="rounded-2xl border border-line bg-white/[0.03] p-4 text-center transition hover:-translate-y-1 hover:border-lime/50">
-              <span className="block text-4xl" aria-hidden>
-                {e.emoji}
-              </span>
-              <span className="mt-2 block font-display text-2xl font-bold tabular-nums">{formatNumero(Math.floor(nettoMese / e.prezzo))}</span>
-              <span className="block text-xs text-muted">{v.equivalenti[i]}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-xs text-muted">{v.notaPrezzi}</p>
+        <div>
+          <ul className="divide-y divide-line border-y border-line">
+            {EQUIVALENTI.map((prezzo, i) => (
+              <li key={prezzo} className="flex items-baseline justify-between gap-4 py-3">
+                <span className="text-paper/80">{v.equivalenti[i]}</span>
+                <span className="font-display text-2xl font-semibold tabular-nums">{formatNumero(Math.floor(nettoMese / prezzo))}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-muted">{v.notaPrezzi}</p>
+        </div>
       </div>
     </section>
   )
