@@ -1,72 +1,92 @@
 /* Font ospitati sul sito (niente Google Fonts: nessun dato dei visitatori inviato a terzi) */
 @import "@fontsource-variable/inter/wght.css";
-@import "@fontsource/space-grotesk/latin-500.css";
-@import "@fontsource/space-grotesk/latin-700.css";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "tailwindcss";
 
+/*
+ * Direzione visiva: busta paga / scontrino. Fondo scuro piatto, titoli in serif, cifre in monospazio,
+ * un solo colore acceso (lime) per il netto e un corallo per le tasse. Niente gradienti, glow o vetro sfocato.
+ */
 @theme {
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* font-display = cifre, importi e marchio (monospazio); font-serif = titoli */
+  --font-display: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #07070b;
-  --color-surface: #111118;
-  --color-line: #ffffff1a;
-  --color-muted: #a1a1b5;
+  --color-ink: #0d0d0c;
+  --color-surface: #161614;
+  --color-line: #ffffff17;
+  --color-muted: #9b9a92;
+  --color-paper: #efede6;
 
   --color-lime: #c6ff3d;
-  --color-violet: #8b5cf6;
-  --color-pink: #ff4fd8;
-  --color-cyan: #3de8ff;
+  /* Tasse (IRPEF) e voci secondarie del grafico */
+  --color-coral: #ff6a4d;
+  --color-sand: #cfc8b8;
+  --color-stone: #6f6c64;
+
+  --radius-card: 0.75rem;
 }
 
 @layer base {
   html { color-scheme: dark; }
   body {
-    @apply bg-ink text-white font-sans antialiased min-h-screen;
-    background-image:
-      radial-gradient(60rem 40rem at 10% -10%, #8b5cf633, transparent 60%),
-      radial-gradient(50rem 35rem at 100% 0%, #ff4fd822, transparent 60%),
-      radial-gradient(40rem 30rem at 50% 110%, #c6ff3d14, transparent 60%);
-    background-attachment: fixed;
+    @apply bg-ink text-paper font-sans antialiased min-h-screen;
   }
-  h1, h2, h3 { @apply font-display; }
+  /* Titoli in serif: un solo peso, quindi niente grassetto finto */
+  h1, h2 {
+    font-family: var(--font-serif);
+    font-synthesis: none;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+  h1 em, h2 em { font-style: italic; }
   ::selection { @apply bg-lime text-ink; }
 }
 
 @utility glass {
-  @apply rounded-3xl border border-line bg-white/[0.04] backdrop-blur-xl;
+  @apply relative rounded-xl border border-line bg-surface;
 }
 
+/* Parola in evidenza nei titoli: corsivo lime, al posto del testo sfumato */
 @utility text-neon {
-  background: linear-gradient(90deg, var(--color-lime), var(--color-cyan) 45%, var(--color-pink));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-style: italic;
+  color: var(--color-lime);
 }
 
-/* Slider RAL con riempimento neon */
+/* Riga tratteggiata tipo scontrino */
+@utility perforato {
+  background-image: linear-gradient(90deg, var(--color-line) 50%, transparent 50%);
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+  background-position: top;
+}
+
+/* Slider RAL */
 .range-neon {
   appearance: none;
-  height: 0.5rem;
+  height: 0.25rem;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-lime), var(--color-cyan)) 0 / var(--p, 0%) 100% no-repeat, #ffffff1a;
+  background: linear-gradient(var(--color-lime), var(--color-lime)) 0 / var(--p, 0%) 100% no-repeat, #ffffff1f;
   cursor: pointer;
 }
 .range-neon::-webkit-slider-thumb {
   appearance: none;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
   border-radius: 999px;
-  background: var(--color-lime);
-  border: 4px solid var(--color-ink);
-  box-shadow: 0 0 0 2px var(--color-lime), 0 0 24px var(--color-lime);
+  background: var(--color-paper);
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-lime);
 }
 .range-neon::-moz-range-thumb {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 0.9rem;
+  height: 0.9rem;
   border-radius: 999px;
-  background: var(--color-lime);
-  border: 4px solid var(--color-ink);
-  box-shadow: 0 0 0 2px var(--color-lime), 0 0 24px var(--color-lime);
+  background: var(--color-paper);
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-lime);
 }
 .range-neon:focus-visible { outline: 2px solid var(--color-lime); outline-offset: 6px; }

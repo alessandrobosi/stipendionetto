@@ -38,7 +38,7 @@ export function Breadcrumb({ pagina }: { pagina: Pagina }) {
         {b.map((x, i) => (
           <li key={x.path} className="flex items-center gap-1.5">
             {i > 0 && <span aria-hidden>/</span>}
-            {i === b.length - 1 ? <span aria-current="page" className="text-white/80">{x.nome}</span> : <a href={x.path} className="hover:text-lime">{x.nome}</a>}
+            {i === b.length - 1 ? <span aria-current="page" className="text-paper/80">{x.nome}</span> : <a href={x.path} className="hover:text-lime">{x.nome}</a>}
           </li>
         ))}
       </ol>
@@ -53,7 +53,7 @@ export function Box({ children }: { children: ReactNode }) {
 export function Sezione({ id, titolo, sottotitolo, children }: { id: string; titolo: string; sottotitolo?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`titolo-${id}`} className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-16">
-      <h2 id={`titolo-${id}`} className="text-2xl font-bold tracking-tight md:text-3xl">{titolo}</h2>
+      <h2 id={`titolo-${id}`} className="text-3xl md:text-4xl">{titolo}</h2>
       {sottotitolo && <p className="mt-2 text-muted">{sottotitolo}</p>}
       {children}
     </section>
@@ -66,10 +66,10 @@ export const td = 'px-5 py-3 tabular-nums'
 export function HeroRisposta({ h1, risposta, sotto, chip }: { h1: string; risposta: ReactNode; sotto: ReactNode; chip: ReactNode }) {
   return (
     <section className="mx-auto max-w-6xl px-5 pt-6 pb-10">
-      <h1 className="max-w-4xl text-3xl leading-tight font-bold tracking-tight md:text-5xl">{h1}</h1>
-      <div className="glass mt-6 max-w-4xl rounded-3xl border-lime/40 p-6 md:p-8">
+      <h1 className="max-w-4xl text-4xl md:text-6xl">{h1}</h1>
+      <div className="glass mt-6 max-w-4xl rounded-xl p-6 md:p-8">
         <div className="flex flex-wrap gap-3">{chip}</div>
-        <p className="mt-5 text-lg leading-relaxed text-white md:text-xl">{risposta}</p>
+        <p className="mt-5 text-lg leading-relaxed text-paper md:text-xl">{risposta}</p>
         <p className="mt-3 text-sm text-muted">{sotto}</p>
       </div>
     </section>
@@ -78,25 +78,25 @@ export function HeroRisposta({ h1, risposta, sotto, chip }: { h1: string; rispos
 
 export function Chip({ valore, etichetta, forte }: { valore: string; etichetta: string; forte?: boolean }) {
   return (
-    <div className={`rounded-2xl border px-4 py-3 ${forte ? 'border-lime bg-lime/10' : 'border-line bg-white/[0.03]'}`}>
-      <p className={`font-display text-2xl font-bold tabular-nums md:text-3xl ${forte ? 'text-lime' : ''}`}>{valore}</p>
+    <div className={`rounded-lg border px-4 py-3 ${forte ? 'border-lime' : 'border-line'}`}>
+      <p className={`font-display text-2xl font-semibold tabular-nums md:text-3xl ${forte ? 'text-lime' : ''}`}>{valore}</p>
       <p className="text-xs text-muted">{etichetta}</p>
     </div>
   )
 }
 
-export function ListaFaq({ faq, titolo = 'Domande frequenti 🤔' }: { faq: Faq[]; titolo?: string }) {
+export function ListaFaq({ faq, titolo = 'Domande frequenti' }: { faq: Faq[]; titolo?: string }) {
   return (
-    <section id="faq" aria-labelledby="titolo-faq" className="mx-auto max-w-3xl scroll-mt-6 px-5 pb-24">
-      <h2 id="titolo-faq" className="text-center text-3xl font-bold tracking-tight md:text-4xl">{titolo}</h2>
-      <div className="mt-8 space-y-3">
+    <section id="faq" aria-labelledby="titolo-faq" className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-24">
+      <h2 id="titolo-faq" className="text-4xl md:text-5xl">{titolo}</h2>
+      <div className="mt-8 max-w-3xl divide-y divide-line border-y border-line">
         {faq.map((f) => (
-          <details key={f.domanda} className="group glass rounded-2xl p-0 open:border-lime/40">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-display text-lg font-semibold [&::-webkit-details-marker]:hidden">
+          <details key={f.domanda} className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-medium hover:text-lime [&::-webkit-details-marker]:hidden">
               <h3 className="text-base md:text-lg">{f.domanda}</h3>
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-lime transition group-open:rotate-45" aria-hidden>+</span>
+              <span className="shrink-0 font-display text-xl text-muted transition group-open:rotate-45" aria-hidden>+</span>
             </summary>
-            <p className="px-5 pb-5 leading-relaxed text-white/80">{f.risposta}</p>
+            <p className="max-w-2xl pb-6 leading-relaxed text-paper/75">{f.risposta}</p>
           </details>
         ))}
       </div>
@@ -114,7 +114,7 @@ export function Collegamenti({ titolo, link }: { titolo: string; link: { href: s
             <a
               href={l.href}
               aria-current={l.attivo ? 'page' : undefined}
-              className={`inline-block rounded-full border px-4 py-2 text-sm font-semibold transition ${l.attivo ? 'border-lime bg-lime text-ink' : 'border-line bg-white/5 text-white/80 hover:border-lime hover:text-lime'}`}
+              className={`inline-block rounded-md border px-4 py-2 text-sm font-semibold transition ${l.attivo ? 'border-lime bg-lime text-ink' : 'border-line text-paper/80 hover:border-lime hover:text-lime'}`}
             >
               {l.testo}
             </a>
@@ -183,19 +183,19 @@ export function RalDettaglio({ ral }: { ral: number }) {
                 .filter(([, v], i) => i < 4 || i === 6 || Math.abs(v) > 0)
                 .map(([nome, v, nota]) => (
                   <tr key={nome} className="border-b border-line/50">
-                    <th scope="row" className="px-5 py-3 font-normal text-white/80">
+                    <th scope="row" className="px-5 py-3 font-normal text-paper/80">
                       {nome}
                       {nota && <span className="block text-xs text-muted">{nota}</span>}
                     </th>
-                    <td className={`${td} text-right font-display font-bold ${v > 0 && nome !== 'RAL (retribuzione annua lorda)' && nome !== 'Imponibile IRPEF' ? 'text-lime' : ''}`}>
+                    <td className={`${td} text-right font-display font-semibold ${v > 0 && nome !== 'RAL (retribuzione annua lorda)' && nome !== 'Imponibile IRPEF' ? 'text-lime' : ''}`}>
                       {v < 0 ? '− ' : nome.startsWith('Detrazione') || nome.startsWith('Tratt') || nome.startsWith('Somma') ? '+ ' : ''}
                       {formatEuro(Math.abs(v))}
                     </td>
                   </tr>
                 ))}
               <tr>
-                <th scope="row" className="px-5 py-4 font-display text-lg font-bold">Netto annuo</th>
-                <td className={`${td} text-right font-display text-lg font-bold text-lime`}>{formatEuro(r.nettoAnnuo)}</td>
+                <th scope="row" className="px-5 py-4 font-display text-lg font-semibold">Netto annuo</th>
+                <td className={`${td} text-right font-display text-lg font-semibold text-lime`}>{formatEuro(r.nettoAnnuo)}</td>
               </tr>
             </tbody>
           </table>
@@ -218,9 +218,9 @@ export function RalDettaglio({ ral }: { ral: number }) {
             <tbody>
               {([[12, d.mensile12], [13, d.mensile13], [14, d.mensile14]] as const).map(([m, v]) => (
                 <tr key={m} className="border-b border-line/50 last:border-0">
-                  <th scope="row" className="px-5 py-3 font-display font-bold">{m} mensilità</th>
-                  <td className={`${td} font-display font-bold ${m === 13 ? 'text-lime' : ''}`}>{formatEuro(v)}</td>
-                  <td className={`${td} text-white/80`}>{formatEuro(r.nettoAnnuo)}</td>
+                  <th scope="row" className="px-5 py-3 font-display font-semibold">{m} mensilità</th>
+                  <td className={`${td} font-display font-semibold ${m === 13 ? 'text-lime' : ''}`}>{formatEuro(v)}</td>
+                  <td className={`${td} text-paper/80`}>{formatEuro(r.nettoAnnuo)}</td>
                 </tr>
               ))}
             </tbody>
@@ -244,9 +244,9 @@ export function RalDettaglio({ ral }: { ral: number }) {
               {d.regioni.map((x) => (
                 <tr key={x.id} className="border-b border-line/50 last:border-0">
                   <th scope="row" className="px-5 py-3 font-medium">{x.nome}</th>
-                  <td className={`${td} font-display font-bold`}>{formatEuro(x.mensile13)}</td>
-                  <td className={`${td} text-white/80`}>{formatEuro(x.mensile14)}</td>
-                  <td className={`${td} text-white/80`}>{formatEuro(x.annuo)}</td>
+                  <td className={`${td} font-display font-semibold`}>{formatEuro(x.mensile13)}</td>
+                  <td className={`${td} text-paper/80`}>{formatEuro(x.mensile14)}</td>
+                  <td className={`${td} text-paper/80`}>{formatEuro(x.annuo)}</td>
                 </tr>
               ))}
             </tbody>
@@ -313,11 +313,11 @@ export function NettoFondo({ netto }: { netto: number }) {
                 const x = n === netto ? d : datiNetto(n)
                 return (
                   <tr key={n} className={`border-b border-line/50 last:border-0 ${n === netto ? 'bg-lime/10' : ''}`}>
-                    <th scope="row" className="px-5 py-3 font-display font-bold">
+                    <th scope="row" className="px-5 py-3 font-display font-semibold">
                       {n === netto ? formatEuro(n) : <a href={pathNetto(n)} className="hover:text-lime">{formatEuro(n)}</a>}
                     </th>
-                    <td className={`${td} font-display font-bold`}>{formatEuro(x.ral13)}</td>
-                    <td className={`${td} text-white/80`}>{formatEuro(x.ral14)}</td>
+                    <td className={`${td} font-display font-semibold`}>{formatEuro(x.ral13)}</td>
+                    <td className={`${td} text-paper/80`}>{formatEuro(x.ral14)}</td>
                   </tr>
                 )
               })}
@@ -340,7 +340,7 @@ export function IndiceRal() {
   return (
     <>
       <section className="mx-auto max-w-6xl px-5 pt-6 pb-8">
-        <h1 className="text-3xl leading-tight font-bold tracking-tight md:text-5xl">{metaPagina({ tipo: 'indice-ral' }).h1}</h1>
+        <h1 className="text-4xl md:text-6xl">{metaPagina({ tipo: 'indice-ral' }).h1}</h1>
         <p className="mt-4 max-w-3xl text-lg text-muted">
           Netto mensile e annuo per ogni RAL da 10.000 a 200.000 euro, calcolato con IRPEF, INPS, addizionali, detrazioni e cuneo fiscale {ANNO}. Stima per un {IPOTESI}. Apri una RAL per il calcolo passo passo e il confronto tra regioni.
         </p>
@@ -362,12 +362,12 @@ export function IndiceRal() {
                 const d = datiRal(ral)
                 return (
                   <tr key={ral} className="border-b border-line/50 last:border-0">
-                    <th scope="row" className="px-5 py-3 font-display font-bold">
+                    <th scope="row" className="px-5 py-3 font-display font-semibold">
                       <a href={pathRal(ral)} className="hover:text-lime">{formatEuro(ral)}</a>
                     </th>
-                    <td className={`${td} font-display font-bold`}>{formatEuro(d.mensile13)}</td>
-                    <td className={`${td} text-white/80`}>{formatEuro(d.mensile14)}</td>
-                    <td className={`${td} text-white/80`}>{formatEuro(d.r13.nettoAnnuo)}</td>
+                    <td className={`${td} font-display font-semibold`}>{formatEuro(d.mensile13)}</td>
+                    <td className={`${td} text-paper/80`}>{formatEuro(d.mensile14)}</td>
+                    <td className={`${td} text-paper/80`}>{formatEuro(d.r13.nettoAnnuo)}</td>
                   </tr>
                 )
               })}
@@ -383,7 +383,7 @@ export function IndiceNetto() {
   return (
     <>
       <section className="mx-auto max-w-6xl px-5 pt-6 pb-8">
-        <h1 className="text-3xl leading-tight font-bold tracking-tight md:text-5xl">{metaPagina({ tipo: 'indice-netto' }).h1}</h1>
+        <h1 className="text-4xl md:text-6xl">{metaPagina({ tipo: 'indice-netto' }).h1}</h1>
         <p className="mt-4 max-w-3xl text-lg text-muted">
           La RAL da chiedere per ogni netto mensile da 1.000 a 5.000 euro, su 13 e 14 mensilità, con le regole fiscali {ANNO}. Stima per un {IPOTESI}.
         </p>
@@ -404,11 +404,11 @@ export function IndiceNetto() {
                 const d = datiNetto(n)
                 return (
                   <tr key={n} className="border-b border-line/50 last:border-0">
-                    <th scope="row" className="px-5 py-3 font-display font-bold">
+                    <th scope="row" className="px-5 py-3 font-display font-semibold">
                       <a href={pathNetto(n)} className="hover:text-lime">{formatEuro(n)}</a>
                     </th>
-                    <td className={`${td} font-display font-bold`}>{formatEuro(d.ral13)}</td>
-                    <td className={`${td} text-white/80`}>{formatEuro(d.ral14)}</td>
+                    <td className={`${td} font-display font-semibold`}>{formatEuro(d.ral13)}</td>
+                    <td className={`${td} text-paper/80`}>{formatEuro(d.ral14)}</td>
                   </tr>
                 )
               })}
@@ -428,7 +428,7 @@ export function LinkPopolari() {
   const ralIt = lingua !== 'it' && lingua !== 'en'
   return (
     <section aria-labelledby="titolo-popolari" className="mx-auto max-w-6xl px-5 pb-16">
-      <h2 id="titolo-popolari" className="text-2xl font-bold tracking-tight md:text-3xl">{t.titolo}</h2>
+      <h2 id="titolo-popolari" className="text-3xl md:text-4xl">{t.titolo}</h2>
       {t.nota && <p className="mt-2 text-muted">{t.nota}</p>}
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div>
@@ -436,7 +436,7 @@ export function LinkPopolari() {
           <ul className="flex flex-wrap gap-2">
             {RAL_POPOLARI.map((x) => (
               <li key={x}>
-                <a href={pathRalPer(lingua, x)} hrefLang={ralIt ? 'it' : undefined} className="inline-block rounded-full border border-line bg-white/5 px-3 py-1.5 text-sm text-white/80 transition hover:border-lime hover:text-lime">
+                <a href={pathRalPer(lingua, x)} hrefLang={ralIt ? 'it' : undefined} className="inline-block rounded-md border border-line px-3 py-1.5 text-sm text-paper/80 transition hover:border-lime hover:text-lime">
                   {t.kLordi(formatNumero(x / 1000))}
                 </a>
               </li>
@@ -449,7 +449,7 @@ export function LinkPopolari() {
           <ul className="flex flex-wrap gap-2">
             {NETTO_POPOLARI.map((x) => (
               <li key={x}>
-                <a href={pathNetto(x)} hrefLang={t.nota ? 'it' : undefined} className="inline-block rounded-full border border-line bg-white/5 px-3 py-1.5 text-sm text-white/80 transition hover:border-lime hover:text-lime">
+                <a href={pathNetto(x)} hrefLang={t.nota ? 'it' : undefined} className="inline-block rounded-md border border-line px-3 py-1.5 text-sm text-paper/80 transition hover:border-lime hover:text-lime">
                   {t.netti(formatEuro(x))}
                 </a>
               </li>

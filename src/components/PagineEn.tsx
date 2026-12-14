@@ -23,7 +23,7 @@ export function BreadcrumbEn({ pagina }: { pagina: Pagina }) {
         {b.map((x, i) => (
           <li key={x.path} className="flex items-center gap-1.5">
             {i > 0 && <span aria-hidden>/</span>}
-            {i === b.length - 1 ? <span aria-current="page" className="text-white/80">{x.nome}</span> : <a href={x.path} className="hover:text-lime">{x.nome}</a>}
+            {i === b.length - 1 ? <span aria-current="page" className="text-paper/80">{x.nome}</span> : <a href={x.path} className="hover:text-lime">{x.nome}</a>}
           </li>
         ))}
       </ol>
@@ -46,7 +46,7 @@ export function RalHeroEn({ ral }: { ral: number }) {
       risposta={<strong className="font-semibold">{rispostaRalEn(d)}</strong>}
       sotto={
         <>
-          🇮🇹 Italian tax rules {ANNO}, estimate for {IPOTESI_EN}. Depending on the region, monthly net over 13 payments ranges from {formatEuro(d.min.mensile13)} to{' '}
+          Italian tax rules {ANNO}, estimate for {IPOTESI_EN}. Depending on the region, monthly net over 13 payments ranges from {formatEuro(d.min.mensile13)} to{' '}
           {formatEuro(d.max.mensile13)}. Updated {AGGIORNATO_EN}. For your exact case use the calculator below.
         </>
       }
@@ -83,19 +83,19 @@ export function RalDettaglioEn({ ral }: { ral: number }) {
                 .filter(([, v], i) => i < 4 || i === 6 || Math.abs(v) > 0)
                 .map(([nome, v, nota, credito]) => (
                   <tr key={nome} className="border-b border-line/50">
-                    <th scope="row" className="px-5 py-3 font-normal text-white/80">
+                    <th scope="row" className="px-5 py-3 font-normal text-paper/80">
                       {nome}
                       {nota && <span className="block text-xs text-muted">{nota}</span>}
                     </th>
-                    <td className={`${td} text-right font-display font-bold ${credito ? 'text-lime' : ''}`}>
+                    <td className={`${td} text-right font-display font-semibold ${credito ? 'text-lime' : ''}`}>
                       {v < 0 ? '− ' : credito ? '+ ' : ''}
                       {formatEuro(Math.abs(v))}
                     </td>
                   </tr>
                 ))}
               <tr>
-                <th scope="row" className="px-5 py-4 font-display text-lg font-bold">Net per year</th>
-                <td className={`${td} text-right font-display text-lg font-bold text-lime`}>{formatEuro(r.nettoAnnuo)}</td>
+                <th scope="row" className="px-5 py-4 font-display text-lg font-semibold">Net per year</th>
+                <td className={`${td} text-right font-display text-lg font-semibold text-lime`}>{formatEuro(r.nettoAnnuo)}</td>
               </tr>
             </tbody>
           </table>
@@ -119,9 +119,9 @@ export function RalDettaglioEn({ ral }: { ral: number }) {
             <tbody>
               {([[12, d.mensile12], [13, d.mensile13], [14, d.mensile14]] as const).map(([m, v]) => (
                 <tr key={m} className="border-b border-line/50 last:border-0">
-                  <th scope="row" className="px-5 py-3 font-display font-bold">{m} payments</th>
-                  <td className={`${td} font-display font-bold ${m === 13 ? 'text-lime' : ''}`}>{formatEuro(v)}</td>
-                  <td className={`${td} text-white/80`}>{formatEuro(r.nettoAnnuo)}</td>
+                  <th scope="row" className="px-5 py-3 font-display font-semibold">{m} payments</th>
+                  <td className={`${td} font-display font-semibold ${m === 13 ? 'text-lime' : ''}`}>{formatEuro(v)}</td>
+                  <td className={`${td} text-paper/80`}>{formatEuro(r.nettoAnnuo)}</td>
                 </tr>
               ))}
             </tbody>
@@ -145,9 +145,9 @@ export function RalDettaglioEn({ ral }: { ral: number }) {
               {d.regioni.map((x) => (
                 <tr key={x.id} className="border-b border-line/50 last:border-0">
                   <th scope="row" className="px-5 py-3 font-medium">{nomeRegioneEn(x.id, x.nome)}</th>
-                  <td className={`${td} font-display font-bold`}>{formatEuro(x.mensile13)}</td>
-                  <td className={`${td} text-white/80`}>{formatEuro(x.mensile14)}</td>
-                  <td className={`${td} text-white/80`}>{formatEuro(x.annuo)}</td>
+                  <td className={`${td} font-display font-semibold`}>{formatEuro(x.mensile13)}</td>
+                  <td className={`${td} text-paper/80`}>{formatEuro(x.mensile14)}</td>
+                  <td className={`${td} text-paper/80`}>{formatEuro(x.annuo)}</td>
                 </tr>
               ))}
             </tbody>
@@ -177,9 +177,9 @@ export function IndiceRalEn() {
   return (
     <>
       <section className="mx-auto max-w-6xl px-5 pt-6 pb-8">
-        <h1 className="text-3xl leading-tight font-bold tracking-tight md:text-5xl">{metaPaginaEn({ tipo: 'indice-ral' }).h1}</h1>
+        <h1 className="text-4xl md:text-6xl">{metaPaginaEn({ tipo: 'indice-ral' }).h1}</h1>
         <p className="mt-4 max-w-3xl text-lg text-muted">
-          🇮🇹 Monthly and annual take-home pay in Italy for every gross salary (RAL) from €10,000 to €200,000, with Italian {ANNO} income tax (IRPEF), INPS, surcharges, tax credits
+          Monthly and annual take-home pay in Italy for every gross salary (RAL) from €10,000 to €200,000, with Italian {ANNO} income tax (IRPEF), INPS, surcharges, tax credits
           and the tax wedge cut. Estimate for {IPOTESI_EN}. Open a salary for the step-by-step calculation and the comparison across regions.
         </p>
       </section>
@@ -200,12 +200,12 @@ export function IndiceRalEn() {
                 const d = datiRal(ral)
                 return (
                   <tr key={ral} className="border-b border-line/50 last:border-0">
-                    <th scope="row" className="px-5 py-3 font-display font-bold">
+                    <th scope="row" className="px-5 py-3 font-display font-semibold">
                       <a href={pathRalEn(ral)} className="hover:text-lime">{formatEuro(ral)}</a>
                     </th>
-                    <td className={`${td} font-display font-bold`}>{formatEuro(d.mensile13)}</td>
-                    <td className={`${td} text-white/80`}>{formatEuro(d.mensile14)}</td>
-                    <td className={`${td} text-white/80`}>{formatEuro(d.r13.nettoAnnuo)}</td>
+                    <td className={`${td} font-display font-semibold`}>{formatEuro(d.mensile13)}</td>
+                    <td className={`${td} text-paper/80`}>{formatEuro(d.mensile14)}</td>
+                    <td className={`${td} text-paper/80`}>{formatEuro(d.r13.nettoAnnuo)}</td>
                   </tr>
                 )
               })}
