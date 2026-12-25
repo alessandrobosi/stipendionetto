@@ -2,9 +2,12 @@
 import type { ReactNode } from 'react'
 import { ANNO } from '../lib/stipendio'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
-import { IPOTESI, RAL_PAGINE, pathRal } from '../lib/pagine'
+import { IPOTESI, RAL_PAGINE, datiRal, pathRal } from '../lib/pagine'
+import { CCNL, MENSILITA_CCNL } from '../lib/ccnl'
+import { useT } from '../i18n'
 import {
   AUMENTI,
+  CONFRONTI,
   EFFETTO_MAX_SOGLIA_INPS,
   PASSI_CUNEO,
   PATH_2027,
@@ -12,20 +15,25 @@ import {
   RAL_AUMENTO,
   RAL_CONFRONTO,
   RAL_INIZIO_RISPARMIO,
+  RAL_MENSILITA,
   RAL_RISPARMIO_PIENO,
   RAL_UNDER30,
   STATO_2027,
   aumento,
   circa,
   confronto2027,
+  confrontoRal,
   faqGuida,
   frase2027,
   metaGuida,
   pathAumento,
+  pathConfronto,
   pathGuida,
   risposta2027,
   rispostaAumento,
+  rispostaConfronto,
   rispostaCuneo,
+  rispostaMensilita,
   rispostaUnder30,
   under30,
   type PaginaGuida,
@@ -254,6 +262,78 @@ function CorpoAumento({ importo }: { importo: number }) {
   )
 }
 
+/* ---------- Confronti tra due RAL ---------- */
+
+function PaginaConfronto({ a, b }: { a: number; b: number }) {
+  const c = confrontoRal(a, b)
+  const annuo2027 = aumento(a, b - a, 2027).nettoAnno
+  const addizionali = (r: typeof c.a) => r.addizionaleRegionale + r.addizionaleComunale
+  const bonus = (r: typeof c.a) => r.trattamentoIntegrativo + r.bonusCuneo
+  const voci: [string, number, number, boolean?][] = [
+    ['RAL', c.a.ral, c.b.ral],
+    ['Contributi INPS', c.a.contributiInps, c.b.contributiInps],
+    ['IRPEF netta', c.a.irpefNetta, c.b.irpefNetta],
+    ['Addizionali', addizionali(c.a), addizionali(c.b)],
+    ['Bonus in busta paga', bonus(c.a), bonus(c.b)],
+    ["Netto all'anno", c.a.nettoAnnuo, c.b.nettoAnnuo, true],
+    ['Al mese su 13', c.a.nettoAnnuo / 13, c.b.nettoAnnuo / 13, true],
+    ['Al mese su 14', c.a.nettoAnnuo / 14, c.b.nettoAnnuo / 14, true],
+  ]
+  const segno = (n: number) => (Math.abs(n) < 0.5 ? '0 €' : `${n > 0 ? '+' : '−'}${formatEuro(Math.abs(n))}`)
+  return (
+    <>
+      <HeroRisposta
+        h1={metaGuida({ tipo: 'confronto', a, b }).h1}
+        chip={
+          <>
+            <Chip forte valore={`+${formatEuro(c.mese13)}`} etichetta="netti al mese su 13 mensilità" />
+            <Chip valore={`+${formatEuro(c.annuo)}`} etichetta="netti all'anno" />
+            <Chip valore={formatPercent(c.resta)} etichetta="della differenza lorda resta a te" />
+          </>
+        }
+        risposta={<strong className="font-semibold">{rispostaConfronto(a, b)}</strong>}
+        sotto={`Stima per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+      />
+      <Sezione id="voci" titolo="Voce per voce">
+        <Tabella caption={`Confronto tra RAL di ${formatNumero(a)} e ${formatNumero(b)} euro`} colonne={['Voce', formatEuro(a), formatEuro(b), 'Differenza']}>
+          {voci
+            .filter(([, x, y]) => x > 0.5 || y > 0.5)
+            .map(([nome, x, y, netto]) => (
+              <tr key={nome} className={riga}>
+                <th scope="row" className="px-5 py-3 font-medium">{nome}</th>
+                <td className={`${td} text-paper/80`}>{formatEuro(x)}</td>
+                <td className={`${td} text-paper/80`}>{formatEuro(y)}</td>
+                <td className={`${td} font-display ${netto ? 'font-semibold text-lime' : ''}`}>{segno(y - x)}</td>
+              </tr>
+            ))}
+        </Tabella>
+        <Testo>
+          <p>
+            Calcolo completo per <a href={pathRal(a)}>{formatNumero(a)} euro</a> e per <a href={pathRal(b)}>{formatNumero(b)} euro</a> di RAL.
+          </p>
+          {ANNO === 2026 && annuo2027 - c.annuo >= 0.5 && (
+            <p>
+              Con le regole 2027 la differenza sale a {formatEuro(annuo2027)} netti all'anno, perché l'aliquota del 33% arriva fino a 55.000 euro di imponibile. <a href={PATH_2027}>Vedi le novità 2027</a>.
+            </p>
+          )}
+        </Testo>
+      </Sezione>
+      <Sezione id="regioni" titolo="La differenza regione per regione" sottotitolo="Netto al mese su 13 mensilità, addizionale comunale fissa allo 0,8%.">
+        <Tabella caption="Differenza di netto per regione" colonne={['Regione', formatEuro(a), formatEuro(b), "In più all'anno"]}>
+          {c.regioni.map((r) => (
+            <tr key={r.id} className={riga}>
+              <th scope="row" className="px-5 py-3 font-medium">{r.nome}</th>
+              <td className={`${td} text-paper/80`}>{formatEuro(r.a)}</td>
+              <td className={`${td} text-paper/80`}>{formatEuro(r.b)}</td>
+              <td className={`${td} font-display font-semibold text-lime`}>+{formatEuro(r.annuo)}</td>
+            </tr>
+          ))}
+        </Tabella>
+      </Sezione>
+    </>
+  )
+}
+
 /* ---------- Guide singole ---------- */
 
 function CorpoCuneo() {
@@ -276,6 +356,38 @@ function CorpoCuneo() {
         <p>Nel 2027 questa fascia non cambia: il nuovo scaglione riguarda solo gli imponibili sopra i 50.000 euro.</p>
       </Testo>
     </Sezione>
+  )
+}
+
+function CorpoMensilita() {
+  const nomi = useT().form.ccnlOpzioni
+  const con = (m: number) => CCNL.filter((c) => MENSILITA_CCNL[c] === m).map((c) => nomi[c])
+  return (
+    <>
+      <Sezione id="tabella" titolo="Netto al mese su 12, 13 e 14 mensilità" sottotitolo={`Media mensile. Regole ${ANNO}, ${IPOTESI}.`}>
+        <Tabella caption="Netto mensile per RAL su 12, 13 e 14 mensilità" colonne={['RAL', 'Su 12', 'Su 13', 'Su 14', "Netto all'anno"]}>
+          {RAL_MENSILITA.map((ral) => {
+            const d = datiRal(ral)
+            return (
+              <tr key={ral} className={riga}>
+                <th scope="row" className={rigaTh}><RalLink ral={ral} /></th>
+                <td className={`${td} text-paper/80`}>{formatEuro(d.mensile12)}</td>
+                <td className={`${td} font-display font-semibold text-lime`}>{formatEuro(d.mensile13)}</td>
+                <td className={`${td} font-display font-semibold`}>{formatEuro(d.mensile14)}</td>
+                <td className={`${td} text-paper/80`}>{formatEuro(d.r13.nettoAnnuo)}</td>
+              </tr>
+            )
+          })}
+        </Tabella>
+      </Sezione>
+      <Sezione id="ccnl" titolo="Quante mensilità prevede il tuo contratto">
+        <Testo>
+          <p><strong className="text-paper">14 mensilità:</strong> {con(14).join('; ')}.</p>
+          <p><strong className="text-paper">13 mensilità:</strong> {con(13).join('; ')}.</p>
+          <p>Aziende e contratti aziendali possono prevedere di più: fa fede la tua lettera di assunzione.</p>
+        </Testo>
+      </Sezione>
+    </>
   )
 }
 
@@ -319,6 +431,7 @@ function CorpoUnder30() {
 
 const TITOLI_GUIDE: Record<SlugGuida, { titolo: string; testo: string }> = {
   'aumento-da-35000-a-40000-euro-netto': { titolo: 'Da 35.000 a 40.000 euro di RAL', testo: 'La fascia in cui un aumento rende meno, spiegata ogni 1.000 euro.' },
+  '13-o-14-mensilita': { titolo: '13 o 14 mensilità', testo: 'Stesso netto annuo, buste paga diverse: tabella e contratti collettivi.' },
   'irpef-under-30-2027': { titolo: 'IRPEF under 30 nel 2027', testo: 'Chi paga le tasse solo sul 70% dello stipendio e quanto risparmia.' },
 }
 
@@ -343,6 +456,21 @@ function IndiceGuide() {
           ))}
         </ul>
       </section>
+      <Sezione id="confronti" titolo="Due RAL a confronto" sottotitolo={`Netto al mese su 13 mensilità. Regole ${ANNO}.`}>
+        <Tabella caption="Differenza di netto tra due RAL" colonne={['RAL', 'Netto', 'Differenza al mese', "All'anno"]}>
+          {CONFRONTI.map(([a, b]) => {
+            const c = confrontoRal(a, b)
+            return (
+              <tr key={`${a}-${b}`} className={riga}>
+                <th scope="row" className="px-5 py-3 font-semibold"><a href={pathConfronto(a, b)} className="text-lime underline underline-offset-4">{formatNumero(a)} o {formatNumero(b)} €</a></th>
+                <td className={`${td} text-paper/80`}>{formatEuro(c.a.nettoMensile)} / {formatEuro(c.b.nettoMensile)}</td>
+                <td className={`${td} font-display font-semibold`}>+{formatEuro(c.mese13)}</td>
+                <td className={`${td} text-paper/80`}>+{formatEuro(c.annuo)}</td>
+              </tr>
+            )
+          })}
+        </Tabella>
+      </Sezione>
       <Sezione id="aumenti" titolo="Quanto netto resta di un aumento" sottotitolo={`Netto in più al mese su 13 mensilità, per tre RAL di partenza. Regole ${ANNO}.`}>
         <Tabella caption="Netto mensile in più per importo dell'aumento" colonne={['Aumento lordo', 'Da 25.000 €', 'Da 30.000 €', 'Da 40.000 €']}>
           {AUMENTI.map((x) => (
@@ -370,7 +498,29 @@ export function GuidaSopra({ pagina }: { pagina: PaginaGuida }) {
       return <IndiceGuide />
     case 'aumento':
       return <><HeroAumento importo={pagina.importo} /><CorpoAumento importo={pagina.importo} /></>
+    case 'confronto':
+      return <PaginaConfronto a={pagina.a} b={pagina.b} />
     case 'guida': {
+      if (pagina.slug === '13-o-14-mensilita') {
+        const n = datiRal(30_000)
+        return (
+          <>
+            <HeroRisposta
+              h1={metaGuida(pagina).h1}
+              chip={
+                <>
+                  <Chip forte valore={formatEuro(n.mensile13)} etichetta="al mese su 13, con 30.000 € di RAL" />
+                  <Chip valore={formatEuro(n.mensile14)} etichetta="al mese su 14" />
+                  <Chip valore={formatEuro(n.r13.nettoAnnuo)} etichetta="all'anno in entrambi i casi" />
+                </>
+              }
+              risposta={<strong className="font-semibold">{rispostaMensilita()}</strong>}
+              sotto={`Stima per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+            />
+            <CorpoMensilita />
+          </>
+        )
+      }
       const under = pagina.slug === 'irpef-under-30-2027'
       const r = aumento(35_000, 5_000)
       const u = under30(28_000)
@@ -413,7 +563,9 @@ export function GuidaSotto({ pagina }: { pagina: PaginaGuida }) {
           titolo="Altre guide"
           link={[
             ...(pagina.tipo === 'anno-2027' ? [] : [{ href: PATH_2027, testo: 'Stipendio netto 2027' }]),
-            ...AUMENTI.map((x) => ({ href: pathAumento(x), testo: `Aumento di ${formatNumero(x)} €`, attivo: pagina.tipo === 'aumento' && pagina.importo === x })),
+            ...(pagina.tipo === 'confronto'
+              ? CONFRONTI.map(([a, b]) => ({ href: pathConfronto(a, b), testo: `${formatNumero(a)} o ${formatNumero(b)} €`, attivo: pagina.a === a && pagina.b === b }))
+              : AUMENTI.map((x) => ({ href: pathAumento(x), testo: `Aumento di ${formatNumero(x)} €`, attivo: pagina.tipo === 'aumento' && pagina.importo === x }))),
             ...(Object.keys(TITOLI_GUIDE) as SlugGuida[]).map((s) => ({ href: pathGuida(s), testo: TITOLI_GUIDE[s].titolo, attivo: pagina.tipo === 'guida' && pagina.slug === s })),
             { href: PATH_GUIDE, testo: 'Tutte le guide →' },
           ]}

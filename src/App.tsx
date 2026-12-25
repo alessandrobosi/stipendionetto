@@ -135,14 +135,15 @@ export default function App({ pagina = { tipo: 'home' }, lingua = 'it' }: { pagi
   )
 }
 
-const isGuida = (p: Pagina): p is PaginaGuida => p.tipo === 'anno-2027' || p.tipo === 'guide' || p.tipo === 'aumento' || p.tipo === 'guida'
+const isGuida = (p: Pagina): p is PaginaGuida => p.tipo === 'anno-2027' || p.tipo === 'guide' || p.tipo === 'aumento' || p.tipo === 'confronto' || p.tipo === 'guida'
 
 /** Valori iniziali del calcolatore, coerenti con la pagina */
 function inputIniziale(p: Pagina): InputStipendio {
   if (p.tipo === 'ral') return { ...DEFAULT_INPUT, ral: p.ral }
   if (p.tipo === 'anno-2027') return { ...DEFAULT_INPUT, anno: 2027 }
   if (p.tipo === 'aumento') return { ...DEFAULT_INPUT, ral: 30_000 + p.importo }
-  if (p.tipo === 'guida') return { ...DEFAULT_INPUT, ral: p.slug === 'irpef-under-30-2027' ? 28_000 : 40_000 }
+  if (p.tipo === 'confronto') return { ...DEFAULT_INPUT, ral: p.b }
+  if (p.tipo === 'guida' && p.slug !== '13-o-14-mensilita') return { ...DEFAULT_INPUT, ral: p.slug === 'irpef-under-30-2027' ? 28_000 : 40_000 }
   return DEFAULT_INPUT
 }
 

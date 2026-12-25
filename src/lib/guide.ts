@@ -5,6 +5,7 @@
  * Fonti 2027 (dicembre 2026): Camera, dossier "Legge di bilancio 2027", A.S. 2132 (art. 1 c. 29 per l'IRPEF);
  * D.M. 13/11/2026 (GU 274 del 24/11/2026) per la perequazione provvisoria del 3,2%.
  */
+import { REGIONI_ORDINATE } from './regioni'
 import { formatEuro, formatNumero, formatPercent } from './format'
 import {
   ANNO,
@@ -30,8 +31,23 @@ export const PATH_GUIDE = '/guide/'
 export const AUMENTI = [1_000, 1_500, 2_000, 2_500, 3_000, 4_000, 5_000, 10_000]
 export const pathAumento = (importo: number) => `/guide/aumento-${importo}-euro-lordi-netto`
 
-export type SlugGuida = 'aumento-da-35000-a-40000-euro-netto' | 'irpef-under-30-2027'
-export const GUIDE: SlugGuida[] = ['aumento-da-35000-a-40000-euro-netto', 'irpef-under-30-2027']
+/** Coppie di RAL con una pagina di confronto (35.000 e 40.000 ha già la sua guida) */
+export const CONFRONTI: [number, number][] = [
+  [20_000, 25_000],
+  [25_000, 30_000],
+  [28_000, 30_000],
+  [30_000, 35_000],
+  [30_000, 40_000],
+  [40_000, 45_000],
+  [40_000, 50_000],
+  [50_000, 60_000],
+  [60_000, 70_000],
+  [80_000, 100_000],
+]
+export const pathConfronto = (a: number, b: number) => `/guide/${a}-o-${b}-euro-ral-differenza-netto`
+
+export type SlugGuida = 'aumento-da-35000-a-40000-euro-netto' | 'irpef-under-30-2027' | '13-o-14-mensilita'
+export const GUIDE: SlugGuida[] = ['aumento-da-35000-a-40000-euro-netto', '13-o-14-mensilita', 'irpef-under-30-2027']
 export const pathGuida = (slug: SlugGuida) => `/guide/${slug}`
 
 const calcola = (ral: number, anno: Anno = ANNO): RisultatoStipendio => calcolaStipendio({ ...DEFAULT_INPUT, ral, anno })
@@ -185,6 +201,95 @@ export function faqAumento(importo: number): Faq[] {
   ]
 }
 
+/* ---------- Confronti tra due RAL ---------- */
+
+export interface ConfrontoRal {
+  a: RisultatoStipendio
+  b: RisultatoStipendio
+  /** Netto annuo in più con la RAL più alta */
+  annuo: number
+  mese13: number
+  /** Quota della differenza lorda che resta in tasca, in % */
+  resta: number
+  /** Differenza netta annua per regione, dalla più alta */
+  regioni: { id: string; nome: string; a: number; b: number; annuo: number }[]
+}
+
+export function confrontoRal(ralA: number, ralB: number): ConfrontoRal {
+  const a = calcola(ralA)
+  const b = calcola(ralB)
+  const annuo = b.nettoAnnuo - a.nettoAnnuo
+  const regioni = REGIONI_ORDINATE.map(({ id, nome }) => {
+    const x = calcolaStipendio({ ...DEFAULT_INPUT, ral: ralA, regione: id })
+    const y = calcolaStipendio({ ...DEFAULT_INPUT, ral: ralB, regione: id })
+    return { id, nome, a: x.nettoMensile, b: y.nettoMensile, annuo: y.nettoAnnuo - x.nettoAnnuo }
+  }).sort((x, y) => y.annuo - x.annuo)
+  return { a, b, annuo, mese13: annuo / 13, resta: (annuo / (ralB - ralA)) * 100, regioni }
+}
+
+export function rispostaConfronto(ralA: number, ralB: number): string {
+  const c = confrontoRal(ralA, ralB)
+  return `Tra ${formatNumero(ralA)} e ${formatNumero(ralB)} euro di RAL ci sono circa ${formatEuro(c.mese13)} netti al mese di differenza su 13 mensilità: ${formatEuro(c.a.nettoMensile)} contro ${formatEuro(c.b.nettoMensile)}. In un anno sono ${formatEuro(c.annuo)} netti in più su ${formatNumero(ralB - ralA)} euro lordi, il ${formatPercent(c.resta)}.`
+}
+
+export function faqConfronto(ralA: number, ralB: number): Faq[] {
+  const c = confrontoRal(ralA, ralB)
+  const [ka, kb] = [formatNumero(ralA), formatNumero(ralB)]
+  const prima = c.regioni[0]
+  const ultima = c.regioni[c.regioni.length - 1]
+  const tasse = c.b.trattenute - c.a.trattenute
+  const bonus = c.a.trattamentoIntegrativo + c.a.bonusCuneo - c.b.trattamentoIntegrativo - c.b.bonusCuneo
+  return [
+    { domanda: `Quanto cambia in tasca tra ${ka} e ${kb} euro di RAL?`, risposta: rispostaConfronto(ralA, ralB) },
+    {
+      domanda: `Dove finisce il resto dei ${formatNumero(ralB - ralA)} euro lordi?`,
+      risposta: `In contributi e tasse: ${formatEuro(c.b.contributiInps - c.a.contributiInps)} in più di INPS, ${formatEuro(c.b.irpefNetta - c.a.irpefNetta)} di IRPEF e ${formatEuro(tasse - (c.b.contributiInps - c.a.contributiInps) - (c.b.irpefNetta - c.a.irpefNetta))} di addizionali${bonus > 0.5 ? `, più ${formatEuro(bonus)} di bonus in busta paga che non spettano più` : ''}.`,
+    },
+    {
+      domanda: 'La differenza cambia da regione a regione?',
+      risposta: `Poco: va da ${formatEuro(ultima.annuo)} netti all'anno (${ultima.nome}) a ${formatEuro(prima.annuo)} (${prima.nome}), per via dell'addizionale regionale.`,
+    },
+    {
+      domanda: `Cosa guardare oltre alla RAL per scegliere tra ${ka} e ${kb} euro?`,
+      risposta: `Il netto in più è di ${formatEuro(c.annuo)} all'anno: confrontalo con quello che cambia tra le due offerte, come buoni pasto, welfare, giorni di lavoro da remoto e costo del tragitto. Controlla anche le mensilità: a parità di RAL, 14 mensilità danno buste paga più basse di 13 ma lo stesso netto annuo.`,
+    },
+  ]
+}
+
+/* ---------- Guida: 13 o 14 mensilità ---------- */
+
+export const RAL_MENSILITA = [20_000, 25_000, 28_000, 30_000, 35_000, 40_000, 45_000, 50_000, 60_000, 80_000]
+
+export function rispostaMensilita(): string {
+  const n = calcola(30_000).nettoAnnuo
+  return `A parità di RAL il netto annuo è lo stesso, cambia solo come viene diviso. Con 30.000 euro di RAL sono ${formatEuro(n / 13)} al mese su 13 mensilità o ${formatEuro(n / 14)} su 14: ${formatEuro(n / 13 - n / 14)} in meno ogni mese, ma una mensilità in più.`
+}
+
+export function faqMensilita(): Faq[] {
+  const ral14 = 2_000 * 14
+  const ral13 = 2_000 * 13
+  return [
+    { domanda: 'Conviene avere 13 o 14 mensilità?', risposta: rispostaMensilita() },
+    {
+      domanda: 'Come confronto due offerte con mensilità diverse?',
+      risposta: `Confronta la RAL, non lo stipendio mensile. Se un'offerta dice 2.000 euro lordi al mese, su 13 mensilità la RAL è ${formatNumero(ral13)} euro e su 14 è ${formatNumero(ral14)}: in un anno sono circa ${formatEuro(calcola(ral14).nettoAnnuo - calcola(ral13).nettoAnnuo)} netti di differenza.`,
+    },
+    {
+      domanda: 'Quando arrivano tredicesima e quattordicesima?',
+      risposta: 'La tredicesima a dicembre, di solito prima di Natale. La quattordicesima, se il contratto collettivo la prevede, di solito tra giugno e luglio.',
+    },
+    {
+      domanda: 'La tredicesima netta è uguale a uno stipendio normale?',
+      risposta:
+        'Di solito è un po\' più bassa, perché su quella busta paga non si applicano le detrazioni per lavoro dipendente, che sono già distribuite sugli altri mesi. I valori mensili di questa pagina sono una media: netto annuo diviso per il numero di mensilità.',
+    },
+    {
+      domanda: 'Chi decide se ho 13 o 14 mensilità?',
+      risposta: 'Il contratto collettivo (CCNL) applicato dall\'azienda. Lo trovi indicato in busta paga e nella lettera di assunzione.',
+    },
+  ]
+}
+
 /* ---------- Guida: da 35.000 a 40.000 € ---------- */
 
 export const PASSI_CUNEO = Array.from({ length: 20 }, (_, i) => aumento(30_000 + i * 1_000, 1_000))
@@ -263,12 +368,13 @@ export function faqUnder30(): Faq[] {
 
 /* ---------- Meta e FAQ per pagina ---------- */
 
-export type PaginaGuida = { tipo: 'anno-2027' } | { tipo: 'guide' } | { tipo: 'aumento'; importo: number } | { tipo: 'guida'; slug: SlugGuida }
+export type PaginaGuida = { tipo: 'anno-2027' } | { tipo: 'guide' } | { tipo: 'aumento'; importo: number } | { tipo: 'confronto'; a: number; b: number } | { tipo: 'guida'; slug: SlugGuida }
 
 export const PAGINE_GUIDA: PaginaGuida[] = [
   { tipo: 'anno-2027' },
   { tipo: 'guide' },
   ...AUMENTI.map((importo): PaginaGuida => ({ tipo: 'aumento', importo })),
+  ...CONFRONTI.map(([a, b]): PaginaGuida => ({ tipo: 'confronto', a, b })),
   ...GUIDE.map((slug): PaginaGuida => ({ tipo: 'guida', slug })),
 ]
 
@@ -280,6 +386,8 @@ export function pathPaginaGuida(p: PaginaGuida): string {
       return PATH_GUIDE
     case 'aumento':
       return pathAumento(p.importo)
+    case 'confronto':
+      return pathConfronto(p.a, p.b)
     case 'guida':
       return pathGuida(p.slug)
   }
@@ -301,8 +409,8 @@ export function metaGuida(p: PaginaGuida) {
     case 'guide':
       return {
         path,
-        title: 'Guide allo stipendio netto: aumenti, IRPEF 2027 e under 30 | StipendioNetto',
-        description: 'Quanto netto resta di un aumento lordo, perché tra 35.000 e 40.000 euro di RAL rende meno, cosa cambia nel 2027 e lo sconto IRPEF under 30.',
+        title: 'Guide allo stipendio netto: confronti, aumenti e IRPEF 2027 | StipendioNetto',
+        description: 'Quanto netto cambia tra due RAL, quanto resta di un aumento lordo, 13 o 14 mensilità, novità 2027 e sconto IRPEF under 30.',
         h1: 'Guide allo stipendio netto',
         breadcrumb: [home, guide],
       }
@@ -317,7 +425,26 @@ export function metaGuida(p: PaginaGuida) {
         breadcrumb: [home, guide, { nome: `Aumento di ${k} €`, path }],
       }
     }
+    case 'confronto': {
+      const [ka, kb] = [formatNumero(p.a), formatNumero(p.b)]
+      const c = confrontoRal(p.a, p.b)
+      return {
+        path,
+        title: `RAL ${ka} o ${kb} €: quanto cambia il netto? | StipendioNetto`,
+        description: `${formatEuro(c.a.nettoMensile)} contro ${formatEuro(c.b.nettoMensile)} netti al mese su 13 mensilità: ${formatEuro(c.mese13)} di differenza. Confronto voce per voce e regione per regione.`,
+        h1: `${ka} o ${kb} euro di RAL: quanto cambia in tasca`,
+        breadcrumb: [home, guide, { nome: `${ka} o ${kb} €`, path }],
+      }
+    }
     case 'guida':
+      if (p.slug === '13-o-14-mensilita')
+        return {
+          path,
+          title: '13 o 14 mensilità: cosa cambia nel netto, con tabella | StipendioNetto',
+          description: 'A parità di RAL il netto annuo è uguale. Tabella del netto mensile su 12, 13 e 14 mensilità e quali contratti collettivi prevedono la quattordicesima.',
+          h1: '13 o 14 mensilità: cosa cambia davvero',
+          breadcrumb: [home, guide, { nome: '13 o 14 mensilità', path }],
+        }
       if (p.slug === 'irpef-under-30-2027')
         return {
           path,
@@ -344,8 +471,10 @@ export function faqGuida(p: PaginaGuida): Faq[] {
       return []
     case 'aumento':
       return faqAumento(p.importo)
+    case 'confronto':
+      return faqConfronto(p.a, p.b)
     case 'guida':
-      return p.slug === 'irpef-under-30-2027' ? faqUnder30() : faqCuneo()
+      return p.slug === 'irpef-under-30-2027' ? faqUnder30() : p.slug === '13-o-14-mensilita' ? faqMensilita() : faqCuneo()
   }
 }
 

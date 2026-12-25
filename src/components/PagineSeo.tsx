@@ -7,7 +7,7 @@ import { ANNO } from '../lib/stipendio'
 import { useLingua, useT } from '../i18n'
 import { indiceRalPer, pathRalPer } from '../i18n/percorsi'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
-import { PATH_2027, PATH_GUIDE, pathAumento, pathGuida } from '../lib/guide'
+import { PATH_2027, PATH_GUIDE, pathAumento, pathConfronto, pathGuida } from '../lib/guide'
 import {
   IPOTESI,
   NETTO_PAGINE,
@@ -460,11 +460,14 @@ export function LinkPopolari() {
         </div>
         {lingua === 'it' && (
           <div className="md:col-span-2">
-            <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">Novità 2027 e aumenti</h3>
+            <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">Novità 2027, confronti e aumenti</h3>
             <ul className="flex flex-wrap gap-2">
               {[
                 [PATH_2027, 'Stipendio netto 2027'],
                 [pathGuida('irpef-under-30-2027'), 'IRPEF under 30'],
+                [pathGuida('13-o-14-mensilita'), '13 o 14 mensilità'],
+                [pathConfronto(25_000, 30_000), '25.000 o 30.000 €'],
+                [pathConfronto(30_000, 35_000), '30.000 o 35.000 €'],
                 ...[1_000, 2_000, 3_000, 5_000].map((x) => [pathAumento(x), `Aumento di ${formatNumero(x)} € lordi`]),
               ].map(([href, testo]) => (
                 <li key={href}>

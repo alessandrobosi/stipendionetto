@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_INPUT, calcolaStipendio } from './stipendio'
 import { TUTTE_LE_PAGINE, metaPagina, paginaDaPath, pathPagina } from './pagine'
-import { AUMENTI, RAL_AUMENTO, RAL_INIZIO_RISPARMIO, RAL_RISPARMIO_PIENO, aumento, confronto2027, under30 } from './guide'
+import { AUMENTI, CONFRONTI, RAL_AUMENTO, RAL_INIZIO_RISPARMIO, RAL_RISPARMIO_PIENO, aumento, confronto2027, confrontoRal, under30 } from './guide'
 import { leggiStatoUrl, scriviStatoUrl } from './urlState'
 
 describe('regole 2027', () => {
@@ -38,6 +38,15 @@ describe('guide', () => {
         expect(r.nettoAnno).toBeGreaterThan(0)
         expect(r.nettoAnno).toBeLessThan(x)
       }
+  })
+
+  it('confronti: le voci spiegano tutta la differenza lorda', () => {
+    for (const [a, b] of CONFRONTI) {
+      const c = confrontoRal(a, b)
+      const bonus = (r: typeof c.a) => r.trattamentoIntegrativo + r.bonusCuneo
+      expect(b - a - (c.b.trattenute - c.a.trattenute) + bonus(c.b) - bonus(c.a)).toBeCloseTo(c.annuo, 1)
+      for (const r of c.regioni) expect(r.annuo).toBeGreaterThan(0)
+    }
   })
 
   it('under 30: 28.000 € di RAL (calcolo a mano)', () => {
