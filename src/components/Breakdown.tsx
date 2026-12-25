@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { InputStipendio, RisultatoStipendio } from '../lib/stipendio'
-import { INPS } from '../lib/stipendio'
+import { ANNO, INPS, IRPEF } from '../lib/stipendio'
 import { REGIONI } from '../lib/regioni'
 import { quotaTassataRientro } from '../lib/rientro'
-import { formatEuro, formatEuroCent, formatPercent } from '../lib/format'
+import { formatEuro, formatEuroCent, formatNumero, formatPercent } from '../lib/format'
 import { useT } from '../i18n'
 
 interface Props {
@@ -167,7 +167,7 @@ export function Breakdown({ risultato: r, input }: Props) {
                 <RigaFlusso tipo="totale" label={d.imponibileIrpef} valore={r.imponibileIrpef} />
               </>
             )}
-            <RigaFlusso tipo="info" label={d.irpefLorda} nota={d.irpefLordaNota} valore={r.irpefLorda} />
+            <RigaFlusso tipo="info" label={d.irpefLorda} nota={d.irpefLordaNota(formatNumero(IRPEF[input.anno ?? ANNO][1][0]))} valore={r.irpefLorda} />
             <RigaFlusso tipo="info" label={d.detrazioneLavoro} valore={r.detrazioneLavoro} />
             {r.detrazioniFamiliari > 0 && <RigaFlusso tipo="info" label={d.detrazioniFamiliari} valore={r.detrazioniFamiliari} />}
             {r.detrazioneCuneo > 0 && <RigaFlusso tipo="info" label={d.detrazioneCuneo} nota={d.detrazioneCuneoNota} valore={r.detrazioneCuneo} />}

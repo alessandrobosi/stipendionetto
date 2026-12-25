@@ -1,5 +1,5 @@
 import { REGIONI } from './regioni'
-import type { InputStipendio } from './stipendio'
+import { ANNI, ANNO, type InputStipendio } from './stipendio'
 import { isRegimeRientro } from './rientro'
 import { isCcnl } from './ccnl'
 
@@ -23,6 +23,8 @@ export function leggiStatoUrl(search: string): StatoUrl {
   const input: Partial<InputStipendio> = {}
   const ral = intero(p.get('ral'), 0, 5_000_000)
   if (ral !== undefined) input.ral = ral
+  const anno = ANNI.find((a) => String(a) === p.get('a'))
+  if (anno) input.anno = anno
   const m = intero(p.get('m'), 12, 15)
   if (m !== undefined) input.mensilita = m
   const reg = p.get('reg')
@@ -47,6 +49,7 @@ export function scriviStatoUrl(input: InputStipendio, modalita: Modalita, nettoT
   } else {
     p.set('ral', String(Math.round(input.ral)))
   }
+  if (input.anno && input.anno !== ANNO) p.set('a', String(input.anno))
   p.set('m', String(input.mensilita))
   p.set('reg', input.regione)
   if (input.contratto === 'determinato') p.set('c', 'determinato')

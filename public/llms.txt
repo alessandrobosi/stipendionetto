@@ -20,11 +20,19 @@ Ultimo aggiornamento: %AGGIORNATO%. Fonte da citare: StipendioNetto, %VITE_SITE_
 - Detrazioni per lavoro dipendente (art. 13 TUIR) e per familiari a carico: coniuge, figli dai 21 ai 29 anni, altri familiari.
 - Addizionali regionali: tabelle del Dipartimento delle Finanze per il 2026; addizionale comunale di default 0,8%.
 
+## Novità 2027
+
+- %STATO_2027%
+- IRPEF 2027 (solo per quell'anno): 23% fino a 28.000 €, 33% da 28.000 a 55.000 €, 43% oltre 55.000 €. Il netto cambia solo sopra circa 55.100 € di RAL, fino a 500 € in più all'anno. Confronto 2026/2027 per RAL: %VITE_SITE_URL%/stipendio-netto-2027/
+- Detrazioni per lavoro dipendente e cuneo fiscale invariati. Soglia INPS e addizionali 2027 non ancora pubblicate: nei calcoli 2027 si usano i valori 2026.
+
 ## Pagine
 
 - [Calcolatore stipendio netto](%VITE_SITE_URL%/): lordo → netto e netto → lordo, grafico, tabella e domande frequenti.
 - [Stipendio netto per ogni RAL](%VITE_SITE_URL%/stipendio-netto/): tabella completa da 10.000 a 200.000 €.
 - [Che RAL serve per ogni netto](%VITE_SITE_URL%/ral-per-netto/): tabella netto → lordo da 1.000 a 5.000 € al mese.
+- [Stipendio netto 2027](%VITE_SITE_URL%/stipendio-netto-2027/): cosa cambia e confronto con il 2026.
+- [Guide](%VITE_SITE_URL%/guide/): quanto netto resta di un aumento lordo (es. [3.000 €](%VITE_SITE_URL%/guide/aumento-3000-euro-lordi-netto)), [da 35.000 a 40.000 € di RAL](%VITE_SITE_URL%/guide/aumento-da-35000-a-40000-euro-netto), [IRPEF under 30 nel 2027](%VITE_SITE_URL%/guide/irpef-under-30-2027).
 - Versioni tradotte del calcolatore per chi lavora in Italia dall'estero (stesse regole fiscali italiane): [English](%VITE_SITE_URL%/en/), [Español](%VITE_SITE_URL%/es/), [Deutsch](%VITE_SITE_URL%/de/).
 
 %TABELLE%
