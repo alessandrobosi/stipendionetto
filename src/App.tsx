@@ -7,13 +7,15 @@ import { RalTable } from './components/RalTable'
 import { ResultCard } from './components/ResultCard'
 import { VibeCheck } from './components/VibeCheck'
 import { Breadcrumb, IndiceNetto, IndiceRal, LinkPopolari, NettoFondo, NettoHero, RalDettaglio, RalFondo, RalHero } from './components/PagineSeo'
+import { ClassificaEn, ClassificaIt, Metodo } from './components/PagineRiferimento'
 import { Glossario } from './components/Glossario'
 import { Supporto } from './components/Supporto'
 import { BreadcrumbEn, IndiceRalEn, RalDettaglioEn, RalFondoEn, RalHeroEn } from './components/PagineEn'
-import { indiceRalPer, pathEquivalente } from './i18n/percorsi'
+import { classificaPer, indiceRalPer, pathEquivalente } from './i18n/percorsi'
 import { LinguaContext, useLingua, useT } from './i18n'
 import { LINGUE, type Lingua } from './i18n/lingue'
 import type { Pagina } from './lib/pagine'
+import { PATH_METODO, RAL_CLASSIFICA, RAL_ESEMPIO } from './lib/classifica'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type InputStipendio } from './lib/stipendio'
 import { linkCaffe } from './lib/sito'
 import { arrotonda, conVisita, fasciaRal, traccia } from './lib/tracciamento'
@@ -109,6 +111,8 @@ function Footer() {
           <a href={homePath} className="hover:text-lime">{t.footer.calcola}</a>
           <a href={indiceRalPer(lingua)} className="hover:text-lime">{t.footer.tabellaRal}</a>
           <a href="/ral-per-netto/" className="hover:text-lime">{t.footer.ralPerNetto}</a>
+          <a href={classificaPer(lingua)} className="hover:text-lime">{t.footer.classifica}</a>
+          <a href={PATH_METODO} className="hover:text-lime">{t.footer.metodo}</a>
           <a href={`${homePath}#faq`} className="hover:text-lime">{t.footer.faq}</a>
           <a href="/privacy/" className="hover:text-lime">{t.footer.privacy}</a>
           <a href="/privacy/#cookie" className="hover:text-lime">{t.footer.cookie}</a>
@@ -125,7 +129,7 @@ function Footer() {
 export default function App({ pagina = { tipo: 'home' }, lingua = 'it' }: { pagina?: Pagina; lingua?: Lingua }) {
   return (
     <LinguaContext.Provider value={lingua}>
-      <Contenuto pagina={lingua === 'it' || (lingua === 'en' && (pagina.tipo === 'ral' || pagina.tipo === 'indice-ral')) ? pagina : { tipo: 'home' }} />
+      <Contenuto pagina={lingua === 'it' || (lingua === 'en' && (pagina.tipo === 'ral' || pagina.tipo === 'indice-ral' || pagina.tipo === 'classifica')) ? pagina : { tipo: 'home' }} />
     </LinguaContext.Provider>
   )
 }
@@ -133,7 +137,7 @@ export default function App({ pagina = { tipo: 'home' }, lingua = 'it' }: { pagi
 function Contenuto({ pagina }: { pagina: Pagina }) {
   const t = useT()
   const estera = useLingua() !== 'it'
-  const [input, setInput] = useState<InputStipendio>(() => (pagina.tipo === 'ral' ? { ...DEFAULT_INPUT, ral: pagina.ral } : DEFAULT_INPUT))
+  const [input, setInput] = useState<InputStipendio>(() => (pagina.tipo === 'ral' ? { ...DEFAULT_INPUT, ral: pagina.ral } : pagina.tipo === 'classifica' ? { ...DEFAULT_INPUT, ral: RAL_CLASSIFICA } : pagina.tipo === 'metodo' ? { ...DEFAULT_INPUT, ral: RAL_ESEMPIO } : DEFAULT_INPUT))
   const [modalita, setModalita] = useState<Modalita>(pagina.tipo === 'netto' ? 'netto' : 'lordo')
   const [nettoTarget, setNettoTarget] = useState(pagina.tipo === 'netto' ? pagina.netto : 1_800)
   const home = pagina.tipo === 'home'
@@ -232,6 +236,8 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
         {pagina.tipo === 'netto' && <NettoHero netto={pagina.netto} />}
         {pagina.tipo === 'indice-ral' && (estera ? <IndiceRalEn /> : <IndiceRal />)}
         {pagina.tipo === 'indice-netto' && <IndiceNetto />}
+        {pagina.tipo === 'classifica' && (estera ? <ClassificaEn /> : <ClassificaIt />)}
+        {pagina.tipo === 'metodo' && <Metodo />}
         {pagina.tipo === 'ral' && (estera ? <RalDettaglioEn ral={pagina.ral} /> : <RalDettaglio ral={pagina.ral} />)}
         {!home && (
           <h2 className="mx-auto max-w-6xl px-5 pb-6 text-3xl md:text-4xl">

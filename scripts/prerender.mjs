@@ -13,7 +13,7 @@ const siteUrl = loadEnv('production', root, 'VITE_').VITE_SITE_URL?.replace(/\/+
 if (!siteUrl) throw new Error('VITE_SITE_URL non definita (vedi .env)')
 const oggi = new Date().toISOString().slice(0, 10)
 
-const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE } = await import(ssrEntry)
+const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE, PATH_CSV, csvClassifica } = await import(ssrEntry)
 const template = await readFile(`${dist}/index.html`, 'utf8')
 if (!template.includes('<div id="root"></div>')) throw new Error('Segnaposto #root non trovato in dist/index.html')
 
@@ -122,6 +122,10 @@ for (const { lingua, p, m: meta } of tradotte) {
   urls.push(m.path)
   kb += html.length / 1024
 }
+// Dati scaricabili della classifica per regione (BOM: Excel riconosce gli accenti)
+await mkdir(dirname(`${dist}${PATH_CSV}`), { recursive: true })
+await writeFile(`${dist}${PATH_CSV}`, '\uFEFF' + csvClassifica())
+
 // 404 vera (altrimenti Cloudflare Pages serve la home con 200 per ogni percorso sconosciuto)
 const { html: nf } = pagina({ tipo: 'home' }, { noindex: true })
 await writeFile(`${dist}/404.html`, nf.replace(/<title>[^<]*<\/title>/, '<title>Pagina non trovata | StipendioNetto</title>').replace(/<link rel="canonical"[^>]*>/, ''))

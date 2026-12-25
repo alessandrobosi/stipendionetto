@@ -53,6 +53,8 @@ export const en: Testi = {
     calcola: 'Calculate your net pay',
     tabellaRal: 'Net pay by gross salary',
     ralPerNetto: 'Gross salary for a net target (Italian)',
+    classifica: 'Net pay by region',
+    metodo: 'Method and sources (Italian)',
     faq: 'FAQ',
     privacy: 'Privacy policy (Italian)',
     cookie: 'Cookie policy: zero cookies',

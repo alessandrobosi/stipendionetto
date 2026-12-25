@@ -6,6 +6,7 @@
 import { REGIONI_ORDINATE } from './regioni'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type RisultatoStipendio } from './stipendio'
 import { formatEuro, formatNumero, formatPercent } from './format'
+import { DATA_VERIFICA, PATH_CLASSIFICA, PATH_METODO, datasetClassifica, faqClassifica, faqMetodo, metaClassifica, metaMetodo } from './classifica'
 
 export type Pagina =
   | { tipo: 'home' }
@@ -13,6 +14,8 @@ export type Pagina =
   | { tipo: 'netto'; netto: number }
   | { tipo: 'indice-ral' }
   | { tipo: 'indice-netto' }
+  | { tipo: 'classifica' }
+  | { tipo: 'metodo' }
 
 const range = (da: number, a: number, passo: number) => Array.from({ length: Math.floor((a - da) / passo) + 1 }, (_, i) => da + i * passo)
 
@@ -42,6 +45,10 @@ export function pathPagina(p: Pagina): string {
       return PATH_INDICE_RAL
     case 'indice-netto':
       return PATH_INDICE_NETTO
+    case 'classifica':
+      return PATH_CLASSIFICA
+    case 'metodo':
+      return PATH_METODO
   }
 }
 
@@ -50,6 +57,8 @@ export function paginaDaPath(pathname: string): Pagina {
   const p = pathname.replace(/(\/index)?\.html$/, '').replace(/\/+$/, '') || '/'
   if (p + '/' === PATH_INDICE_RAL) return { tipo: 'indice-ral' }
   if (p + '/' === PATH_INDICE_NETTO) return { tipo: 'indice-netto' }
+  if (p + '/' === PATH_CLASSIFICA) return { tipo: 'classifica' }
+  if (p + '/' === PATH_METODO) return { tipo: 'metodo' }
   const r = /^\/stipendio-netto\/(\d+)$/.exec(p)
   if (r && RAL_PAGINE.includes(Number(r[1]))) return { tipo: 'ral', ral: Number(r[1]) }
   const n = /^\/ral-per-netto\/(\d+)$/.exec(p)
@@ -59,6 +68,8 @@ export function paginaDaPath(pathname: string): Pagina {
 
 export const TUTTE_LE_PAGINE: Pagina[] = [
   { tipo: 'home' },
+  { tipo: 'classifica' },
+  { tipo: 'metodo' },
   { tipo: 'indice-ral' },
   ...RAL_PAGINE.map((ral): Pagina => ({ tipo: 'ral', ral })),
   { tipo: 'indice-netto' },
@@ -208,6 +219,10 @@ export interface Meta {
 export function metaPagina(p: Pagina): Meta {
   const home = { nome: 'Home', path: '/' }
   switch (p.tipo) {
+    case 'classifica':
+      return metaClassifica()
+    case 'metodo':
+      return metaMetodo()
     case 'home':
       return {
         path: '/',
@@ -262,7 +277,7 @@ export function jsonLdPagina(p: Pagina, siteUrl: string, faqHome: Faq[], dateMod
   const m = metaPagina(p)
   const url = siteUrl + (m.path === '/' ? '/' : m.path)
   const out: object[] = []
-  const faq = p.tipo === 'ral' ? faqRal(datiRal(p.ral)) : p.tipo === 'netto' ? faqNetto(datiNetto(p.netto)) : p.tipo === 'home' ? faqHome : []
+  const faq = p.tipo === 'ral' ? faqRal(datiRal(p.ral)) : p.tipo === 'netto' ? faqNetto(datiNetto(p.netto)) : p.tipo === 'home' ? faqHome : p.tipo === 'classifica' ? faqClassifica() : p.tipo === 'metodo' ? faqMetodo() : []
   if (faq.length)
     out.push({
       '@context': 'https://schema.org',
@@ -275,6 +290,7 @@ export function jsonLdPagina(p: Pagina, siteUrl: string, faqHome: Faq[], dateMod
       '@type': 'BreadcrumbList',
       itemListElement: m.breadcrumb.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.nome, item: siteUrl + b.path })),
     })
+  if (p.tipo === 'classifica') out.push(datasetClassifica(siteUrl, 'it'))
   out.push({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -284,7 +300,7 @@ export function jsonLdPagina(p: Pagina, siteUrl: string, faqHome: Faq[], dateMod
     description: m.description,
     inLanguage: 'it-IT',
     isPartOf: { '@type': 'WebSite', name: 'StipendioNetto', url: siteUrl + '/' },
-    dateModified,
+    dateModified: p.tipo === 'metodo' || p.tipo === 'classifica' ? DATA_VERIFICA : dateModified,
     publisher: { '@type': 'Organization', name: 'StipendioNetto', url: siteUrl + '/' },
   })
   return out

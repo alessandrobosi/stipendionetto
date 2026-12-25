@@ -126,6 +126,8 @@ describe('addizionali regionali 2026 (tabelle MEF)', () => {
   it('Bolzano: detrazione di 430,50 € fino a 90.000 €', () => {
     expect(add('bolzano', 30_000)).toBe(0)
     expect(add('bolzano', 40_000)).toBeCloseTo(492 - 430.5)
+    // Sopra i 90.000 € resta solo la detrazione di 125 €
+    expect(add('bolzano', 100_000)).toBeCloseTo(615 + 865 - 125)
   })
 
   it('Umbria: 1,23% fino a 28.000 €, detrazione di 150 € fino a 50.000 €', () => {

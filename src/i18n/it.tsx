@@ -48,6 +48,8 @@ export interface Testi {
     calcola: string
     tabellaRal: string
     ralPerNetto: string
+    classifica: string
+    metodo: string
     faq: string
     privacy: string
     cookie: string
@@ -257,6 +259,8 @@ export const it: Testi = {
     calcola: 'Calcola il netto',
     tabellaRal: 'Tabella netto per RAL',
     ralPerNetto: 'Che RAL serve per un netto',
+    classifica: 'Netto per regione',
+    metodo: 'Metodo e fonti',
     faq: 'Domande frequenti',
     privacy: 'Privacy policy',
     cookie: 'Cookie policy: zero cookie',

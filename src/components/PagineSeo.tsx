@@ -7,6 +7,7 @@ import { ANNO } from '../lib/stipendio'
 import { useLingua, useT } from '../i18n'
 import { indiceRalPer, pathRalPer } from '../i18n/percorsi'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
+import { PATH_CLASSIFICA, PATH_METODO } from '../lib/classifica'
 import {
   IPOTESI,
   NETTO_PAGINE,
@@ -148,7 +149,7 @@ export function RalHero({ ral }: { ral: number }) {
       risposta={<strong className="font-semibold">{rispostaRal(d)}</strong>}
       sotto={
         <>
-          Stima per un {IPOTESI}. A seconda della regione il netto su 13 mensilità va da {formatEuro(d.min.mensile13)} a {formatEuro(d.max.mensile13)}. Regole fiscali {ANNO}, aggiornato a {AGGIORNATO}. Per il tuo caso esatto usa il calcolatore qui sotto.
+          Stima per un {IPOTESI}. A seconda della regione il netto su 13 mensilità va da {formatEuro(d.min.mensile13)} a {formatEuro(d.max.mensile13)}. Regole fiscali {ANNO}, aggiornato a {AGGIORNATO}. Per il tuo caso esatto usa il calcolatore qui sotto. <a href={PATH_METODO} className="underline underline-offset-2 hover:text-lime">Metodo e fonti</a>.
         </>
       }
     />
@@ -228,7 +229,7 @@ export function RalDettaglio({ ral }: { ral: number }) {
         </Box>
       </Sezione>
 
-      <Sezione id="regioni" titolo={`Netto di ${k} euro di RAL per regione`} sottotitolo="Cambia solo l'addizionale regionale (comunale fissa allo 0,8%). Ordinato dal netto più alto.">
+      <Sezione id="regioni" titolo={`Netto di ${k} euro di RAL per regione`} sottotitolo={<>Cambia solo l'addizionale regionale (comunale fissa allo 0,8%). Ordinato dal netto più alto. <a href={PATH_CLASSIFICA} className="underline underline-offset-2 hover:text-lime">Classifica delle regioni</a></>}>
         <Box>
           <table className="w-full min-w-[30rem] text-left">
             <caption className="sr-only">Stipendio netto con RAL di {k} euro in ogni regione italiana</caption>
@@ -288,7 +289,7 @@ export function NettoHero({ netto }: { netto: number }) {
         </>
       }
       risposta={<strong className="font-semibold">{rispostaNetto(d)}</strong>}
-      sotto={<>Stima per un {IPOTESI}. Regole fiscali {ANNO}, aggiornato a {AGGIORNATO}. Personalizza regione, mensilità e familiari nel calcolatore qui sotto.</>}
+      sotto={<>Stima per un {IPOTESI}. Regole fiscali {ANNO}, aggiornato a {AGGIORNATO}. Personalizza regione, mensilità e familiari nel calcolatore qui sotto. <a href={PATH_METODO} className="underline underline-offset-2 hover:text-lime">Metodo e fonti</a>.</>}
     />
   )
 }
