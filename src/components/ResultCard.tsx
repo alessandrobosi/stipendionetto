@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { RisultatoStipendio } from '../lib/stipendio'
+import type { Anno, RisultatoStipendio } from '../lib/stipendio'
 import { formatEuro, formatPercent } from '../lib/format'
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber'
 import type { Modalita } from './CalculatorForm'
@@ -10,6 +10,7 @@ interface Props {
   risultato: RisultatoStipendio
   mensilita: number
   modalita: Modalita
+  anno: Anno
 }
 
 function Riga({ label, valore, segno }: { label: string; valore: number; segno: '−' | '+' }) {
@@ -62,7 +63,7 @@ function BottoneCondividi({ testo }: { testo: string }) {
   )
 }
 
-export function ResultCard({ risultato: r, mensilita, modalita }: Props) {
+export function ResultCard({ risultato: r, mensilita, modalita, anno }: Props) {
   const t = useT()
   const inverso = modalita === 'netto'
   const principaleAnimato = useAnimatedNumber(inverso ? r.ral : r.nettoMensile)
@@ -128,7 +129,7 @@ export function ResultCard({ risultato: r, mensilita, modalita }: Props) {
         </div>
 
         <p className="mt-5 border-t border-dashed border-ink/25 pt-4 text-xs leading-relaxed text-ink/55">
-          {t.risultato.disclaimer}{' '}
+          {t.risultato.disclaimer(anno)}{' '}
           <a href={PATH_METODO} data-ev-nome="metodo" className="font-medium text-ink/75 underline underline-offset-2 hover:text-ink">{t.footer.metodo}</a>
         </p>
       </div>

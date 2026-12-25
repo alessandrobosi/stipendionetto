@@ -82,6 +82,9 @@ export const es: Testi = {
     ralHint: 'Retribución bruta anual',
     nettoLabel: 'El neto que quieres al mes',
     nettoHint: 'Te decimos el bruto que pedir',
+    annoLabel: 'Año',
+    annoHint: 'Reglas fiscales',
+    annoNota2027: (definitiva) => 'En 2027 el tramo del 33% del IRPEF llega hasta 55.000 € (antes 50.000).' + (definitiva ? '' : ' El texto está aprobado por la Cámara de Diputados y espera el voto final del Senado.') + ' El umbral del INPS y los recargos locales de 2027 aún no están publicados: usamos los de 2026.',
     mensilitaLabel: 'Pagas al año',
     mensilitaHint: 'Nóminas al año (13.ª, 14.ª paga)',
     regioneLabel: 'Dónde vives',
@@ -179,8 +182,7 @@ export const es: Testi = {
     condividi: 'Compartir',
     copiato: 'Enlace copiado',
     dettaglio: 'Detalle ↓',
-    disclaimer:
-      'Estimación para trabajadores con residencia fiscal en Italia, con las reglas fiscales italianas de 2026. El neto real depende del convenio colectivo (CCNL), de otros ingresos y de las regularizaciones.',
+    disclaimer: (a) => `Estimación para trabajadores con residencia fiscal en Italia, con las reglas fiscales italianas de ${a}. El neto real depende del convenio colectivo (CCNL), de otros ingresos y de las regularizaciones.`,
   },
   dettaglio: {
     titolo: 'A dónde va tu dinero',
@@ -203,7 +205,7 @@ export const es: Testi = {
     quotaRientroNota: (pct) => `Solo tributa el ${pct}% de los ingresos del trabajo`,
     imponibileIrpef: 'Base imponible del IRPEF',
     irpefLorda: 'IRPEF bruto',
-    irpefLordaNota: '23% hasta 28.000 € · 33% hasta 50.000 € · 43% por encima',
+    irpefLordaNota: (limite) => `23% hasta 28.000 € · 33% hasta ${limite} € · 43% por encima`,
     detrazioneLavoro: 'Deducción por trabajo asalariado',
     detrazioniFamiliari: 'Deducciones por familiares a cargo',
     detrazioneCuneo: 'Deducción cuña fiscal',

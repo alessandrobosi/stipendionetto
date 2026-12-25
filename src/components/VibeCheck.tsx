@@ -1,4 +1,4 @@
-import type { RisultatoStipendio } from '../lib/stipendio'
+import type { Anno, RisultatoStipendio } from '../lib/stipendio'
 import { taxFreedomDay } from '../lib/vibe'
 import { formatEuroCent, formatNumero, localeCorrente } from '../lib/format'
 import { useT } from '../i18n'
@@ -10,13 +10,13 @@ const GIORNI_LAVORATIVI = 220
 /** Prezzi medi indicativi in Italia */
 const EQUIVALENTI = [1.3, 7, 8.5, 13.99]
 
-export function VibeCheck({ risultato: r, mensilita }: { risultato: RisultatoStipendio; mensilita: number }) {
+export function VibeCheck({ risultato: r, mensilita, anno }: { risultato: RisultatoStipendio; mensilita: number; anno: Anno }) {
   const t = useT()
   const v = t.vibe
   const data = new Intl.DateTimeFormat(localeCorrente(), { day: 'numeric', month: 'long', timeZone: 'UTC' })
   const orario = r.nettoAnnuo / ORE_ANNUE
   const giornaliero = r.nettoAnnuo / GIORNI_LAVORATIVI
-  const freedom = taxFreedomDay(r)
+  const freedom = taxFreedomDay(r, anno)
   const nettoMese = r.nettoMensile
 
   return (

@@ -82,6 +82,9 @@ export const de: Testi = {
     ralHint: 'Bruttojahresgehalt',
     nettoLabel: 'Gewünschtes Netto pro Monat',
     nettoHint: 'Wir sagen dir das nötige Brutto',
+    annoLabel: 'Jahr',
+    annoHint: 'Steuerregeln',
+    annoNota2027: (definitiva) => '2027 gilt der IRPEF-Satz von 33 % bis 55.000 € (vorher 50.000).' + (definitiva ? '' : ' Die Abgeordnetenkammer hat zugestimmt, die Schlussabstimmung im Senat steht noch aus.') + ' INPS-Schwelle und lokale Zuschläge 2027 sind noch nicht veröffentlicht: Wir verwenden die Werte von 2026.',
     mensilitaLabel: 'Gehälter pro Jahr',
     mensilitaHint: 'Abrechnungen pro Jahr (13., 14. Gehalt)',
     regioneLabel: 'Wo du wohnst',
@@ -179,8 +182,7 @@ export const de: Testi = {
     condividi: 'Teilen',
     copiato: 'Link kopiert',
     dettaglio: 'Details ↓',
-    disclaimer:
-      'Schätzung für in Italien steuerlich ansässige Arbeitnehmer nach italienischem Steuerrecht 2026. Das tatsächliche Netto hängt vom Tarifvertrag (CCNL), weiteren Einkünften und Ausgleichsbuchungen ab.',
+    disclaimer: (a) => `Schätzung für in Italien steuerlich ansässige Arbeitnehmer nach italienischem Steuerrecht ${a}. Das tatsächliche Netto hängt vom Tarifvertrag (CCNL), weiteren Einkünften und Ausgleichsbuchungen ab.`,
   },
   dettaglio: {
     titolo: 'Wohin dein Geld geht',
@@ -203,7 +205,7 @@ export const de: Testi = {
     quotaRientroNota: (pct) => `Nur ${pct}% des Arbeitseinkommens werden besteuert`,
     imponibileIrpef: 'Bemessungsgrundlage IRPEF',
     irpefLorda: 'IRPEF brutto',
-    irpefLordaNota: '23 % bis 28.000 € · 33 % bis 50.000 € · 43 % darüber',
+    irpefLordaNota: (limite) => `23 % bis 28.000 € · 33 % bis ${limite} € · 43 % darüber`,
     detrazioneLavoro: 'Abzug für Arbeitnehmer',
     detrazioniFamiliari: 'Abzüge für Angehörige',
     detrazioneCuneo: 'Steuerkeil-Abzug',

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { InputStipendio } from '../lib/stipendio'
+import { ANNI, ANNO, LEGGE_2027_DEFINITIVA, type InputStipendio } from '../lib/stipendio'
 import { REGIONI_ORDINATE } from '../lib/regioni'
 import { formatNumero } from '../lib/format'
 import { Chips, Label, Stepper, Toggle, inputClass } from './ui'
@@ -158,6 +158,18 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
           onChange={onNettoTarget}
         />
       )}
+
+      {/* Anno delle regole fiscali */}
+      <div>
+        <Label hint={t.form.annoHint}>{t.form.annoLabel}</Label>
+        <Chips
+          ariaLabel={t.form.annoLabel}
+          value={input.anno ?? ANNO}
+          onChange={(v) => onChange({ anno: v })}
+          options={ANNI.map((a) => ({ value: a, label: String(a) }))}
+        />
+        {input.anno === 2027 && <p className="mt-2 text-xs text-muted">{t.form.annoNota2027(LEGGE_2027_DEFINITIVA)}</p>}
+      </div>
 
       {/* Mensilità */}
       <div>

@@ -29,7 +29,7 @@ export function RalTable({ input, ralAttuale, onSeleziona }: Props) {
   return (
     <section id="tabella" aria-labelledby="titolo-tabella" className="mx-auto max-w-6xl px-5 pb-20">
       <h2 id="titolo-tabella" className="text-4xl md:text-5xl">
-        {tb.titolo(ANNO)}
+        {tb.titolo(input.anno ?? ANNO)}
       </h2>
       <p className="mt-2 text-muted">
         {tb.sottotitolo(regione, input.mensilita, input.contratto === 'determinato' ? t.form.determinato : t.form.indeterminato)}

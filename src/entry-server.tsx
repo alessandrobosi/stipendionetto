@@ -5,12 +5,13 @@ import { FAQ } from './content/faq'
 import { TUTTE_LE_PAGINE, datiNetto, datiRal, jsonLdPagina, metaPagina as metaPaginaIt, pathRal, pathNetto, RAL_PAGINE, NETTO_PAGINE, type Pagina } from './lib/pagine'
 import { ANNO } from './lib/stipendio'
 import { PATH_CLASSIFICA, PATH_CSV, RAL_CLASSIFICA, classifica, csvClassifica, rispostaClassifica } from './lib/classifica'
+import { STATO_2027 } from './lib/guide'
 import { formatEuro, formatNumero, impostaLocale } from './lib/format'
 import { TESTI } from './i18n'
 import { PAGINE_EN, jsonLdPaginaEn, metaPaginaEn } from './lib/pagineEn'
 import { LINGUE, LINGUE_ESTERE, infoLingua, type Lingua } from './i18n/lingue'
 
-export { TUTTE_LE_PAGINE, LINGUE, LINGUE_ESTERE, PAGINE_EN, PATH_CSV, csvClassifica }
+export { TUTTE_LE_PAGINE, LINGUE, LINGUE_ESTERE, PAGINE_EN, STATO_2027, PATH_CSV, csvClassifica }
 
 const json = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c')
 const italiano = () => impostaLocale('it-IT')

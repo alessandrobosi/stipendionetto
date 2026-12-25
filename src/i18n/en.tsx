@@ -82,6 +82,9 @@ export const en: Testi = {
     ralHint: 'Gross annual salary',
     nettoLabel: 'Net pay you want per month',
     nettoHint: "We'll tell you the gross to ask for",
+    annoLabel: 'Year',
+    annoHint: 'Tax rules',
+    annoNota2027: (definitiva) => 'In 2027 the 33% IRPEF bracket runs up to €55,000 (it was €50,000).' + (definitiva ? '' : ' The bill has passed the Chamber of Deputies and awaits the final Senate vote.') + ' The 2027 INPS threshold and local surcharges are not published yet, so we use the 2026 ones.',
     mensilitaLabel: 'Monthly payments',
     mensilitaHint: 'Payslips per year (13th, 14th month)',
     regioneLabel: 'Where you live',
@@ -179,8 +182,7 @@ export const en: Testi = {
     condividi: 'Share',
     copiato: 'Link copied',
     dettaglio: 'Breakdown ↓',
-    disclaimer:
-      'Estimate for employees tax resident in Italy, using 2026 Italian tax rules. Your actual net pay depends on your collective agreement (CCNL), other income and year-end adjustments.',
+    disclaimer: (a) => `Estimate for employees tax resident in Italy, using ${a} Italian tax rules. Your actual net pay depends on your collective agreement (CCNL), other income and year-end adjustments.`,
   },
   dettaglio: {
     titolo: 'Where your money goes',
@@ -203,7 +205,7 @@ export const en: Testi = {
     quotaRientroNota: (pct) => `Only ${pct}% of employment income is taxed`,
     imponibileIrpef: 'Taxable income for IRPEF',
     irpefLorda: 'Gross IRPEF',
-    irpefLordaNota: '23% up to €28,000 · 33% up to €50,000 · 43% above',
+    irpefLordaNota: (limite) => `23% up to €28,000 · 33% up to €${limite} · 43% above`,
     detrazioneLavoro: 'Employee tax credit',
     detrazioniFamiliari: 'Credits for dependent family',
     detrazioneCuneo: 'Tax wedge credit',

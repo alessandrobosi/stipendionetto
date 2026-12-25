@@ -1,5 +1,5 @@
 /**
- * Motore di calcolo dello stipendio netto per lavoratori dipendenti, anno 2026.
+ * Motore di calcolo dello stipendio netto per lavoratori dipendenti, anni 2026 e 2027 (vedi IRPEF).
  *
  * Fonti normative principali (da verificare a ogni Legge di Bilancio):
  * - IRPEF 3 scaglioni, art. 11 TUIR come modificato dalla L. 199/2025 art. 1 c. 3 (23% / 33% / 43%)
@@ -9,6 +9,8 @@
  * - Detrazioni familiari, art. 12 TUIR (figli 21-29 anni, coniuge, altri familiari)
  * - INPS: soglia aliquota aggiuntiva 1% a 56.224 € (circolare INPS n. 6 del 30/01/2026)
  * - Addizionali regionali: tabelle MEF 2026, vedi regioni.ts
+ * - 2027: secondo scaglione IRPEF fino a 55.000 € (ddl bilancio 2027, A.S. 2132, art. 1 c. 29), solo per il 2027.
+ *   Soglia INPS e addizionali 2027 non ancora pubblicate: si usano i valori 2026
  * - Rientro dei cervelli (lavoratori impatriati): art. 5 D.Lgs. 209/2023 (trasferiti dal 2024) e
  *   art. 16 D.Lgs. 147/2015 (regime previgente, trasferiti fino al 2023). Vedi rientro.ts
  *
@@ -25,6 +27,8 @@ export { impostaProgressiva }
 export type Contratto = 'indeterminato' | 'determinato'
 
 export interface InputStipendio {
+  /** Anno delle regole fiscali; se manca vale ANNO */
+  anno?: Anno
   /** Retribuzione annua lorda in euro */
   ral: number
   mensilita: number
@@ -77,13 +81,28 @@ export interface RisultatoStipendio {
   trattenute: number
 }
 
-export const ANNO = 2026
+export type Anno = 2026 | 2027
+export const ANNI: Anno[] = [2026, 2027]
+
+/** Anno mostrato di default nel calcolatore e nelle pagine per RAL e per netto */
+export const ANNO: Anno = 2026
+
+/** false finché la legge di bilancio 2027 non è approvata in via definitiva: le pagine 2027 lo dicono in chiaro */
+export const LEGGE_2027_DEFINITIVA: boolean = false
 
 export const IRPEF_2026: Scaglione[] = [
   [28_000, 23],
   [50_000, 33],
   [Infinity, 43],
 ]
+
+export const IRPEF_2027: Scaglione[] = [
+  [28_000, 23],
+  [55_000, 33],
+  [Infinity, 43],
+]
+
+export const IRPEF: Record<Anno, Scaglione[]> = { 2026: IRPEF_2026, 2027: IRPEF_2027 }
 
 export const INPS = {
   aliquota: 9.19,
@@ -190,7 +209,7 @@ export function calcolaStipendio(input: InputStipendio): RisultatoStipendio {
   const quotaEsente = imponibile - imponibileIrpef
 
   // IRPEF, detrazioni lavoro (art. 13 TUIR) e familiari (art. 12) sul reddito complessivo, cioè ridotto
-  const irpefLorda = impostaProgressiva(imponibileIrpef, IRPEF_2026)
+  const irpefLorda = impostaProgressiva(imponibileIrpef, IRPEF[input.anno ?? ANNO])
   const dLavoro = ral > 0 ? detrazioneLavoroDipendente(imponibileIrpef, input.contratto, giorni) : 0
   const dFamiliari =
     (input.coniugeACarico ? detrazioneConiuge(imponibileIrpef) : 0) +
