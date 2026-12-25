@@ -3,6 +3,7 @@ import type { Anno, RisultatoStipendio } from '../lib/stipendio'
 import { formatEuro, formatPercent } from '../lib/format'
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber'
 import type { Modalita } from './CalculatorForm'
+import { PATH_METODO } from '../lib/classifica'
 import { useT, type Testi } from '../i18n'
 
 interface Props {
@@ -128,7 +129,8 @@ export function ResultCard({ risultato: r, mensilita, modalita, anno }: Props) {
         </div>
 
         <p className="mt-5 border-t border-dashed border-ink/25 pt-4 text-xs leading-relaxed text-ink/55">
-          {t.risultato.disclaimer(anno)}
+          {t.risultato.disclaimer(anno)}{' '}
+          <a href={PATH_METODO} data-ev-nome="metodo" className="font-medium text-ink/75 underline underline-offset-2 hover:text-ink">{t.footer.metodo}</a>
         </p>
       </div>
     </section>

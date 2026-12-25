@@ -7,14 +7,16 @@ import { RalTable } from './components/RalTable'
 import { ResultCard } from './components/ResultCard'
 import { VibeCheck } from './components/VibeCheck'
 import { Breadcrumb, IndiceNetto, IndiceRal, LinkPopolari, NettoFondo, NettoHero, RalDettaglio, RalFondo, RalHero } from './components/PagineSeo'
+import { ClassificaEn, ClassificaIt, Metodo } from './components/PagineRiferimento'
 import { GuidaSopra, GuidaSotto, Ral2027 } from './components/PagineGuide'
 import { Glossario } from './components/Glossario'
 import { Supporto } from './components/Supporto'
 import { BreadcrumbEn, IndiceRalEn, RalDettaglioEn, RalFondoEn, RalHeroEn } from './components/PagineEn'
-import { indiceRalPer, pathEquivalente } from './i18n/percorsi'
+import { classificaPer, indiceRalPer, pathEquivalente } from './i18n/percorsi'
 import { LinguaContext, useLingua, useT } from './i18n'
 import { LINGUE, type Lingua } from './i18n/lingue'
 import type { Pagina } from './lib/pagine'
+import { PATH_METODO, RAL_CLASSIFICA, RAL_ESEMPIO } from './lib/classifica'
 import { PATH_2027, PATH_GUIDE, type PaginaGuida } from './lib/guide'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type InputStipendio } from './lib/stipendio'
 import { linkCaffe } from './lib/sito'
@@ -112,6 +114,8 @@ function Footer() {
           <a href={homePath} className="hover:text-lime">{t.footer.calcola}</a>
           <a href={indiceRalPer(lingua)} className="hover:text-lime">{t.footer.tabellaRal}</a>
           <a href="/ral-per-netto/" className="hover:text-lime">{t.footer.ralPerNetto}</a>
+          <a href={classificaPer(lingua)} className="hover:text-lime">{t.footer.classifica}</a>
+          <a href={PATH_METODO} className="hover:text-lime">{t.footer.metodo}</a>
           {lingua === 'it' && <a href={PATH_2027} className="hover:text-lime">Stipendio netto 2027</a>}
           {lingua === 'it' && <a href={PATH_GUIDE} className="hover:text-lime">Guide</a>}
           <a href={`${homePath}#faq`} className="hover:text-lime">{t.footer.faq}</a>
@@ -130,7 +134,7 @@ function Footer() {
 export default function App({ pagina = { tipo: 'home' }, lingua = 'it' }: { pagina?: Pagina; lingua?: Lingua }) {
   return (
     <LinguaContext.Provider value={lingua}>
-      <Contenuto pagina={lingua === 'it' || (lingua === 'en' && (pagina.tipo === 'ral' || pagina.tipo === 'indice-ral')) ? pagina : { tipo: 'home' }} />
+      <Contenuto pagina={lingua === 'it' || (lingua === 'en' && (pagina.tipo === 'ral' || pagina.tipo === 'indice-ral' || pagina.tipo === 'classifica')) ? pagina : { tipo: 'home' }} />
     </LinguaContext.Provider>
   )
 }
@@ -140,6 +144,8 @@ const isGuida = (p: Pagina): p is PaginaGuida => p.tipo === 'anno-2027' || p.tip
 /** Valori iniziali del calcolatore, coerenti con la pagina */
 function inputIniziale(p: Pagina): InputStipendio {
   if (p.tipo === 'ral') return { ...DEFAULT_INPUT, ral: p.ral }
+  if (p.tipo === 'classifica') return { ...DEFAULT_INPUT, ral: RAL_CLASSIFICA }
+  if (p.tipo === 'metodo') return { ...DEFAULT_INPUT, ral: RAL_ESEMPIO }
   if (p.tipo === 'anno-2027') return { ...DEFAULT_INPUT, anno: 2027 }
   if (p.tipo === 'aumento') return { ...DEFAULT_INPUT, ral: 30_000 + p.importo }
   if (p.tipo === 'confronto') return { ...DEFAULT_INPUT, ral: p.b }
@@ -249,6 +255,8 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
         {pagina.tipo === 'netto' && <NettoHero netto={pagina.netto} />}
         {pagina.tipo === 'indice-ral' && (estera ? <IndiceRalEn /> : <IndiceRal />)}
         {pagina.tipo === 'indice-netto' && <IndiceNetto />}
+        {pagina.tipo === 'classifica' && (estera ? <ClassificaEn /> : <ClassificaIt />)}
+        {pagina.tipo === 'metodo' && <Metodo />}
         {pagina.tipo === 'ral' && (estera ? <RalDettaglioEn ral={pagina.ral} /> : <RalDettaglio ral={pagina.ral} />)}
         {isGuida(pagina) && <GuidaSopra pagina={pagina} />}
         {!home && (

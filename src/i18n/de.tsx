@@ -53,6 +53,8 @@ export const de: Testi = {
     calcola: 'Netto berechnen',
     tabellaRal: 'Netto nach Bruttogehalt (italienisch)',
     ralPerNetto: 'Nötiges Brutto für ein Netto (italienisch)',
+    classifica: 'Netto nach Region (italienisch)',
+    metodo: 'Methode und Quellen (italienisch)',
     faq: 'Häufige Fragen',
     privacy: 'Datenschutz (italienisch)',
     cookie: 'Cookie-Richtlinie: null Cookies',

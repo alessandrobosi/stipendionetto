@@ -53,6 +53,8 @@ export const es: Testi = {
     calcola: 'Calcula tu neto',
     tabellaRal: 'Neto por salario bruto (en italiano)',
     ralPerNetto: 'Bruto necesario para un neto (en italiano)',
+    classifica: 'Neto por región (en italiano)',
+    metodo: 'Método y fuentes (en italiano)',
     faq: 'Preguntas frecuentes',
     privacy: 'Política de privacidad (en italiano)',
     cookie: 'Política de cookies: cero cookies',

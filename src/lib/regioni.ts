@@ -35,7 +35,7 @@ const UMBRIA: Scaglione[] = [[15_000, 1.73], [28_000, 3.02], [50_000, 3.12], [IN
 /**
  * Addizionali regionali IRPEF per il periodo d'imposta 2026.
  * Fonte: MEF, Dipartimento Finanze, "Addizionale regionale all'IRPEF", anno 2026
- * (www1.finanze.gov.it/.../addregirpef.php?reg=XX&anno=2026), verificato a dicembre 2026.
+ * (www1.finanze.gov.it/.../addregirpef.php?reg=XX&anno=2026), riletto regione per regione il 25/12/2026.
  * Le detrazioni regionali per figli o disabilità non sono modellate.
  */
 export const REGIONI: Record<string, Regione> = {
@@ -44,14 +44,11 @@ export const REGIONI: Record<string, Regione> = {
   bolzano: {
     nome: 'Bolzano (P.A.)',
     scaglioni: BOLZANO,
-    // L.P. 9/1998 art. 21-sexiesdecies: detrazione di 430,50 € fino a 90.000 €
-    // e ulteriore detrazione fino a 125 € tra 50.000 e 75.000 €
+    // L.P. 9/1998 art. 21-sexiesdecies: detrazione di 430,50 € fino a 90.000 €; oltre 50.000 €
+    // un'altra detrazione che cresce fino a 125 € (a 75.000 €) e resta anche sopra i 90.000 €
     calcola: (r) => {
-      let d = 0
-      if (r <= 90_000) {
-        d = 430.5
-        if (r > 50_000) d += Math.min(125, (125 * (r - 50_000)) / 25_000)
-      }
+      const base = r <= 90_000 ? 430.5 : 0
+      const d = base + (r > 50_000 ? Math.min(125, (125 * (r - 50_000)) / 25_000) : 0)
       return Math.max(0, impostaProgressiva(r, BOLZANO) - d)
     },
   },

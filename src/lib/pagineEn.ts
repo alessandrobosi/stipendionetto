@@ -4,6 +4,7 @@
  */
 import { ANNO } from './stipendio'
 import { formatEuro, formatPercent } from './format'
+import { PATH_CLASSIFICA, PATH_EN_CLASSIFICA, RAL_CLASSIFICA, datasetClassifica, sintesi } from './classifica'
 import { PATH_INDICE_RAL, RAL_PAGINE, datiRal, pathRal, type DatiRal, type Faq, type Pagina } from './pagine'
 
 export const PATH_EN_HOME = '/en/'
@@ -11,12 +12,13 @@ export const PATH_EN_INDICE_RAL = '/en/net-salary/'
 export const pathRalEn = (ral: number) => `/en/net-salary/${ral}`
 
 /** Pagine inglesi oltre alla home */
-export const PAGINE_EN: Pagina[] = [{ tipo: 'indice-ral' }, ...RAL_PAGINE.map((ral): Pagina => ({ tipo: 'ral', ral }))]
+export const PAGINE_EN: Pagina[] = [{ tipo: 'indice-ral' }, { tipo: 'classifica' }, ...RAL_PAGINE.map((ral): Pagina => ({ tipo: 'ral', ral }))]
 
 /** Riconosce la pagina inglese dal percorso (home per tutto ciò che non è una pagina RAL) */
 export function paginaEnDaPath(pathname: string): Pagina {
   const p = pathname.replace(/(\/index)?\.html$/, '').replace(/\/+$/, '')
   if (p + '/' === PATH_EN_INDICE_RAL) return { tipo: 'indice-ral' }
+  if (p + '/' === PATH_EN_CLASSIFICA) return { tipo: 'classifica' }
   const r = /^\/en\/net-salary\/(\d+)$/.exec(p)
   if (r && RAL_PAGINE.includes(Number(r[1]))) return { tipo: 'ral', ral: Number(r[1]) }
   return { tipo: 'home' }
@@ -109,18 +111,52 @@ export function metaPaginaEn(p: Pagina): MetaEn {
       h1: `Italy net salary ${ANNO} for every gross salary`,
       breadcrumb: [home, indice],
     }
+  if (p.tipo === 'classifica') {
+    const { prima, ultima, divario } = sintesi()
+    return {
+      path: PATH_EN_CLASSIFICA,
+      pathIt: PATH_CLASSIFICA,
+      title: `Net salary by region in Italy ${ANNO}: ranking on the same gross pay | StipendioNetto`,
+      description: `Same gross salary, different take-home pay: on ${euroK(RAL_CLASSIFICA)} the gap between ${nomeRegioneEn(prima.id, prima.nome)} and ${nomeRegioneEn(ultima.id, ultima.nome)} is ${formatEuro(divario)} a year. ${ANNO} ranking of all 21 Italian regions and autonomous provinces.`,
+      h1: `Net salary by region in Italy: the ${ANNO} ranking`,
+      breadcrumb: [home, { nome: 'Net salary by region', path: PATH_EN_CLASSIFICA }],
+    }
+  }
   throw new Error(`Pagina inglese non prevista: ${p.tipo}`)
+}
+
+export function rispostaClassificaEn(): string {
+  const { prima, ultima, divario } = sintesi()
+  return `In ${ANNO}, on the same gross salary of ${euroK(RAL_CLASSIFICA)}, take-home pay is highest in ${nomeRegioneEn(prima.id, prima.nome)} (${formatEuro(prima.annuo)} a year) and lowest in ${nomeRegioneEn(ultima.id, ultima.nome)} (${formatEuro(ultima.annuo)}): a gap of ${formatEuro(divario)} every year, caused only by the regional income tax surcharge.`
+}
+
+export function faqClassificaEn(): Faq[] {
+  const s30 = sintesi(30_000)
+  const s50 = sintesi(50_000)
+  return [
+    { domanda: 'Which Italian region has the highest net salary?', risposta: rispostaClassificaEn() },
+    {
+      domanda: 'Does the ranking change with salary?',
+      risposta: `Yes. On €30,000 gross the lowest net is in ${nomeRegioneEn(s30.ultima.id, s30.ultima.nome)} and the gap with the top is ${formatEuro(s30.divario)} a year; on €50,000 the lowest is in ${nomeRegioneEn(s50.ultima.id, s50.ultima.nome)} and the gap grows to ${formatEuro(s50.divario)}. Each region sets its own brackets, exemptions and credits.`,
+    },
+    {
+      domanda: 'Why does net pay depend on the region in Italy?',
+      risposta:
+        'National income tax (IRPEF) and INPS contributions are the same everywhere. The regional surcharge (addizionale regionale) is not: every region sets its own, starting from a 1.23% base rate. What counts is where you have your tax domicile on 1 January, not where your employer is based.',
+    },
+  ]
 }
 
 export function jsonLdPaginaEn(p: Pagina, siteUrl: string, dateModified: string): object[] {
   const m = metaPaginaEn(p)
   const url = siteUrl + m.path
   const out: object[] = []
-  if (p.tipo === 'ral')
+  if (p.tipo === 'classifica') out.push(datasetClassifica(siteUrl, 'en'))
+  if (p.tipo === 'ral' || p.tipo === 'classifica')
     out.push({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: faqRalEn(datiRal(p.ral)).map((f) => ({ '@type': 'Question', name: f.domanda, acceptedAnswer: { '@type': 'Answer', text: f.risposta } })),
+      mainEntity: (p.tipo === 'ral' ? faqRalEn(datiRal(p.ral)) : faqClassificaEn()).map((f) => ({ '@type': 'Question', name: f.domanda, acceptedAnswer: { '@type': 'Answer', text: f.risposta } })),
     })
   out.push({
     '@context': 'https://schema.org',
