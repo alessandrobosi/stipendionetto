@@ -13,7 +13,7 @@ const siteUrl = loadEnv('production', root, 'VITE_').VITE_SITE_URL?.replace(/\/+
 if (!siteUrl) throw new Error('VITE_SITE_URL non definita (vedi .env)')
 const oggi = new Date().toISOString().slice(0, 10)
 
-const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE } = await import(ssrEntry)
+const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE, STATO_2027 } = await import(ssrEntry)
 const template = await readFile(`${dist}/index.html`, 'utf8')
 if (!template.includes('<div id="root"></div>')) throw new Error('Segnaposto #root non trovato in dist/index.html')
 
@@ -142,7 +142,7 @@ await writeFile(`${dist}/sitemap.xml`, sitemap)
 for (const file of ['robots.txt', 'llms.txt']) {
   const path = `${dist}/${file}`
   let txt = (await readFile(path, 'utf8')).replaceAll('%VITE_SITE_URL%', siteUrl)
-  txt = txt.replace('%TABELLE%', tabelleLlms(siteUrl)).replace('%AGGIORNATO%', oggi)
+  txt = txt.replace('%TABELLE%', tabelleLlms(siteUrl)).replace('%AGGIORNATO%', oggi).replace('%STATO_2027%', STATO_2027)
   if (/%[A-Z_]+%/.test(txt)) throw new Error(`Segnaposto rimasto in ${file}`)
   await writeFile(path, txt)
 }

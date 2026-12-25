@@ -7,6 +7,7 @@ import { ANNO } from '../lib/stipendio'
 import { useLingua, useT } from '../i18n'
 import { indiceRalPer, pathRalPer } from '../i18n/percorsi'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
+import { PATH_2027, PATH_GUIDE, pathAumento, pathGuida } from '../lib/guide'
 import {
   IPOTESI,
   NETTO_PAGINE,
@@ -457,6 +458,23 @@ export function LinkPopolari() {
             <li><a href={PATH_INDICE_NETTO} className="inline-block px-3 py-1.5 text-sm font-semibold text-lime">{t.tutti}</a></li>
           </ul>
         </div>
+        {lingua === 'it' && (
+          <div className="md:col-span-2">
+            <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">Novità 2027 e aumenti</h3>
+            <ul className="flex flex-wrap gap-2">
+              {[
+                [PATH_2027, 'Stipendio netto 2027'],
+                [pathGuida('irpef-under-30-2027'), 'IRPEF under 30'],
+                ...[1_000, 2_000, 3_000, 5_000].map((x) => [pathAumento(x), `Aumento di ${formatNumero(x)} € lordi`]),
+              ].map(([href, testo]) => (
+                <li key={href}>
+                  <a href={href} className="inline-block rounded-md border border-line px-3 py-1.5 text-sm text-paper/80 transition hover:border-lime hover:text-lime">{testo}</a>
+                </li>
+              ))}
+              <li><a href={PATH_GUIDE} className="inline-block px-3 py-1.5 text-sm font-semibold text-lime">Tutte le guide →</a></li>
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   )

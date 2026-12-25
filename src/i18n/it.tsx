@@ -76,6 +76,9 @@ export interface Testi {
     ralHint: string
     nettoLabel: string
     nettoHint: string
+    annoLabel: string
+    annoHint: string
+    annoNota2027: (definitiva: boolean) => string
     mensilitaLabel: string
     mensilitaHint: string
     regioneLabel: string
@@ -132,7 +135,7 @@ export interface Testi {
     condividi: string
     copiato: string
     dettaglio: string
-    disclaimer: string
+    disclaimer: (anno: number) => string
   }
   dettaglio: {
     titolo: string
@@ -155,7 +158,7 @@ export interface Testi {
     quotaRientroNota: (pct: number) => string
     imponibileIrpef: string
     irpefLorda: string
-    irpefLordaNota: string
+    irpefLordaNota: (limite: string) => string
     detrazioneLavoro: string
     detrazioniFamiliari: string
     detrazioneCuneo: string
@@ -284,6 +287,9 @@ export const it: Testi = {
     ralHint: 'Retribuzione Annua Lorda',
     nettoLabel: 'Il netto che vuoi al mese',
     nettoHint: 'Ti diciamo la RAL da chiedere',
+    annoLabel: 'Anno',
+    annoHint: 'Regole fiscali',
+    annoNota2027: (definitiva) => 'Nel 2027 il 33% di IRPEF arriva fino a 55.000 € (era 50.000).' + (definitiva ? '' : ' Il testo è approvato dalla Camera e attende il voto finale del Senato.') + ' Soglia INPS e addizionali 2027 non sono ancora pubblicate: usiamo quelle 2026.',
     mensilitaLabel: 'Mensilità',
     mensilitaHint: "Quante buste paga all'anno",
     regioneLabel: 'Dove vivi',
@@ -381,7 +387,7 @@ export const it: Testi = {
     condividi: 'Condividi',
     copiato: 'Link copiato',
     dettaglio: 'Dettaglio ↓',
-    disclaimer: 'Stima per lavoro dipendente con le regole fiscali 2026. Il netto reale dipende da CCNL, altri redditi e conguagli.',
+    disclaimer: (a) => `Stima per lavoro dipendente con le regole fiscali ${a}. Il netto reale dipende da CCNL, altri redditi e conguagli.`,
   },
   dettaglio: {
     titolo: 'Dove finiscono i tuoi soldi',
@@ -404,7 +410,7 @@ export const it: Testi = {
     quotaRientroNota: (pct) => `Tassato solo il ${pct}% del reddito di lavoro`,
     imponibileIrpef: 'Imponibile IRPEF',
     irpefLorda: 'IRPEF lorda',
-    irpefLordaNota: '23% fino a 28.000 € · 33% fino a 50.000 € · 43% oltre',
+    irpefLordaNota: (limite) => `23% fino a 28.000 € · 33% fino a ${limite} € · 43% oltre`,
     detrazioneLavoro: 'Detrazione lavoro dipendente',
     detrazioniFamiliari: 'Detrazioni familiari a carico',
     detrazioneCuneo: 'Detrazione cuneo fiscale',

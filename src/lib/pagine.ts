@@ -6,6 +6,9 @@
 import { REGIONI_ORDINATE } from './regioni'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type RisultatoStipendio } from './stipendio'
 import { formatEuro, formatNumero, formatPercent } from './format'
+import { PAGINE_GUIDA, faqGuida, metaGuida, paginaGuidaDaPath, pathPaginaGuida, type Faq, type PaginaGuida } from './guide'
+
+export type { Faq }
 
 export type Pagina =
   | { tipo: 'home' }
@@ -13,6 +16,7 @@ export type Pagina =
   | { tipo: 'netto'; netto: number }
   | { tipo: 'indice-ral' }
   | { tipo: 'indice-netto' }
+  | PaginaGuida
 
 const range = (da: number, a: number, passo: number) => Array.from({ length: Math.floor((a - da) / passo) + 1 }, (_, i) => da + i * passo)
 
@@ -42,6 +46,8 @@ export function pathPagina(p: Pagina): string {
       return PATH_INDICE_RAL
     case 'indice-netto':
       return PATH_INDICE_NETTO
+    default:
+      return pathPaginaGuida(p)
   }
 }
 
@@ -54,7 +60,7 @@ export function paginaDaPath(pathname: string): Pagina {
   if (r && RAL_PAGINE.includes(Number(r[1]))) return { tipo: 'ral', ral: Number(r[1]) }
   const n = /^\/ral-per-netto\/(\d+)$/.exec(p)
   if (n && NETTO_PAGINE.includes(Number(n[1]))) return { tipo: 'netto', netto: Number(n[1]) }
-  return { tipo: 'home' }
+  return paginaGuidaDaPath(p) ?? { tipo: 'home' }
 }
 
 export const TUTTE_LE_PAGINE: Pagina[] = [
@@ -63,6 +69,7 @@ export const TUTTE_LE_PAGINE: Pagina[] = [
   ...RAL_PAGINE.map((ral): Pagina => ({ tipo: 'ral', ral })),
   { tipo: 'indice-netto' },
   ...NETTO_PAGINE.map((netto): Pagina => ({ tipo: 'netto', netto })),
+  ...PAGINE_GUIDA,
 ]
 
 /** Ipotesi standard dei numeri nelle pagine statiche */
@@ -140,11 +147,6 @@ export function datiNetto(netto: number): DatiNetto {
 
 /** RAL in testo, es. "45.000 euro" */
 export const euroTesto = (n: number) => `${formatNumero(Math.round(n))} euro`
-
-export interface Faq {
-  domanda: string
-  risposta: string
-}
 
 /** Risposta diretta in una frase, pensata per essere citata (snippet e motori generativi). */
 export function rispostaRal(d: DatiRal): string {
@@ -254,6 +256,25 @@ export function metaPagina(p: Pagina): Meta {
         h1: `Che RAL serve per ogni netto mensile (${ANNO})`,
         breadcrumb: [home, { nome: 'RAL per netto mensile', path: PATH_INDICE_NETTO }],
       }
+    default:
+      return metaGuida(p)
+  }
+}
+
+/** Domande frequenti mostrate nella pagina (e nei dati strutturati FAQPage) */
+function faqPagina(p: Pagina, faqHome: Faq[]): Faq[] {
+  switch (p.tipo) {
+    case 'home':
+      return faqHome
+    case 'ral':
+      return faqRal(datiRal(p.ral))
+    case 'netto':
+      return faqNetto(datiNetto(p.netto))
+    case 'indice-ral':
+    case 'indice-netto':
+      return []
+    default:
+      return faqGuida(p)
   }
 }
 
@@ -262,7 +283,7 @@ export function jsonLdPagina(p: Pagina, siteUrl: string, faqHome: Faq[], dateMod
   const m = metaPagina(p)
   const url = siteUrl + (m.path === '/' ? '/' : m.path)
   const out: object[] = []
-  const faq = p.tipo === 'ral' ? faqRal(datiRal(p.ral)) : p.tipo === 'netto' ? faqNetto(datiNetto(p.netto)) : p.tipo === 'home' ? faqHome : []
+  const faq = faqPagina(p, faqHome)
   if (faq.length)
     out.push({
       '@context': 'https://schema.org',
