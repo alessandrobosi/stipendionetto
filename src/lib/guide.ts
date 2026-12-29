@@ -54,7 +54,7 @@ const calcola = (ral: number, anno: Anno = ANNO): RisultatoStipendio => calcolaS
 
 /** Le regole 2027 sono legge o ancora un testo in attesa del voto finale? */
 export const STATO_2027 = LEGGE_2027_DEFINITIVA
-  ? 'La legge di bilancio 2027 è stata approvata in via definitiva.'
+  ? 'La legge di bilancio 2027 è stata approvata in via definitiva dal Senato il 29 dicembre 2026. Le nuove regole valgono dal 1° gennaio 2027.'
   : 'La legge di bilancio 2027 è stata approvata dalla Camera il 22 dicembre 2026. Manca il voto finale del Senato, previsto per il 29 dicembre: fino ad allora i numeri 2027 sono provvisori.'
 
 /* ---------- 2026 e 2027 a confronto ---------- */
