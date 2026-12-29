@@ -9,7 +9,7 @@
  * - Detrazioni familiari, art. 12 TUIR (figli 21-29 anni, coniuge, altri familiari)
  * - INPS: soglia aliquota aggiuntiva 1% a 56.224 € (circolare INPS n. 6 del 30/01/2026)
  * - Addizionali regionali: tabelle MEF 2026, vedi regioni.ts
- * - 2027: secondo scaglione IRPEF fino a 55.000 € (ddl bilancio 2027, A.S. 2132, art. 1 c. 29), solo per il 2027.
+ * - 2027: secondo scaglione IRPEF fino a 55.000 € (legge di bilancio 2027, A.S. 2132 approvato il 29/12/2026, art. 1 c. 29), solo per il 2027.
  *   Soglia INPS e addizionali 2027 non ancora pubblicate: si usano i valori 2026
  * - Rientro dei cervelli (lavoratori impatriati): art. 5 D.Lgs. 209/2023 (trasferiti dal 2024) e
  *   art. 16 D.Lgs. 147/2015 (regime previgente, trasferiti fino al 2023). Vedi rientro.ts
@@ -88,7 +88,7 @@ export const ANNI: Anno[] = [2026, 2027]
 export const ANNO: Anno = 2026
 
 /** false finché la legge di bilancio 2027 non è approvata in via definitiva: le pagine 2027 lo dicono in chiaro */
-export const LEGGE_2027_DEFINITIVA: boolean = false
+export const LEGGE_2027_DEFINITIVA: boolean = true
 
 export const IRPEF_2026: Scaglione[] = [
   [28_000, 23],
