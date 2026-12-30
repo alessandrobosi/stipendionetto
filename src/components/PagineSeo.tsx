@@ -9,6 +9,8 @@ import { indiceRalPer, pathRalPer } from '../i18n/percorsi'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
 import { PATH_CLASSIFICA, PATH_METODO } from '../lib/classifica'
 import { PATH_2027, PATH_GUIDE, pathAumento, pathConfronto, pathGuida } from '../lib/guide'
+import { NETTO_INDICIZZATI, RAL_INDICIZZATE, viciniIndicizzati } from '../lib/indicizzate'
+import { FONTE_STIPENDI, casiRal, posizioneRal, regoleRal } from '../lib/contestoRal'
 import {
   IPOTESI,
   NETTO_PAGINE,
@@ -127,12 +129,6 @@ export function Collegamenti({ titolo, link }: { titolo: string; link: { href: s
   )
 }
 
-export function vicine<T extends number>(lista: T[], valore: T, quante: number) {
-  const i = lista.indexOf(valore)
-  const da = Math.max(0, Math.min(i - quante, lista.length - 2 * quante - 1))
-  return lista.slice(da, da + 2 * quante + 1)
-}
-
 /* ---------- Pagina per singola RAL ---------- */
 
 export function RalHero({ ral }: { ral: number }) {
@@ -176,6 +172,36 @@ export function RalDettaglio({ ral }: { ral: number }) {
   ]
   return (
     <>
+      <Sezione id="contesto" titolo={`Quanto valgono ${k} euro di RAL`}>
+        <div className="mt-4 max-w-3xl space-y-4 leading-relaxed text-paper/80">
+          <p>{posizioneRal(ral)}</p>
+          <p>{regoleRal(d)}</p>
+          <p className="text-sm text-muted">
+            Dati sugli stipendi 2025: <a href={FONTE_STIPENDI.url} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-lime">{FONTE_STIPENDI.nome}</a>. Le soglie della distribuzione comprendono anche la parte variabile della retribuzione.
+          </p>
+        </div>
+      </Sezione>
+
+      <Sezione id="casi" titolo={`Il netto di ${k} euro nel tuo caso`} sottotitolo={`Netto al mese su 13 mensilità rispetto ai ${formatEuro(d.mensile13)} del caso base. Per il part time, ${k} euro è la RAL a tempo pieno.`}>
+        <Box>
+          <table className="w-full text-left">
+            <caption className="sr-only">Netto con RAL di {k} euro in situazioni diverse</caption>
+            <tbody>
+              {casiRal(ral).map((c) => (
+                <tr key={c.nome} className="border-b border-line/50 last:border-0">
+                  <th scope="row" className="px-5 py-3 font-medium">{c.nome}</th>
+                  <td className={`${td} font-display font-semibold`}>{formatEuro(c.mensile13)}</td>
+                  <td className={`${td} text-paper/80`}>{c.differenza < 0 ? '−' : '+'}{formatEuro(Math.abs(c.differenza))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Box>
+        <p className="mt-4 text-sm text-muted">
+          Approfondisci: <a href={pathGuida('stipendio-netto-apprendistato')} className="underline underline-offset-2 hover:text-lime">apprendistato</a>, <a href={pathGuida('stipendio-netto-part-time')} className="underline underline-offset-2 hover:text-lime">part time</a>.
+        </p>
+      </Sezione>
+
       <Sezione id="calcolo" titolo={`Come si calcola il netto di ${k} euro di RAL`} sottotitolo={`Calcolo passo passo per il ${ANNO}, ${IPOTESI}.`}>
         <Box>
           <table className="w-full min-w-[30rem] text-left">
@@ -266,7 +292,7 @@ export function RalFondo({ ral }: { ral: number }) {
       <Collegamenti
         titolo="Confronta con altre RAL"
         link={[
-          ...vicine(RAL_PAGINE, ral, 5).map((x) => ({ href: pathRal(x), testo: `RAL ${formatNumero(x)} €`, attivo: x === ral })),
+          ...viciniIndicizzati(RAL_INDICIZZATE, ral, 5).map((x) => ({ href: pathRal(x), testo: `RAL ${formatNumero(x)} €`, attivo: x === ral })),
           { href: PATH_INDICE_RAL, testo: 'Tutte le RAL →' },
         ]}
       />
@@ -297,7 +323,7 @@ export function NettoHero({ netto }: { netto: number }) {
 
 export function NettoFondo({ netto }: { netto: number }) {
   const d = datiNetto(netto)
-  const lista = vicine(NETTO_PAGINE, netto, 5)
+  const lista = viciniIndicizzati(NETTO_INDICIZZATI, netto, 5)
   return (
     <>
       <Sezione id="tabella-netto" titolo="RAL necessaria per netti vicini" sottotitolo={`Stime ${ANNO}, ${IPOTESI}.`}>
@@ -344,7 +370,7 @@ export function IndiceRal() {
       <section className="mx-auto max-w-6xl px-5 pt-6 pb-8">
         <h1 className="text-4xl md:text-6xl">{metaPagina({ tipo: 'indice-ral' }).h1}</h1>
         <p className="mt-4 max-w-3xl text-lg text-muted">
-          Netto mensile e annuo per ogni RAL da 10.000 a 200.000 euro, calcolato con IRPEF, INPS, addizionali, detrazioni e cuneo fiscale {ANNO}. Stima per un {IPOTESI}. Apri una RAL per il calcolo passo passo e il confronto tra regioni.
+          Netto mensile e annuo per ogni RAL da 10.000 a 200.000 euro, calcolato con IRPEF, INPS, addizionali, detrazioni e cuneo fiscale {ANNO}. Stima per un {IPOTESI}. Apri le RAL con il link per il calcolo passo passo e il confronto tra regioni; per tutte le altre usa il calcolatore.
         </p>
       </section>
       <Sezione id="tabella" titolo={`Tabella netto per RAL ${ANNO}`}>
@@ -365,7 +391,7 @@ export function IndiceRal() {
                 return (
                   <tr key={ral} className="border-b border-line/50 last:border-0">
                     <th scope="row" className="px-5 py-3 font-display font-semibold">
-                      <a href={pathRal(ral)} className="hover:text-lime">{formatEuro(ral)}</a>
+                      {RAL_INDICIZZATE.includes(ral) ? <a href={pathRal(ral)} className="hover:text-lime">{formatEuro(ral)}</a> : formatEuro(ral)}
                     </th>
                     <td className={`${td} font-display font-semibold`}>{formatEuro(d.mensile13)}</td>
                     <td className={`${td} text-paper/80`}>{formatEuro(d.mensile14)}</td>
@@ -407,7 +433,7 @@ export function IndiceNetto() {
                 return (
                   <tr key={n} className="border-b border-line/50 last:border-0">
                     <th scope="row" className="px-5 py-3 font-display font-semibold">
-                      <a href={pathNetto(n)} className="hover:text-lime">{formatEuro(n)}</a>
+                      {NETTO_INDICIZZATI.includes(n) ? <a href={pathNetto(n)} className="hover:text-lime">{formatEuro(n)}</a> : formatEuro(n)}
                     </th>
                     <td className={`${td} font-display font-semibold`}>{formatEuro(d.ral13)}</td>
                     <td className={`${td} text-paper/80`}>{formatEuro(d.ral14)}</td>
@@ -461,10 +487,13 @@ export function LinkPopolari() {
         </div>
         {lingua === 'it' && (
           <div className="md:col-span-2">
-            <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">Novità 2027, confronti e aumenti</h3>
+            <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">Guide, confronti e novità 2027</h3>
             <ul className="flex flex-wrap gap-2">
               {[
                 [PATH_2027, 'Stipendio netto 2027'],
+                [pathGuida('da-lordo-a-netto-mensile'), 'Da lordo a netto mensile'],
+                [pathGuida('stipendio-netto-apprendistato'), 'Netto in apprendistato'],
+                [pathGuida('stipendio-netto-part-time'), 'Netto part time'],
                 [pathGuida('irpef-under-30-2027'), 'IRPEF under 30'],
                 [pathGuida('13-o-14-mensilita'), '13 o 14 mensilità'],
                 [pathConfronto(25_000, 30_000), '25.000 o 30.000 €'],

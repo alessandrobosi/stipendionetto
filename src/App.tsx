@@ -149,6 +149,9 @@ function inputIniziale(p: Pagina): InputStipendio {
   if (p.tipo === 'anno-2027') return { ...DEFAULT_INPUT, anno: 2027 }
   if (p.tipo === 'aumento') return { ...DEFAULT_INPUT, ral: 30_000 + p.importo }
   if (p.tipo === 'confronto') return { ...DEFAULT_INPUT, ral: p.b }
+  if (p.tipo === 'guida' && p.slug === 'da-lordo-a-netto-mensile') return { ...DEFAULT_INPUT, ral: 26_000 }
+  if (p.tipo === 'guida' && p.slug === 'stipendio-netto-apprendistato') return { ...DEFAULT_INPUT, ral: 20_000, apprendista: true }
+  if (p.tipo === 'guida' && p.slug === 'stipendio-netto-part-time') return { ...DEFAULT_INPUT, ral: 14_000 }
   if (p.tipo === 'guida' && p.slug !== '13-o-14-mensilita') return { ...DEFAULT_INPUT, ral: p.slug === 'irpef-under-30-2027' ? 28_000 : 40_000 }
   return DEFAULT_INPUT
 }

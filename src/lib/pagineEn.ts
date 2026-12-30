@@ -5,6 +5,7 @@
 import { ANNO } from './stipendio'
 import { formatEuro, formatPercent } from './format'
 import { PATH_CLASSIFICA, PATH_EN_CLASSIFICA, RAL_CLASSIFICA, datasetClassifica, sintesi } from './classifica'
+import { faqBuonoStipendioEn } from './contestoRal'
 import { PATH_INDICE_RAL, RAL_PAGINE, datiRal, pathRal, type DatiRal, type Faq, type Pagina } from './pagine'
 
 export const PATH_EN_HOME = '/en/'
@@ -57,6 +58,7 @@ export function faqRalEn(d: DatiRal): Faq[] {
       domanda: `What is the monthly net salary on ${k} gross in Italy?`,
       risposta: `${rispostaRalEn(d)} The estimate is for ${IPOTESI_EN}. Depending on the region, monthly net pay over 13 payments ranges from ${formatEuro(d.min.mensile13)} (${min}) to ${formatEuro(d.max.mensile13)} (${max}).`,
     },
+    faqBuonoStipendioEn(d),
     {
       domanda: `How much is ${k} gross per month over 14 payments?`,
       risposta: `Over 14 payments it is about ${formatEuro(d.mensile14)} net per month. The annual net stays ${formatEuro(d.r13.nettoAnnuo)}, but it is split into 14 payslips, with the 13th month salary (tredicesima) in December and the 14th (quattordicesima) usually in June or July. Over 12 payments it would be about ${formatEuro(d.mensile12)} per month.`,

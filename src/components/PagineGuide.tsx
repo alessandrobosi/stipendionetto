@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { ANNO } from '../lib/stipendio'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
-import { IPOTESI, RAL_PAGINE, datiRal, pathRal } from '../lib/pagine'
+import { IPOTESI, datiRal, pathRal } from '../lib/pagine'
 import { CCNL, MENSILITA_CCNL } from '../lib/ccnl'
 import { useT } from '../i18n'
 import {
@@ -39,6 +39,19 @@ import {
   type PaginaGuida,
   type SlugGuida,
 } from '../lib/guide'
+import {
+  LORDI_MENSILI,
+  PERCENTUALI_PART_TIME,
+  RAL_APPRENDISTATO,
+  RAL_PART_TIME,
+  apprendistato,
+  lordoMensile,
+  partTime,
+  rispostaApprendistato,
+  rispostaLordoMensile,
+  rispostaPartTime,
+} from '../lib/guideContratti'
+import { RAL_INDICIZZATE } from '../lib/indicizzate'
 import { Box, Chip, Collegamenti, HeroRisposta, ListaFaq, Sezione, td, th } from './PagineSeo'
 
 const piu = (n: number) => (n < 0.5 ? '0 €' : `+${formatEuro(n)}`)
@@ -66,7 +79,7 @@ const riga = 'border-b border-line/50 last:border-0'
 const rigaTh = 'px-5 py-3 font-display font-semibold whitespace-nowrap'
 
 function RalLink({ ral }: { ral: number }) {
-  return RAL_PAGINE.includes(ral) ? <a href={pathRal(ral)} className="hover:text-lime">{formatEuro(ral)}</a> : <>{formatEuro(ral)}</>
+  return RAL_INDICIZZATE.includes(ral) ? <a href={pathRal(ral)} className="hover:text-lime">{formatEuro(ral)}</a> : <>{formatEuro(ral)}</>
 }
 
 function Testo({ children }: { children: ReactNode }) {
@@ -429,7 +442,153 @@ function CorpoUnder30() {
   )
 }
 
+/* ---------- Lordo mensile, apprendistato, part time ---------- */
+
+function PaginaLordoMensile() {
+  return (
+    <>
+      <HeroRisposta
+        h1={metaGuida({ tipo: 'guida', slug: 'da-lordo-a-netto-mensile' }).h1}
+        chip={[1_600, 2_000, 2_500].map((x, i) => (
+          <Chip key={x} forte={i === 0} valore={formatEuro(lordoMensile(x).netto13)} etichetta={`netti con ${formatNumero(x)} € lordi al mese`} />
+        ))}
+        risposta={<strong className="font-semibold">{rispostaLordoMensile()}</strong>}
+        sotto={`Netto medio mensile per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+      />
+      <Sezione id="tabella" titolo="Dal lordo in busta paga al netto" sottotitolo="Cerca il tuo lordo mensile (la paga base più le voci fisse) e leggi la colonna con le tue mensilità.">
+        <Tabella caption="Stipendio netto per lordo mensile, su 13 e 14 mensilità" colonne={['Lordo al mese', 'Netto su 13', 'RAL su 13', 'Netto su 14', 'RAL su 14']}>
+          {LORDI_MENSILI.map((x) => {
+            const r = lordoMensile(x)
+            return (
+              <tr key={x} id={`lordo-${x}`} className={riga}>
+                <th scope="row" className={rigaTh}>{formatEuro(x)}</th>
+                <td className={`${td} font-display font-semibold text-lime`}>{formatEuro(r.netto13)}</td>
+                <td className={`${td} text-paper/80`}>{formatEuro(r.ral13)}</td>
+                <td className={`${td} font-display font-semibold`}>{formatEuro(r.netto14)}</td>
+                <td className={`${td} text-paper/80`}>{formatEuro(r.ral14)}</td>
+              </tr>
+            )
+          })}
+        </Tabella>
+        <Testo>
+          <p>
+            Il netto non cresce sempre allo stesso ritmo. Tra 1.250 e 1.300 euro lordi su 13 mensilità sale di soli {formatEuro(lordoMensile(1_300).netto13 - lordoMensile(1_250).netto13)}, perché superati 15.000 euro di imponibile non spetta più il trattamento integrativo. Rallenta di nuovo tra 2.700 e 3.400 euro, dove si riduce la detrazione del cuneo fiscale.
+          </p>
+          <p>
+            Hai solo la RAL? Dividila per il numero di mensilità per avere il lordo mensile: 26.000 euro su 13 sono 2.000 euro al mese, su 14 sono {formatEuro(26_000 / 14)}. Oppure guarda la <a href="/stipendio-netto/">tabella per RAL</a>.
+          </p>
+        </Testo>
+      </Sezione>
+      <Sezione id="busta-paga" titolo="Quale lordo guardare nella busta paga">
+        <Testo>
+          <p>
+            In alto trovi gli elementi della retribuzione: paga base, contingenza, scatti di anzianità, superminimo. La loro somma è il lordo mensile fisso, quello da usare qui. Il totale delle competenze può essere più alto, perché comprende straordinari, indennità e rimborsi di quel mese.
+          </p>
+          <p>
+            Se sei in <a href={pathGuida('stipendio-netto-apprendistato')}>apprendistato</a> il netto è un po' più alto. Se hai un <a href={pathGuida('stipendio-netto-part-time')}>part time</a>, usa il lordo già ridotto che leggi in busta.
+          </p>
+        </Testo>
+      </Sezione>
+    </>
+  )
+}
+
+function PaginaApprendistato() {
+  const r = apprendistato(20_000)
+  return (
+    <>
+      <HeroRisposta
+        h1={metaGuida({ tipo: 'guida', slug: 'stipendio-netto-apprendistato' }).h1}
+        chip={
+          <>
+            <Chip forte valore={formatEuro(r.app.nettoMensile)} etichetta="netti al mese con 20.000 € di RAL" />
+            <Chip valore="5,84%" etichetta="contributi INPS dell'apprendista" />
+            <Chip valore={`+${formatEuro(r.inAnno)}`} etichetta="all'anno rispetto al 9,19%" />
+          </>
+        }
+        risposta={<strong className="font-semibold">{rispostaApprendistato()}</strong>}
+        sotto={`Stima con residenza in Lombardia, addizionale comunale 0,8%, nessun familiare a carico. Regole fiscali ${ANNO}.`}
+      />
+      <Sezione id="tabella" titolo="Netto dell'apprendista per RAL" sottotitolo="Netto al mese su 13 mensilità, a confronto con un contratto ordinario a parità di lordo.">
+        <Tabella caption="Stipendio netto in apprendistato per RAL" colonne={['RAL', 'Apprendista', 'Su 14', 'Contratto ordinario', "In più all'anno"]}>
+          {RAL_APPRENDISTATO.map((ral) => {
+            const x = apprendistato(ral)
+            return (
+              <tr key={ral} className={riga}>
+                <th scope="row" className={rigaTh}><RalLink ral={ral} /></th>
+                <td className={`${td} font-display font-semibold text-lime`}>{formatEuro(x.app.nettoMensile)}</td>
+                <td className={`${td} text-paper/80`}>{formatEuro(x.app.nettoAnnuo / 14)}</td>
+                <td className={`${td} text-paper/80`}>{formatEuro(x.ordinario.nettoMensile)}</td>
+                <td className={`${td} font-display`}>{x.inAnno < 0 ? '−' : '+'}{formatEuro(Math.abs(x.inAnno))}</td>
+              </tr>
+            )
+          })}
+        </Tabella>
+        <Testo>
+          <p>
+            Attorno a 16.000 euro di RAL il vantaggio si riduce: versando meno contributi l'apprendista supera prima i 15.000 euro di imponibile e perde il trattamento integrativo. È una stima annuale: conta il reddito dell'intero anno, compresi altri lavori.
+          </p>
+          <p>
+            Hai meno di 30 anni e ti assumono stabilmente? Nel 2027 può spettarti lo <a href={pathGuida('irpef-under-30-2027')}>sconto IRPEF under 30</a>: controlla i requisiti.
+          </p>
+        </Testo>
+      </Sezione>
+      <Sezione id="come" titolo="Come fare il calcolo sul tuo stipendio">
+        <Testo>
+          <p>
+            Nel calcolatore qui sotto l'opzione apprendistato è già attiva. Inserisci la RAL della lettera di assunzione, oppure moltiplica il lordo mensile per 13 o 14. Se la paga cresce ogni anno, come prevedono molti contratti collettivi, rifai il calcolo a ogni scatto.
+          </p>
+        </Testo>
+      </Sezione>
+    </>
+  )
+}
+
+function PaginaPartTime() {
+  const r = partTime(28_000, 50)
+  const r75 = partTime(28_000, 75)
+  return (
+    <>
+      <HeroRisposta
+        h1={metaGuida({ tipo: 'guida', slug: 'stipendio-netto-part-time' }).h1}
+        chip={
+          <>
+            <Chip forte valore={formatEuro(r.ridotto.nettoMensile)} etichetta="al mese al 50%, da 28.000 € di RAL piena" />
+            <Chip valore={formatEuro(r75.ridotto.nettoMensile)} etichetta="al mese al 75%" />
+            <Chip valore={formatEuro(r.pieno.nettoMensile)} etichetta="al mese a tempo pieno" />
+          </>
+        }
+        risposta={<strong className="font-semibold">{rispostaPartTime()}</strong>}
+        sotto={`Contratto attivo tutto l'anno, nessun altro reddito. Stima per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+      />
+      <Sezione id="tabella" titolo="Netto al mese per percentuale di part time" sottotitolo="La prima colonna è la RAL che avresti a tempo pieno. Netto su 13 mensilità; le ore sono riferite a una settimana di 40.">
+        <Tabella caption="Stipendio netto part time per RAL a tempo pieno e percentuale" colonne={['RAL piena', 'Tempo pieno', ...PERCENTUALI_PART_TIME.map((p) => `${p}% (${(40 * p) / 100}h)`)]}>
+          {RAL_PART_TIME.map((ral) => (
+            <tr key={ral} className={riga}>
+              <th scope="row" className={rigaTh}><RalLink ral={ral} /></th>
+              <td className={`${td} text-paper/80`}>{formatEuro(datiRal(ral).mensile13)}</td>
+              {PERCENTUALI_PART_TIME.map((p) => (
+                <td key={p} className={`${td} font-display font-semibold`}>{formatEuro(partTime(ral, p).ridotto.nettoMensile)}</td>
+              ))}
+            </tr>
+          ))}
+        </Tabella>
+      </Sezione>
+      <Sezione id="due-lavori" titolo="Se hai due part time">
+        <Testo>
+          <p>
+            Le tasse si calcolano sulla somma dei redditi, ma ogni datore di lavoro vede solo il proprio. Se entrambi applicano detrazioni e bonus pieni, il conto arriva con la dichiarazione dei redditi. Per stimare il netto vero inserisci nel calcolatore la somma delle due RAL, poi chiedi a uno dei due datori di non applicare detrazioni e trattamento integrativo.
+          </p>
+        </Testo>
+      </Sezione>
+    </>
+  )
+}
+
 const TITOLI_GUIDE: Record<SlugGuida, { titolo: string; testo: string }> = {
+  'da-lordo-a-netto-mensile': { titolo: 'Da lordo a netto mensile', testo: 'La tabella per chi conosce il lordo in busta paga, da 1.000 a 5.000 euro.' },
+  'stipendio-netto-apprendistato': { titolo: 'Stipendio netto in apprendistato', testo: 'Quanto resta con i contributi ridotti al 5,84%, per ogni RAL.' },
+  'stipendio-netto-part-time': { titolo: 'Stipendio netto part time', testo: 'Il netto con 20, 24, 30 o 32 ore, e perché cala meno delle ore.' },
   'aumento-da-35000-a-40000-euro-netto': { titolo: 'Da 35.000 a 40.000 euro di RAL', testo: 'La fascia in cui un aumento rende meno, spiegata ogni 1.000 euro.' },
   '13-o-14-mensilita': { titolo: '13 o 14 mensilità', testo: 'Stesso netto annuo, buste paga diverse: tabella e contratti collettivi.' },
   'irpef-under-30-2027': { titolo: 'IRPEF under 30 nel 2027', testo: 'Chi paga le tasse solo sul 70% dello stipendio e quanto risparmia.' },
@@ -501,6 +660,9 @@ export function GuidaSopra({ pagina }: { pagina: PaginaGuida }) {
     case 'confronto':
       return <PaginaConfronto a={pagina.a} b={pagina.b} />
     case 'guida': {
+      if (pagina.slug === 'da-lordo-a-netto-mensile') return <PaginaLordoMensile />
+      if (pagina.slug === 'stipendio-netto-apprendistato') return <PaginaApprendistato />
+      if (pagina.slug === 'stipendio-netto-part-time') return <PaginaPartTime />
       if (pagina.slug === '13-o-14-mensilita') {
         const n = datiRal(30_000)
         return (

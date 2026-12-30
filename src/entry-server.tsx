@@ -7,10 +7,13 @@ import { ANNO } from './lib/stipendio'
 import { PATH_CLASSIFICA, PATH_CSV, RAL_CLASSIFICA, classifica, csvClassifica, rispostaClassifica } from './lib/classifica'
 import { STATO_2027 } from './lib/guide'
 import { formatEuro, formatNumero, impostaLocale } from './lib/format'
+import { NETTO_INDICIZZATI, RAL_INDICIZZATE } from './lib/indicizzate'
 import { TESTI } from './i18n'
 import { PAGINE_EN, jsonLdPaginaEn, metaPaginaEn } from './lib/pagineEn'
 import { LINGUE, LINGUE_ESTERE, infoLingua, type Lingua } from './i18n/lingue'
 
+export { DATA_CONTENUTI } from './lib/sito'
+export { indicizzata } from './lib/indicizzate'
 export { TUTTE_LE_PAGINE, LINGUE, LINGUE_ESTERE, PAGINE_EN, STATO_2027, PATH_CSV, csvClassifica }
 
 const json = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c')
@@ -118,11 +121,11 @@ export function tabelleLlms(siteUrl: string): string {
   italiano()
   const ral = RAL_PAGINE.map((r) => {
     const d = datiRal(r)
-    return `| [${formatNumero(r)} €](${siteUrl}${pathRal(r)}) | ${formatEuro(d.mensile13)} | ${formatEuro(d.mensile14)} | ${formatEuro(d.r13.nettoAnnuo)} |`
+    return `| ${RAL_INDICIZZATE.includes(r) ? `[${formatNumero(r)} €](${siteUrl}${pathRal(r)})` : `${formatNumero(r)} €`} | ${formatEuro(d.mensile13)} | ${formatEuro(d.mensile14)} | ${formatEuro(d.r13.nettoAnnuo)} |`
   })
   const netto = NETTO_PAGINE.map((n) => {
     const d = datiNetto(n)
-    return `| [${formatNumero(n)} €](${siteUrl}${pathNetto(n)}) | ${formatEuro(d.ral13)} | ${formatEuro(d.ral14)} |`
+    return `| ${NETTO_INDICIZZATI.includes(n) ? `[${formatNumero(n)} €](${siteUrl}${pathNetto(n)})` : `${formatNumero(n)} €`} | ${formatEuro(d.ral13)} | ${formatEuro(d.ral14)} |`
   })
   const regioni = classifica(RAL_CLASSIFICA).map((x) => `| ${x.posto} | ${x.nome} | ${formatEuro(x.annuo)} | ${formatEuro(x.mensile13)} | ${formatEuro(x.addizionale)} |`)
   return [
@@ -136,7 +139,7 @@ export function tabelleLlms(siteUrl: string): string {
     '',
     `## Stipendio netto ${ANNO} per RAL`,
     '',
-    'Ipotesi: dipendente a tempo indeterminato, Lombardia, addizionale comunale 0,8%, nessun familiare a carico. Ogni riga ha una pagina con il calcolo passo passo e il netto in tutte le regioni.',
+    'Ipotesi: dipendente a tempo indeterminato, Lombardia, addizionale comunale 0,8%, nessun familiare a carico. Le righe con il link hanno una pagina con il calcolo passo passo e il netto in tutte le regioni.',
     '',
     '| RAL | Netto mensile (13 mensilità) | Netto mensile (14 mensilità) | Netto annuo |',
     '|---|---|---|---|',

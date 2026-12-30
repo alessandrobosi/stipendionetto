@@ -13,7 +13,9 @@ import {
   pathRalEn,
   rispostaRalEn,
 } from '../lib/pagineEn'
-import { Box, Chip, Collegamenti, HeroRisposta, ListaFaq, Sezione, td, th, vicine } from './PagineSeo'
+import { Box, Chip, Collegamenti, HeroRisposta, ListaFaq, Sezione, td, th } from './PagineSeo'
+import { RAL_INDICIZZATE_EN, viciniIndicizzati } from '../lib/indicizzate'
+import { FONTE_STIPENDI, posizioneRalEn } from '../lib/contestoRal'
 
 export function BreadcrumbEn({ pagina }: { pagina: Pagina }) {
   const b = metaPaginaEn(pagina).breadcrumb
@@ -74,6 +76,15 @@ export function RalDettaglioEn({ ral }: { ral: number }) {
   ]
   return (
     <>
+      <Sezione id="contesto" titolo={`Is ${k} a good salary in Italy?`}>
+        <div className="mt-4 max-w-3xl space-y-4 leading-relaxed text-paper/80">
+          <p>{posizioneRalEn(ral)}</p>
+          <p className="text-sm text-muted">
+            Salary data for 2025: <a href={FONTE_STIPENDI.url} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-lime">{FONTE_STIPENDI.nome}</a>. The distribution thresholds also include variable pay.
+          </p>
+        </div>
+      </Sezione>
+
       <Sezione id="calcolo" titolo={`How net pay on ${k} gross is calculated`} sottotitolo={`Step by step for ${ANNO}, ${IPOTESI_EN}.`}>
         <Box>
           <table className="w-full min-w-[30rem] text-left">
@@ -164,7 +175,7 @@ export function RalFondoEn({ ral }: { ral: number }) {
       <Collegamenti
         titolo="Compare with other salaries"
         link={[
-          ...vicine(RAL_PAGINE, ral, 5).map((x) => ({ href: pathRalEn(x), testo: `${euroK(x)} gross`, attivo: x === ral })),
+          ...viciniIndicizzati(RAL_INDICIZZATE_EN, ral, 5).map((x) => ({ href: pathRalEn(x), testo: `${euroK(x)} gross`, attivo: x === ral })),
           { href: PATH_EN_INDICE_RAL, testo: 'All salaries →' },
         ]}
       />
@@ -180,7 +191,7 @@ export function IndiceRalEn() {
         <h1 className="text-4xl md:text-6xl">{metaPaginaEn({ tipo: 'indice-ral' }).h1}</h1>
         <p className="mt-4 max-w-3xl text-lg text-muted">
           Monthly and annual take-home pay in Italy for every gross salary (RAL) from €10,000 to €200,000, with Italian {ANNO} income tax (IRPEF), INPS, surcharges, tax credits
-          and the tax wedge cut. Estimate for {IPOTESI_EN}. Open a salary for the step-by-step calculation and the comparison across regions.
+          and the tax wedge cut. Estimate for {IPOTESI_EN}. Open a linked salary for the step-by-step calculation and the comparison across regions.
         </p>
       </section>
       <Sezione id="tabella" titolo={`Gross to net table ${ANNO}`}>
@@ -201,7 +212,7 @@ export function IndiceRalEn() {
                 return (
                   <tr key={ral} className="border-b border-line/50 last:border-0">
                     <th scope="row" className="px-5 py-3 font-display font-semibold">
-                      <a href={pathRalEn(ral)} className="hover:text-lime">{formatEuro(ral)}</a>
+                      {RAL_INDICIZZATE_EN.includes(ral) ? <a href={pathRalEn(ral)} className="hover:text-lime">{formatEuro(ral)}</a> : formatEuro(ral)}
                     </th>
                     <td className={`${td} font-display font-semibold`}>{formatEuro(d.mensile13)}</td>
                     <td className={`${td} text-paper/80`}>{formatEuro(d.mensile14)}</td>

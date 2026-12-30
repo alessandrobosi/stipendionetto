@@ -7,7 +7,10 @@ import { REGIONI_ORDINATE } from './regioni'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type RisultatoStipendio } from './stipendio'
 import { formatEuro, formatNumero, formatPercent } from './format'
 import { DATA_VERIFICA, PATH_CLASSIFICA, PATH_METODO, datasetClassifica, faqClassifica, faqMetodo, metaClassifica, metaMetodo } from './classifica'
+import { faqBuonoStipendio } from './contestoRal'
 import { PAGINE_GUIDA, faqGuida, metaGuida, paginaGuidaDaPath, pathPaginaGuida, type Faq, type PaginaGuida } from './guide'
+
+import { PROFILI } from './sito'
 
 export type { Faq }
 
@@ -172,6 +175,7 @@ export function faqRal(d: DatiRal): Faq[] {
       domanda: `Quanto è lo stipendio netto mensile con una RAL di ${k} euro?`,
       risposta: `${rispostaRal(d)} La stima vale per un ${IPOTESI}. A seconda della regione il netto su 13 mensilità va da ${formatEuro(d.min.mensile13)} (${d.min.nome}) a ${formatEuro(d.max.mensile13)} (${d.max.nome}).`,
     },
+    faqBuonoStipendio(d),
     {
       domanda: `Quanto si prende netto al mese con ${k} euro lordi su 14 mensilità?`,
       risposta: `Su 14 mensilità il netto è di circa ${formatEuro(d.mensile14)} al mese: il netto annuo resta ${formatEuro(d.r13.nettoAnnuo)}, ma è diviso in 14 buste paga, con la tredicesima a dicembre e la quattordicesima di solito a giugno o luglio. Su 12 mensilità sarebbero circa ${formatEuro(d.mensile12)} al mese.`,
@@ -228,7 +232,7 @@ export function metaPagina(p: Pagina): Meta {
     case 'home':
       return {
         path: '/',
-        title: `Calcolo Stipendio Netto ${ANNO}: da lordo a netto in 3 secondi | StipendioNetto`,
+        title: `Calcolo stipendio netto ${ANNO === 2026 ? '2026 e 2027' : ANNO}: da lordo a netto | StipendioNetto`,
         description: `Calcola lo stipendio netto ${ANNO} dalla RAL: IRPEF, contributi INPS, addizionali regionali, detrazioni e cuneo fiscale aggiornati. Gratis, senza pubblicità.`,
         h1: '',
         breadcrumb: [home],
@@ -314,6 +318,17 @@ export function jsonLdPagina(p: Pagina, siteUrl: string, faqHome: Faq[], dateMod
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: m.breadcrumb.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.nome, item: siteUrl + b.path })),
+    })
+  if (p.tipo === 'home')
+    out.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      name: 'StipendioNetto',
+      alternateName: ['Netto in busta', 'nettoinbusta.com'],
+      url: siteUrl + '/',
+      inLanguage: ['it-IT', 'en', 'es', 'de'],
+      publisher: { '@type': 'Organization', name: 'StipendioNetto', url: siteUrl + '/', sameAs: PROFILI },
     })
   if (p.tipo === 'classifica') out.push(datasetClassifica(siteUrl, 'it'))
   out.push({
