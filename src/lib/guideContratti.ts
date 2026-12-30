@@ -102,7 +102,7 @@ export function faqApprendistato(): Faq[] {
 
 /* ---------- Part time ---------- */
 
-export const PERCENTUALI_PART_TIME = [80, 75, 60, 50]
+export const PERCENTUALI_PART_TIME = [50, 60, 75, 80]
 export const RAL_PART_TIME = [20_000, 22_000, 24_000, 26_000, 28_000, 30_000, 32_000, 35_000, 40_000, 45_000, 50_000]
 
 /** Netto del part time con contratto attivo tutto l'anno: la RAL si riduce, i giorni di detrazione no */
