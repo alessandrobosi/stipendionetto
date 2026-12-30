@@ -11,9 +11,10 @@ const ssrEntry = pathToFileURL(`${root}dist-ssr/entry-server.js`).href
 
 const siteUrl = loadEnv('production', root, 'VITE_').VITE_SITE_URL?.replace(/\/+$/, '')
 if (!siteUrl) throw new Error('VITE_SITE_URL non definita (vedi .env)')
-const oggi = new Date().toISOString().slice(0, 10)
 
-const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE, STATO_2027, PATH_CSV, csvClassifica } = await import(ssrEntry)
+const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE, STATO_2027, PATH_CSV, csvClassifica, DATA_CONTENUTI, indicizzata } = await import(ssrEntry)
+/** Data dell'ultimo cambiamento dei contenuti, non della build (vedi src/lib/sito.ts) */
+const oggi = DATA_CONTENUTI
 const template = await readFile(`${dist}/index.html`, 'utf8')
 if (!template.includes('<div id="root"></div>')) throw new Error('Segnaposto #root non trovato in dist/index.html')
 
@@ -33,14 +34,17 @@ const metaEn = PAGINE_EN.map((p) => ({ p, m: metaPaginaInglese(p, siteUrl, oggi)
 const gruppi = new Map()
 const aggiungiGruppo = (voci) => voci.forEach(([, path]) => gruppi.set(path, voci))
 aggiungiGruppo(LINGUE.map((l) => [l.codice, l.home]))
-for (const { m } of metaEn) aggiungiGruppo([['it', m.pathIt], ['en', m.path]])
+// hreflang solo tra pagine indicizzabili in entrambe le lingue
+for (const { p, m } of metaEn) if (indicizzata(p) && indicizzata(p, 'en')) aggiungiGruppo([['it', m.pathIt], ['en', m.path]])
 const alternati = (path) => {
   const g = gruppi.get(path)
   return g ? [...g, ['x-default', g[0][1]]] : []
 }
 const hreflang = (path) => alternati(path).map(([c, u]) => `<link rel="alternate" hreflang="${c}" href="${siteUrl}${u}" />`)
 
-function pagina(p, { noindex = false } = {}) {
+const NOINDEX = '<meta name="robots" content="noindex, follow" />'
+
+function pagina(p, { noindex = !indicizzata(p) } = {}) {
   const m = metaPagina(p)
   const url = siteUrl + m.path
   let html = template
@@ -56,7 +60,7 @@ function pagina(p, { noindex = false } = {}) {
     html = sostituisci(html, /<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${esc(m.description)}" />`)
   }
   const extra = [
-    noindex ? '<meta name="robots" content="noindex" />' : '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />',
+    noindex ? NOINDEX : '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />',
     `<meta property="article:modified_time" content="${oggi}" />`,
     ...(noindex ? [] : hreflang(m.path)),
     ...jsonLd(p, siteUrl, oggi).map((j) => `<script type="application/ld+json">${j}</script>`),
@@ -85,7 +89,7 @@ function paginaEstera(lingua, p, m) {
   // Il WebApplication in italiano del template viene sostituito da quello tradotto
   html = sostituisci(html, /\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
   const extra = [
-    '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />',
+    indicizzata(p, lingua) ? '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />' : NOINDEX,
     `<meta property="article:modified_time" content="${oggi}" />`,
     ...LINGUE.filter((l) => l.codice !== lingua && alternati(m.path).some(([c]) => c === l.codice)).map((l) => `<meta property="og:locale:alternate" content="${l.ogLocale}" />`),
     ...hreflang(m.path),
@@ -107,7 +111,7 @@ for (const p of TUTTE_LE_PAGINE) {
   const file = fileDi(m.path)
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, html)
-  urls.push(m.path)
+  if (indicizzata(p)) urls.push(m.path)
   kb += html.length / 1024
 }
 const tradotte = [
@@ -119,7 +123,7 @@ for (const { lingua, p, m: meta } of tradotte) {
   const file = fileDi(m.path)
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, html)
-  urls.push(m.path)
+  if (indicizzata(p, lingua)) urls.push(m.path)
   kb += html.length / 1024
 }
 // Dati scaricabili della classifica per regione (BOM: Excel riconosce gli accenti)
@@ -151,4 +155,4 @@ for (const file of ['robots.txt', 'llms.txt']) {
   await writeFile(path, txt)
 }
 
-console.log(`Prerender completato: ${urls.length} pagine, ${Math.round(kb / 1024)} MB in totale`)
+console.log(`Prerender completato: ${TUTTE_LE_PAGINE.length + tradotte.length} pagine (${urls.length} in sitemap), ${Math.round(kb / 1024)} MB in totale`)

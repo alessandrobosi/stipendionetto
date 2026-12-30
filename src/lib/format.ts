@@ -20,4 +20,10 @@ export const localeCorrente = () => locale
 export const formatEuro = (n: number) => eur.format(n)
 export const formatEuroCent = (n: number) => eur2.format(n)
 export const formatNumero = (n: number) => num.format(n)
+/** Percentuale con l'articolo giusto: "il 60%", "l'80,6%", "del 12%", "dell'82%" */
+export const percentoCon = (articolo: 'il' | 'del', n: number) => {
+  const t = formatPercent(n)
+  const vocale = /^(8|11(?!\d))/.test(t)
+  return articolo === 'il' ? `${vocale ? "l'" : 'il '}${t}` : `${vocale ? "dell'" : 'del '}${t}`
+}
 export const formatPercent = (n: number) => `${n.toLocaleString(locale, { maximumFractionDigits: 1 })}%`

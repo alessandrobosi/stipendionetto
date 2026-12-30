@@ -18,6 +18,7 @@ import {
   type Anno,
   type RisultatoStipendio,
 } from './stipendio'
+import { faqApprendistato, faqLordoMensile, faqPartTime, lordoMensile, rispostaApprendistato, rispostaPartTime } from './guideContratti'
 
 export interface Faq {
   domanda: string
@@ -46,8 +47,9 @@ export const CONFRONTI: [number, number][] = [
 ]
 export const pathConfronto = (a: number, b: number) => `/guide/${a}-o-${b}-euro-ral-differenza-netto`
 
-export type SlugGuida = 'aumento-da-35000-a-40000-euro-netto' | 'irpef-under-30-2027' | '13-o-14-mensilita'
-export const GUIDE: SlugGuida[] = ['aumento-da-35000-a-40000-euro-netto', '13-o-14-mensilita', 'irpef-under-30-2027']
+export type SlugContratti = 'da-lordo-a-netto-mensile' | 'stipendio-netto-apprendistato' | 'stipendio-netto-part-time'
+export type SlugGuida = 'aumento-da-35000-a-40000-euro-netto' | 'irpef-under-30-2027' | '13-o-14-mensilita' | SlugContratti
+export const GUIDE: SlugGuida[] = ['da-lordo-a-netto-mensile', 'stipendio-netto-apprendistato', 'stipendio-netto-part-time', 'aumento-da-35000-a-40000-euro-netto', '13-o-14-mensilita', 'irpef-under-30-2027']
 export const pathGuida = (slug: SlugGuida) => `/guide/${slug}`
 
 const calcola = (ral: number, anno: Anno = ANNO): RisultatoStipendio => calcolaStipendio({ ...DEFAULT_INPUT, ral, anno })
@@ -437,6 +439,30 @@ export function metaGuida(p: PaginaGuida) {
       }
     }
     case 'guida':
+      if (p.slug === 'da-lordo-a-netto-mensile')
+        return {
+          path,
+          title: `Da lordo a netto mensile ${ANNO}: tabella da 1.000 a 5.000 € | StipendioNetto`,
+          description: `1.600 euro lordi al mese sono circa ${formatEuro(lordoMensile(1_600).netto13)} netti, 2.000 circa ${formatEuro(lordoMensile(2_000).netto13)}. Tabella ${ANNO} dal lordo mensile al netto, su 13 e 14 mensilità.`,
+          h1: `Da lordo a netto mensile: la tabella ${ANNO}`,
+          breadcrumb: [home, guide, { nome: 'Da lordo a netto mensile', path }],
+        }
+      if (p.slug === 'stipendio-netto-apprendistato')
+        return {
+          path,
+          title: `Stipendio netto apprendistato ${ANNO}: calcolo e tabella | StipendioNetto`,
+          description: `${rispostaApprendistato()} Tabella per ogni RAL e differenza con un contratto ordinario.`,
+          h1: `Stipendio netto in apprendistato (${ANNO})`,
+          breadcrumb: [home, guide, { nome: 'Apprendistato', path }],
+        }
+      if (p.slug === 'stipendio-netto-part-time')
+        return {
+          path,
+          title: `Stipendio netto part time ${ANNO}: 20, 24, 30 ore, tabella | StipendioNetto`,
+          description: `${rispostaPartTime()}`,
+          h1: `Stipendio netto part time: quanto resta con meno ore (${ANNO})`,
+          breadcrumb: [home, guide, { nome: 'Part time', path }],
+        }
       if (p.slug === '13-o-14-mensilita')
         return {
           path,
@@ -474,6 +500,9 @@ export function faqGuida(p: PaginaGuida): Faq[] {
     case 'confronto':
       return faqConfronto(p.a, p.b)
     case 'guida':
+      if (p.slug === 'da-lordo-a-netto-mensile') return faqLordoMensile()
+      if (p.slug === 'stipendio-netto-apprendistato') return faqApprendistato()
+      if (p.slug === 'stipendio-netto-part-time') return faqPartTime()
       return p.slug === 'irpef-under-30-2027' ? faqUnder30() : p.slug === '13-o-14-mensilita' ? faqMensilita() : faqCuneo()
   }
 }

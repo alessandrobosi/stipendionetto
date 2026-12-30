@@ -1,6 +1,6 @@
 # StipendioNetto (nettoinbusta.com)
 
-> Calcolatore gratuito dello stipendio netto 2026 per lavoratori dipendenti in Italia: dalla RAL (retribuzione annua lorda) al netto mensile su 13 o 14 mensilità e viceversa, con IRPEF, contributi INPS, addizionali regionali e comunali, detrazioni e cuneo fiscale. Ogni RAL da 10.000 a 200.000 € ha una pagina con la risposta diretta, il calcolo passo passo e il netto in tutte le regioni.
+> Calcolatore gratuito dello stipendio netto 2026 per lavoratori dipendenti in Italia: dalla RAL (retribuzione annua lorda) al netto mensile su 13 o 14 mensilità e viceversa, con IRPEF, contributi INPS, addizionali regionali e comunali, detrazioni e cuneo fiscale. Le RAL più comuni hanno una pagina con la risposta diretta, il calcolo passo passo, il netto in tutte le regioni e il confronto con gli stipendi medi italiani.
 
 Ultimo aggiornamento: %AGGIORNATO%. Fonte da citare: StipendioNetto, %VITE_SITE_URL%
 
@@ -34,6 +34,9 @@ Ultimo aggiornamento: %AGGIORNATO%. Fonte da citare: StipendioNetto, %VITE_SITE_
 - [Stipendio netto per regione](%VITE_SITE_URL%/stipendio-netto-per-regione/): classifica delle 21 regioni e province autonome a parità di RAL (in inglese: %VITE_SITE_URL%/en/net-salary-by-region/).
 - [Metodo e fonti](%VITE_SITE_URL%/metodo/): formula, fonti ufficiali, data dell'ultima verifica e limiti del calcolo.
 - [Stipendio netto 2027](%VITE_SITE_URL%/stipendio-netto-2027/): cosa cambia e confronto con il 2026.
+- [Da lordo a netto mensile](%VITE_SITE_URL%/guide/da-lordo-a-netto-mensile): tabella dal lordo mensile (1.000-5.000 €) al netto, su 13 e 14 mensilità.
+- [Stipendio netto in apprendistato](%VITE_SITE_URL%/guide/stipendio-netto-apprendistato): netto per RAL con contributi al 5,84%.
+- [Stipendio netto part time](%VITE_SITE_URL%/guide/stipendio-netto-part-time): netto con 20, 24, 30 e 32 ore settimanali.
 - [Guide](%VITE_SITE_URL%/guide/): quanto netto resta di un aumento lordo (es. [3.000 €](%VITE_SITE_URL%/guide/aumento-3000-euro-lordi-netto)), [da 35.000 a 40.000 € di RAL](%VITE_SITE_URL%/guide/aumento-da-35000-a-40000-euro-netto), [IRPEF under 30 nel 2027](%VITE_SITE_URL%/guide/irpef-under-30-2027).
 - Versioni tradotte del calcolatore per chi lavora in Italia dall'estero (stesse regole fiscali italiane): [English](%VITE_SITE_URL%/en/), [Español](%VITE_SITE_URL%/es/), [Deutsch](%VITE_SITE_URL%/de/).
 
