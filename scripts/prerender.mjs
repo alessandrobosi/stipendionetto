@@ -12,7 +12,7 @@ const ssrEntry = pathToFileURL(`${root}dist-ssr/entry-server.js`).href
 const siteUrl = loadEnv('production', root, 'VITE_').VITE_SITE_URL?.replace(/\/+$/, '')
 if (!siteUrl) throw new Error('VITE_SITE_URL non definita (vedi .env)')
 
-const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE, STATO_2027, PATH_CSV, csvClassifica, DATA_CONTENUTI, indicizzata } = await import(ssrEntry)
+const { render, jsonLd, metaPagina, metaHomeEstera, metaPaginaInglese, tabelleLlms, TUTTE_LE_PAGINE, PAGINE_EN, LINGUE, LINGUE_ESTERE, STATO_2027, PATH_CSV, pathCsv, ANNI, csvClassifica, DATA_CONTENUTI, indicizzata } = await import(ssrEntry)
 /** Data dell'ultimo cambiamento dei contenuti, non della build (vedi src/lib/sito.ts) */
 const oggi = DATA_CONTENUTI
 const template = await readFile(`${dist}/index.html`, 'utf8')
@@ -128,7 +128,8 @@ for (const { lingua, p, m: meta } of tradotte) {
 }
 // Dati scaricabili della classifica per regione (BOM: Excel riconosce gli accenti)
 await mkdir(dirname(`${dist}${PATH_CSV}`), { recursive: true })
-await writeFile(`${dist}${PATH_CSV}`, '\uFEFF' + csvClassifica())
+// Un file per anno: i link al CSV 2026 già in giro continuano a funzionare
+for (const anno of ANNI) await writeFile(`${dist}${pathCsv(anno)}`, '\uFEFF' + csvClassifica(anno))
 
 // 404 vera (altrimenti Cloudflare Pages serve la home con 200 per ogni percorso sconosciuto)
 const { html: nf } = pagina({ tipo: 'home' }, { noindex: true })

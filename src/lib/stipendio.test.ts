@@ -97,7 +97,7 @@ describe('stato nell\'URL', () => {
 describe('taxFreedomDay', () => {
   it('cade in primavera per una RAL media', () => {
     const d = taxFreedomDay(calcolaStipendio(DEFAULT_INPUT))!
-    expect(d.getUTCFullYear()).toBe(2026)
+    expect(d.getUTCFullYear()).toBe(2027)
     expect(d.getUTCMonth()).toBeGreaterThanOrEqual(1)
     expect(d.getUTCMonth()).toBeLessThanOrEqual(4)
   })

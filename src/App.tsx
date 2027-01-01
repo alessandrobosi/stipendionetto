@@ -17,7 +17,7 @@ import { LinguaContext, useLingua, useT } from './i18n'
 import { LINGUE, type Lingua } from './i18n/lingue'
 import type { Pagina } from './lib/pagine'
 import { PATH_METODO, RAL_CLASSIFICA, RAL_ESEMPIO } from './lib/classifica'
-import { PATH_2027, PATH_GUIDE, type PaginaGuida } from './lib/guide'
+import { PATH_2027, PATH_GUIDE, RAL_INIZIO_RISPARMIO, type PaginaGuida } from './lib/guide'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type InputStipendio } from './lib/stipendio'
 import { linkCaffe } from './lib/sito'
 import { arrotonda, conVisita, fasciaRal, traccia } from './lib/tracciamento'
@@ -281,7 +281,7 @@ function Contenuto({ pagina }: { pagina: Pagina }) {
         {pagina.tipo !== 'ral' && <Breakdown risultato={risultato} input={input} />}
         {home && <VibeCheck risultato={risultato} mensilita={input.mensilita} anno={input.anno ?? ANNO} />}
         {home && <RalTable input={input} ralAttuale={risultato.ral} onSeleziona={selezionaRal} />}
-        {pagina.tipo === 'ral' && !estera && ANNO === 2026 && <Ral2027 ral={pagina.ral} />}
+        {pagina.tipo === 'ral' && !estera && pagina.ral > RAL_INIZIO_RISPARMIO && <Ral2027 ral={pagina.ral} />}
         {pagina.tipo === 'ral' && (estera ? <RalFondoEn ral={pagina.ral} /> : <RalFondo ral={pagina.ral} />)}
         {pagina.tipo === 'netto' && <NettoFondo netto={pagina.netto} />}
         {isGuida(pagina) && <GuidaSotto pagina={pagina} />}

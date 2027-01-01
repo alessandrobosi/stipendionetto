@@ -3,7 +3,7 @@
  * Il testo in apertura risponde subito alla domanda, così è facile da citare per Google e per i motori generativi.
  */
 import type { ReactNode } from 'react'
-import { ANNO } from '../lib/stipendio'
+import { ANNO, NOTA_DATI_2026 } from '../lib/stipendio'
 import { useLingua, useT } from '../i18n'
 import { indiceRalPer, pathRalPer } from '../i18n/percorsi'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
@@ -32,7 +32,7 @@ import {
   type Pagina,
 } from '../lib/pagine'
 
-const AGGIORNATO = `dicembre ${ANNO}`
+const AGGIORNATO = 'gennaio 2027'
 
 export function Breadcrumb({ pagina }: { pagina: Pagina }) {
   const b = metaPagina(pagina).breadcrumb
@@ -146,7 +146,7 @@ export function RalHero({ ral }: { ral: number }) {
       risposta={<strong className="font-semibold">{rispostaRal(d)}</strong>}
       sotto={
         <>
-          Stima per un {IPOTESI}. A seconda della regione il netto su 13 mensilità va da {formatEuro(d.min.mensile13)} a {formatEuro(d.max.mensile13)}. Regole fiscali {ANNO}, aggiornato a {AGGIORNATO}. Per il tuo caso esatto usa il calcolatore qui sotto. <a href={PATH_METODO} className="underline underline-offset-2 hover:text-lime">Metodo e fonti</a>.
+          Stima per un {IPOTESI}. A seconda della regione il netto su 13 mensilità va da {formatEuro(d.min.mensile13)} a {formatEuro(d.max.mensile13)}. Regole fiscali {ANNO}, aggiornato a {AGGIORNATO}. {NOTA_DATI_2026} Per il tuo caso esatto usa il calcolatore qui sotto. <a href={PATH_METODO} className="underline underline-offset-2 hover:text-lime">Metodo e fonti</a>.
         </>
       }
     />
@@ -159,7 +159,7 @@ export function RalDettaglio({ ral }: { ral: number }) {
   const k = formatNumero(ral)
   const righe: [string, number, string?][] = [
     ['RAL (retribuzione annua lorda)', r.ral],
-    ['Contributi INPS a carico del dipendente', -r.contributiInps, ral > 56_224 ? '9,19% + 1% oltre 56.224 €' : '9,19%'],
+    ['Contributi INPS a carico del dipendente', -r.contributiInps, ral > 56_224 ? '9,19% + 1% oltre 56.224 € (soglia 2026)' : '9,19%'],
     ['Imponibile IRPEF', r.imponibile],
     ['IRPEF lorda (23% / 33% / 43%)', -r.irpefLorda],
     ['Detrazione per lavoro dipendente', r.detrazioneLavoro],
@@ -316,7 +316,7 @@ export function NettoHero({ netto }: { netto: number }) {
         </>
       }
       risposta={<strong className="font-semibold">{rispostaNetto(d)}</strong>}
-      sotto={<>Stima per un {IPOTESI}. Regole fiscali {ANNO}, aggiornato a {AGGIORNATO}. Personalizza regione, mensilità e familiari nel calcolatore qui sotto. <a href={PATH_METODO} className="underline underline-offset-2 hover:text-lime">Metodo e fonti</a>.</>}
+      sotto={<>Stima per un {IPOTESI}. Regole fiscali {ANNO}, aggiornato a {AGGIORNATO}. {NOTA_DATI_2026} Personalizza regione, mensilità e familiari nel calcolatore qui sotto. <a href={PATH_METODO} className="underline underline-offset-2 hover:text-lime">Metodo e fonti</a>.</>}
     />
   )
 }
@@ -487,7 +487,7 @@ export function LinkPopolari() {
         </div>
         {lingua === 'it' && (
           <div className="md:col-span-2">
-            <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">Guide, confronti e novità 2027</h3>
+            <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">Guide e confronti</h3>
             <ul className="flex flex-wrap gap-2">
               {[
                 [PATH_2027, 'Stipendio netto 2027'],

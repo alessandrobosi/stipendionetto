@@ -1,6 +1,6 @@
 /** Sezioni della pagina "stipendio netto 2027" e delle guide. Stessa struttura delle pagine per RAL: prima la risposta, poi i numeri. */
 import type { ReactNode } from 'react'
-import { ANNO } from '../lib/stipendio'
+import { ANNO, NOTA_DATI_2026 } from '../lib/stipendio'
 import { formatEuro, formatNumero, formatPercent } from '../lib/format'
 import { IPOTESI, datiRal, pathRal } from '../lib/pagine'
 import { CCNL, MENSILITA_CCNL } from '../lib/ccnl'
@@ -89,6 +89,7 @@ function Testo({ children }: { children: ReactNode }) {
 /* ---------- 2027 ---------- */
 
 const FONTI: { href: string; testo: string }[] = [
+  { href: 'https://www.dottrinalavoro.it/wp-content/uploads/2026/12/242-2026_Legge_Bilancio_2027.pdf', testo: 'Legge 30 dicembre 2026, n. 242, testo della Gazzetta Ufficiale (IRPEF: art. 1 comma 29)' },
   { href: 'https://documenti.camera.it/leg19/dossier/pdf/ID0016i.pdf', testo: 'Parlamento, dossier sulla legge di bilancio 2027 (A.S. 2132)' },
   { href: 'https://documenti.camera.it/leg19/dossier/pdf/ID0016e.pdf', testo: 'Camera, sintesi del testo approvato (A.C. 3174-bis-A/R)' },
 ]
@@ -200,7 +201,7 @@ function Corpo2027() {
 /** Riquadro nelle pagine per singola RAL */
 export function Ral2027({ ral }: { ral: number }) {
   return (
-    <Sezione id="anno-2027" titolo={`E nel 2027 con ${formatNumero(ral)} euro di RAL?`}>
+    <Sezione id="anno-2027" titolo={`Cosa cambia dal 2026 con ${formatNumero(ral)} euro di RAL`}>
       <Testo>
         <p>{frase2027(ral)}</p>
         <p>
@@ -222,7 +223,7 @@ function HeroAumento({ importo }: { importo: number }) {
         <Chip key={r.da} forte={i === 0} valore={`+${formatEuro(r.nettoMese13)}`} etichetta={`netti al mese, da ${formatNumero(r.da)} € di RAL`} />
       ))}
       risposta={<strong className="font-semibold">{rispostaAumento(importo)}</strong>}
-      sotto={`Stima per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+      sotto={`Stima per un ${IPOTESI}. Regole fiscali ${ANNO}. ${NOTA_DATI_2026}`}
     />
   )
 }
@@ -251,12 +252,12 @@ function CorpoAumento({ importo }: { importo: number }) {
           <p>
             La quota che resta è più bassa tra 35.000 e 44.000 euro di RAL, dove calano insieme due detrazioni: <a href={pathGuida('aumento-da-35000-a-40000-euro-netto')}>qui spieghiamo perché</a>.
           </p>
-          {ANNO === 2026 && cambia.length > 0 && (
+          {cambia.length > 0 && (
             <p>
-              Con le regole 2027 cambia qualcosa solo per le RAL più alte:{' '}
+              Rispetto alle regole 2026 cambia qualcosa solo per le RAL più alte:{' '}
               {cambia.map(({ a, b }, i) => (
                 <span key={a.da}>
-                  {i > 0 && '; '}partendo da {formatNumero(a.da)} euro l'aumento varrebbe {formatEuro(b.nettoAnno)} netti all'anno invece di {formatEuro(a.nettoAnno)}
+                  {i > 0 && '; '}partendo da {formatNumero(a.da)} euro l'aumento vale {formatEuro(b.nettoAnno)} netti all'anno invece di {formatEuro(a.nettoAnno)}
                 </span>
               ))}
               . <a href={PATH_2027}>Vedi le novità 2027</a>.
@@ -279,7 +280,7 @@ function CorpoAumento({ importo }: { importo: number }) {
 
 function PaginaConfronto({ a, b }: { a: number; b: number }) {
   const c = confrontoRal(a, b)
-  const annuo2027 = aumento(a, b - a, 2027).nettoAnno
+  const annuo2026 = aumento(a, b - a, 2026).nettoAnno
   const addizionali = (r: typeof c.a) => r.addizionaleRegionale + r.addizionaleComunale
   const bonus = (r: typeof c.a) => r.trattamentoIntegrativo + r.bonusCuneo
   const voci: [string, number, number, boolean?][] = [
@@ -305,7 +306,7 @@ function PaginaConfronto({ a, b }: { a: number; b: number }) {
           </>
         }
         risposta={<strong className="font-semibold">{rispostaConfronto(a, b)}</strong>}
-        sotto={`Stima per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+        sotto={`Stima per un ${IPOTESI}. Regole fiscali ${ANNO}. ${NOTA_DATI_2026}`}
       />
       <Sezione id="voci" titolo="Voce per voce">
         <Tabella caption={`Confronto tra RAL di ${formatNumero(a)} e ${formatNumero(b)} euro`} colonne={['Voce', formatEuro(a), formatEuro(b), 'Differenza']}>
@@ -324,9 +325,9 @@ function PaginaConfronto({ a, b }: { a: number; b: number }) {
           <p>
             Calcolo completo per <a href={pathRal(a)}>{formatNumero(a)} euro</a> e per <a href={pathRal(b)}>{formatNumero(b)} euro</a> di RAL.
           </p>
-          {ANNO === 2026 && annuo2027 - c.annuo >= 0.5 && (
+          {c.annuo - annuo2026 >= 0.5 && (
             <p>
-              Con le regole 2027 la differenza sale a {formatEuro(annuo2027)} netti all'anno, perché l'aliquota del 33% arriva fino a 55.000 euro di imponibile. <a href={PATH_2027}>Vedi le novità 2027</a>.
+              Con le regole 2026 la differenza era di {formatEuro(annuo2026)} netti all'anno: dal 2027 è più alta perché l'aliquota del 33% arriva fino a 55.000 euro di imponibile. <a href={PATH_2027}>Vedi le novità 2027</a>.
             </p>
           )}
         </Testo>
@@ -366,7 +367,7 @@ function CorpoCuneo() {
         <p>
           La detrazione del cuneo fiscale vale 1.000 euro fino a 32.000 euro di imponibile, poi scende fino ad azzerarsi a 40.000. Nella stessa fascia cala anche la detrazione per lavoro dipendente, che finisce a 50.000 euro. In più, superati 35.000 euro di imponibile si perdono 65 euro di detrazione in un colpo solo: è lo scalino che si vede nella riga con il netto più basso.
         </p>
-        <p>Nel 2027 questa fascia non cambia: il nuovo scaglione riguarda solo gli imponibili sopra i 50.000 euro.</p>
+        <p>Rispetto al 2026 questa fascia non cambia: il nuovo scaglione riguarda solo gli imponibili sopra i 50.000 euro.</p>
       </Testo>
     </Sezione>
   )
@@ -453,7 +454,7 @@ function PaginaLordoMensile() {
           <Chip key={x} forte={i === 0} valore={formatEuro(lordoMensile(x).netto13)} etichetta={`netti con ${formatNumero(x)} € lordi al mese`} />
         ))}
         risposta={<strong className="font-semibold">{rispostaLordoMensile()}</strong>}
-        sotto={`Netto medio mensile per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+        sotto={`Netto medio mensile per un ${IPOTESI}. Regole fiscali ${ANNO}. ${NOTA_DATI_2026}`}
       />
       <Sezione id="tabella" titolo="Dal lordo in busta paga al netto" sottotitolo="Cerca il tuo lordo mensile (la paga base più le voci fisse) e leggi la colonna con le tue mensilità.">
         <Tabella caption="Stipendio netto per lordo mensile, su 13 e 14 mensilità" colonne={['Lordo al mese', 'Netto su 13', 'RAL su 13', 'Netto su 14', 'RAL su 14']}>
@@ -507,7 +508,7 @@ function PaginaApprendistato() {
           </>
         }
         risposta={<strong className="font-semibold">{rispostaApprendistato()}</strong>}
-        sotto={`Stima con residenza in Lombardia, addizionale comunale 0,8%, nessun familiare a carico. Regole fiscali ${ANNO}.`}
+        sotto={`Stima con residenza in Lombardia, addizionale comunale 0,8%, nessun familiare a carico. Regole fiscali ${ANNO}. ${NOTA_DATI_2026}`}
       />
       <Sezione id="tabella" titolo="Netto dell'apprendista per RAL" sottotitolo="Netto al mese su 13 mensilità, a confronto con un contratto ordinario a parità di lordo.">
         <Tabella caption="Stipendio netto in apprendistato per RAL" colonne={['RAL', 'Apprendista', 'Su 14', 'Contratto ordinario', "In più all'anno"]}>
@@ -559,7 +560,7 @@ function PaginaPartTime() {
           </>
         }
         risposta={<strong className="font-semibold">{rispostaPartTime()}</strong>}
-        sotto={`Contratto attivo tutto l'anno, nessun altro reddito. Stima per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+        sotto={`Contratto attivo tutto l'anno, nessun altro reddito. Stima per un ${IPOTESI}. Regole fiscali ${ANNO}. ${NOTA_DATI_2026}`}
       />
       <Sezione id="tabella" titolo="Netto al mese per percentuale di part time" sottotitolo="La prima colonna è la RAL che avresti a tempo pieno. Netto su 13 mensilità; le ore sono riferite a una settimana di 40.">
         <Tabella caption="Stipendio netto part time per RAL a tempo pieno e percentuale" colonne={['RAL piena', 'Tempo pieno', ...PERCENTUALI_PART_TIME.map((p) => `${p}% (${(40 * p) / 100}h)`)]}>
@@ -677,7 +678,7 @@ export function GuidaSopra({ pagina }: { pagina: PaginaGuida }) {
                 </>
               }
               risposta={<strong className="font-semibold">{rispostaMensilita()}</strong>}
-              sotto={`Stima per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+              sotto={`Stima per un ${IPOTESI}. Regole fiscali ${ANNO}. ${NOTA_DATI_2026}`}
             />
             <CorpoMensilita />
           </>
@@ -705,7 +706,7 @@ export function GuidaSopra({ pagina }: { pagina: PaginaGuida }) {
               )
             }
             risposta={<strong className="font-semibold">{under ? rispostaUnder30() : rispostaCuneo()}</strong>}
-            sotto={under ? STATO_2027 : `Stima per un ${IPOTESI}. Regole fiscali ${ANNO}.`}
+            sotto={under ? STATO_2027 : `Stima per un ${IPOTESI}. Regole fiscali ${ANNO}. ${NOTA_DATI_2026}`}
           />
           {under ? <CorpoUnder30 /> : <CorpoCuneo />}
         </>

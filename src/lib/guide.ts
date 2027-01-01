@@ -2,7 +2,7 @@
  * Pagina "stipendio netto 2027" e guide su domande precise (aumenti di RAL, cuneo tra 35.000 e 40.000 €, under 30).
  * Le cifre arrivano tutte dal motore di calcolo. Qui solo dati e testi; i componenti sono in PagineGuide.tsx.
  *
- * Fonti 2027 (dicembre 2026): Camera, dossier "Legge di bilancio 2027", A.S. 2132 (art. 1 c. 29 per l'IRPEF);
+ * Fonti 2027: L. 242/2026 (GU 302 del 30/12/2026, S.O. 48), art. 1 c. 29 per l'IRPEF e c. 25 per i rinnovi; Camera, dossier "Legge di bilancio 2027", A.S. 2132 (art. 1 c. 29 per l'IRPEF);
  * D.M. 13/11/2026 (GU 274 del 24/11/2026) per la perequazione provvisoria del 3,2%.
  */
 import { REGIONI_ORDINATE } from './regioni'
@@ -56,7 +56,7 @@ const calcola = (ral: number, anno: Anno = ANNO): RisultatoStipendio => calcolaS
 
 /** Le regole 2027 sono legge o ancora un testo in attesa del voto finale? */
 export const STATO_2027 = LEGGE_2027_DEFINITIVA
-  ? 'La legge di bilancio 2027 è stata approvata in via definitiva dal Senato il 29 dicembre 2026. Le nuove regole valgono dal 1° gennaio 2027.'
+  ? 'La legge di bilancio 2027 (L. 242/2026) è stata pubblicata in Gazzetta Ufficiale il 30 dicembre 2026. Le nuove regole valgono dal 1° gennaio 2027.'
   : 'La legge di bilancio 2027 è stata approvata dalla Camera il 22 dicembre 2026. Manca il voto finale del Senato, previsto per il 29 dicembre: fino ad allora i numeri 2027 sono provvisori.'
 
 /* ---------- 2026 e 2027 a confronto ---------- */
@@ -130,7 +130,7 @@ export function faq2027(): Faq[] {
     {
       domanda: 'Il taglio del cuneo fiscale resta nel 2027?',
       risposta:
-        'Sì. È una misura strutturale (L. 207/2024) e il testo della manovra 2027 non la cambia: somma non tassata per redditi fino a 20.000 euro e detrazione fino a 1.000 euro tra 20.000 e 40.000 euro. Anche le detrazioni per lavoro dipendente restano quelle del 2026.',
+        'Sì. È una misura strutturale (L. 207/2024) e la legge di bilancio 2027 non la cambia: somma non tassata per redditi fino a 20.000 euro e detrazione fino a 1.000 euro tra 20.000 e 40.000 euro. Anche le detrazioni per lavoro dipendente restano quelle del 2026.',
     },
     {
       domanda: 'I contributi INPS cambiano nel 2027?',
@@ -194,7 +194,7 @@ export function faqAumento(importo: number): Faq[] {
     {
       domanda: 'E se l\'aumento viene dal rinnovo del contratto collettivo?',
       risposta:
-        `Nel settore privato la manovra 2027 prevede un'imposta sostitutiva del 5% sugli aumenti pagati nel 2027 per i rinnovi dei contratti collettivi firmati tra il 2024 e il 2027, se nel 2026 il reddito da lavoro dipendente non ha superato 33.000 euro. In quel caso il netto è più alto di quello in tabella. Non vale per gli aumenti individuali concordati con l'azienda.${LEGGE_2027_DEFINITIVA ? '' : ' La norma attende il voto finale del Senato.'}`,
+        `Nel settore privato la legge di bilancio 2027 (L. 242/2026, comma 25) prevede un'imposta sostitutiva del 5% sugli aumenti pagati nel 2027 per i rinnovi dei contratti collettivi firmati tra il 2024 e il 2027, se nel 2026 il reddito da lavoro dipendente non ha superato 33.000 euro. In quel caso il netto è più alto di quello in tabella. Non vale per gli aumenti individuali concordati con l'azienda.${LEGGE_2027_DEFINITIVA ? '' : ' La norma attende il voto finale del Senato.'}`,
     },
     {
       domanda: `Quanto è ${k} euro lordi all'anno su ogni busta paga?`,

@@ -40,7 +40,7 @@ const REGIONI_EN: Record<string, string> = {
 export const nomeRegioneEn = (id: string, nome: string) => REGIONI_EN[id] ?? nome
 
 export const IPOTESI_EN = 'an employee on a permanent contract, tax resident in Lombardy (Milan area), with a 0.8% municipal surcharge and no dependents'
-export const AGGIORNATO_EN = `December ${ANNO}`
+export const AGGIORNATO_EN = 'January 2027'
 
 export const euroK = (n: number) => formatEuro(Math.round(n))
 

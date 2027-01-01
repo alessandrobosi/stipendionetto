@@ -14,4 +14,4 @@ export const PROFILI = ['https://www.youtube.com/@nettoinbusta_it', 'https://www
  * Data dell'ultimo cambiamento vero dei contenuti (testi, regole, tabelle), usata in sitemap e dati strutturati.
  * Si aggiorna a mano: se cambiasse a ogni pubblicazione, Google smetterebbe di fidarsi della data.
  */
-export const DATA_CONTENUTI = '2026-12-30'
+export const DATA_CONTENUTI = '2027-01-01'

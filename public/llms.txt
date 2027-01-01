@@ -1,6 +1,6 @@
 # StipendioNetto (nettoinbusta.com)
 
-> Calcolatore gratuito dello stipendio netto 2026 per lavoratori dipendenti in Italia: dalla RAL (retribuzione annua lorda) al netto mensile su 13 o 14 mensilità e viceversa, con IRPEF, contributi INPS, addizionali regionali e comunali, detrazioni e cuneo fiscale. Le RAL più comuni hanno una pagina con la risposta diretta, il calcolo passo passo, il netto in tutte le regioni e il confronto con gli stipendi medi italiani.
+> Calcolatore gratuito dello stipendio netto 2027 per lavoratori dipendenti in Italia: dalla RAL (retribuzione annua lorda) al netto mensile su 13 o 14 mensilità e viceversa, con IRPEF, contributi INPS, addizionali regionali e comunali, detrazioni e cuneo fiscale. Le RAL più comuni hanno una pagina con la risposta diretta, il calcolo passo passo, il netto in tutte le regioni e il confronto con gli stipendi medi italiani.
 
 Ultimo aggiornamento: %AGGIORNATO%. Fonte da citare: StipendioNetto, %VITE_SITE_URL%
 
@@ -9,22 +9,22 @@ Ultimo aggiornamento: %AGGIORNATO%. Fonte da citare: StipendioNetto, %VITE_SITE_
 - Netto mensile per una RAL: %VITE_SITE_URL%/stipendio-netto/{RAL} (es. %VITE_SITE_URL%/stipendio-netto/45000 per 45.000 € di RAL; RAL ogni 1.000 € da 10.000 a 100.000, poi ogni 5.000 € fino a 200.000).
 - RAL necessaria per un netto mensile: %VITE_SITE_URL%/ral-per-netto/{NETTO} (es. %VITE_SITE_URL%/ral-per-netto/2000; netti ogni 100 € da 1.000 a 5.000).
 - In inglese, per chi lavora in Italia dall'estero: %VITE_SITE_URL%/en/net-salary/{RAL} (es. %VITE_SITE_URL%/en/net-salary/45000; stesse RAL e stessi numeri delle pagine italiane), indice %VITE_SITE_URL%/en/net-salary/.
-- Calcolatore personalizzabile (regione, mensilità, familiari a carico, contratto): %VITE_SITE_URL%/?ral=45000&m=13&reg=lombardia
+- Calcolatore personalizzabile (regione, mensilità, familiari a carico, contratto): %VITE_SITE_URL%/?ral=45000&m=13&reg=lombardia (per le regole 2026 aggiungere &a=2026)
 
-## Regole usate (anno 2026)
+## Regole usate (anno 2027)
 
-- IRPEF: 23% fino a 28.000 €, 33% da 28.000 a 50.000 €, 43% oltre 50.000 € (L. 199/2025).
-- Contributi INPS a carico del dipendente: 9,19% (5,84% per gli apprendisti), più l'1% sulla parte di retribuzione oltre 56.224 € (circolare INPS 6/2026).
+- IRPEF: 23% fino a 28.000 €, 33% da 28.000 a 55.000 €, 43% oltre 55.000 € (L. 242/2026, solo per il 2027). Nel 2026 il limite del secondo scaglione era 50.000 € (L. 199/2025).
+- Contributi INPS a carico del dipendente: 9,19% (5,84% per gli apprendisti), più l'1% sulla parte di retribuzione oltre 56.224 € (soglia 2026, circolare INPS 6/2026: quella 2027 non è ancora uscita).
 - Cuneo fiscale: somma esente del 7,1% / 5,3% / 4,8% per redditi fino a 20.000 €; detrazione aggiuntiva di 1.000 € tra 20.000 e 32.000 €, che scende a zero a 40.000 € (L. 207/2024).
 - Trattamento integrativo fino a 1.200 € l'anno per redditi fino a 15.000 € (parziale tra 15.000 e 28.000 €).
 - Detrazioni per lavoro dipendente (art. 13 TUIR) e per familiari a carico: coniuge, figli dai 21 ai 29 anni, altri familiari.
-- Addizionali regionali: tabelle del Dipartimento delle Finanze per il 2026; addizionale comunale di default 0,8%.
+- Addizionali regionali: tabelle del Dipartimento delle Finanze per il 2026, in uso finché non escono quelle 2027; addizionale comunale di default 0,8%.
 
-## Novità 2027
+## Cosa cambia dal 2026 al 2027
 
 - %STATO_2027%
-- IRPEF 2027 (solo per quell'anno): 23% fino a 28.000 €, 33% da 28.000 a 55.000 €, 43% oltre 55.000 €. Il netto cambia solo sopra circa 55.100 € di RAL, fino a 500 € in più all'anno. Confronto 2026/2027 per RAL: %VITE_SITE_URL%/stipendio-netto-2027/
-- Detrazioni per lavoro dipendente e cuneo fiscale invariati. Soglia INPS e addizionali 2027 non ancora pubblicate: nei calcoli 2027 si usano i valori 2026.
+- Il netto cambia solo sopra circa 55.100 € di RAL, fino a 500 € in più all'anno. Confronto 2026/2027 per RAL: %VITE_SITE_URL%/stipendio-netto-2027/
+- Detrazioni per lavoro dipendente e cuneo fiscale invariati.
 
 ## Pagine
 

@@ -4,19 +4,20 @@
  * Tutte le cifre arrivano dal motore di calcolo.
  */
 import { formatEuro, formatNumero } from './format'
+import { DATA_CONTENUTI } from './sito'
 import { REGIONI, REGIONI_ORDINATE, addizionaleRegionale } from './regioni'
-import { ANNO, DEFAULT_INPUT, calcolaStipendio } from './stipendio'
+import { ANNO, type Anno, DEFAULT_INPUT, calcolaStipendio } from './stipendio'
 
 export const PATH_CLASSIFICA = '/stipendio-netto-per-regione/'
 export const PATH_EN_CLASSIFICA = '/en/net-salary-by-region/'
 export const PATH_METODO = '/metodo/'
-export const PATH_CSV = `/dati/stipendio-netto-per-regione-${ANNO}.csv`
+export const pathCsv = (anno: Anno) => `/dati/stipendio-netto-per-regione-${anno}.csv`
+export const PATH_CSV = pathCsv(ANNO)
 
 /**
- * Ultima verifica delle aliquote sulle fonti ufficiali. Si cambia a mano, solo dopo averle rilette davvero:
+ * Ultima verifica delle tabelle regionali sulle fonti ufficiali (l'IRPEF 2027 è stata letta nella L. 242/2026 il 1/1/2027). Si cambia a mano, solo dopo averle rilette davvero:
  * non è la data di build.
  */
-export const DATA_VERIFICA = '2026-12-25'
 export const verificaIt = '25 dicembre 2026'
 export const verificaEn = '25 December 2026'
 
@@ -38,9 +39,9 @@ export interface Posto {
   suUltima: number
 }
 
-export function classifica(ral: number): Posto[] {
+export function classifica(ral: number, anno: Anno = ANNO): Posto[] {
   const righe = REGIONI_ORDINATE.map(({ id, nome }) => {
-    const r = calcolaStipendio({ ...DEFAULT_INPUT, ral, regione: id })
+    const r = calcolaStipendio({ ...DEFAULT_INPUT, ral, regione: id, anno })
     return { id, nome, addizionale: r.addizionaleRegionale, annuo: r.nettoAnnuo, mensile13: r.nettoMensile }
   }).sort((a, b) => b.annuo - a.annuo || a.nome.localeCompare(b.nome, 'it'))
   const ultimo = righe[righe.length - 1].annuo
@@ -159,7 +160,7 @@ export function datasetClassifica(siteUrl: string, lingua: 'it' | 'en') {
     inLanguage: it ? 'it-IT' : 'en',
     temporalCoverage: String(ANNO),
     spatialCoverage: { '@type': 'Country', name: it ? 'Italia' : 'Italy' },
-    dateModified: DATA_VERIFICA,
+    dateModified: DATA_CONTENUTI,
     isAccessibleForFree: true,
     creator: { '@type': 'Organization', name: 'StipendioNetto', url: siteUrl + '/' },
     distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: siteUrl + PATH_CSV },
@@ -167,10 +168,10 @@ export function datasetClassifica(siteUrl: string, lingua: 'it' | 'en') {
 }
 
 /** CSV con separatore ; e virgola decimale, come lo apre Excel in italiano */
-export function csvClassifica(): string {
+export function csvClassifica(anno: Anno = ANNO): string {
   const n = (x: number) => x.toFixed(2).replace('.', ',')
   const righe = RAL_CSV.flatMap((ral) =>
-    classifica(ral).map((x) => [ral, x.posto, x.nome, n(x.addizionale), n(x.annuo), n(x.mensile13), n(x.annuo / 14)].join(';')),
+    classifica(ral, anno).map((x) => [ral, x.posto, x.nome, n(x.addizionale), n(x.annuo), n(x.mensile13), n(x.annuo / 14)].join(';')),
   )
   return ['ral;posizione;regione;addizionale_regionale;netto_annuo;netto_mensile_13;netto_mensile_14', ...righe].join('\r\n') + '\r\n'
 }
@@ -186,19 +187,19 @@ export interface Fonte {
   url: string
 }
 
-const LEGGE_199 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-12-30;199~art1'
+const LEGGE_242 = 'https://www.dottrinalavoro.it/wp-content/uploads/2026/12/242-2026_Legge_Bilancio_2027.pdf'
 const CIRC_4E = 'https://www.agenziaentrate.gov.it/portale/documents/20143/8410823/Circolare+lavoro+dipendente+LB2025+DD+IRPEF+n.+4+del+16+maggio+2025.pdf/36979eaa-9fc5-a4ec-a7aa-136497c53f91'
 const CIRC_INPS = 'https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/01/Circolare_15151/Allegati/16546_Circolare-numero-6-del-30-01-2026.pdf'
 const ISTRUZIONI_730 = 'https://www.agenziaentrate.gov.it/portale/documents/20143/9764684/730_2026_istruzioni_+agg+28+05+2026.pdf/0965387c-8738-287a-9378-1d038b997833?t=1779979758734'
 const MEF = 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/addregirpef/addregirpef.php?reg=10&anno=2026'
 
 export const FONTI: Fonte[] = [
-  { voce: 'IRPEF', regola: '23% fino a 28.000 €, 33% da 28.000 a 50.000 €, 43% oltre', fonte: 'Legge 199/2025, art. 1 comma 3', url: LEGGE_199 },
-  { voce: 'Contributi INPS', regola: '9,19% a carico del dipendente (5,84% apprendisti), più 1% oltre 56.224 €', fonte: 'Circolare INPS 6/2026', url: CIRC_INPS },
+  { voce: 'IRPEF', regola: '23% fino a 28.000 €, 33% da 28.000 a 55.000 €, 43% oltre (nel 2026 il limite era 50.000 €)', fonte: 'Legge 242/2026, art. 1 comma 29', url: LEGGE_242 },
+  { voce: 'Contributi INPS', regola: '9,19% a carico del dipendente (5,84% apprendisti), più 1% oltre 56.224 € (soglia 2026, in attesa di quella 2027)', fonte: 'Circolare INPS 6/2026', url: CIRC_INPS },
   { voce: 'Detrazione per lavoro dipendente', regola: '1.955 € fino a 15.000 €; da 3.100 a 1.910 € tra 15.000 e 28.000 €; poi scende fino a zero a 50.000 €. In più 65 € tra 25.000 e 35.000 €', fonte: 'Art. 13 TUIR, circolare Agenzia Entrate 4/E 2025', url: CIRC_4E },
   { voce: 'Taglio del cuneo fiscale', regola: 'Somma esente del 7,1%, 5,3% o 4,8% fino a 20.000 €; detrazione di 1.000 € fino a 32.000 €, che si azzera a 40.000 €', fonte: 'Legge 207/2024, circolare Agenzia Entrate 4/E 2025', url: CIRC_4E },
   { voce: 'Trattamento integrativo', regola: 'Fino a 1.200 € l’anno per redditi fino a 15.000 €, in parte tra 15.000 e 28.000 €', fonte: 'DL 3/2020, istruzioni 730/2026', url: ISTRUZIONI_730 },
-  { voce: 'Addizionali regionali', regola: 'Aliquote, esenzioni e detrazioni generali di ogni regione e provincia autonoma', fonte: 'Dipartimento delle Finanze, tabelle 2026', url: MEF },
+  { voce: 'Addizionali regionali', regola: 'Aliquote, esenzioni e detrazioni generali di ogni regione e provincia autonoma. Valori 2026, in attesa delle tabelle 2027', fonte: 'Dipartimento delle Finanze, tabelle 2026', url: MEF },
 ]
 
 export const LIMITI = [
@@ -227,7 +228,7 @@ export function faqMetodo(): Faq[] {
     },
     {
       domanda: 'Quando sono state verificate le aliquote?',
-      risposta: `L'ultima verifica è del ${verificaIt}: abbiamo riletto le tabelle 2026 del Dipartimento delle Finanze per tutte le 21 regioni e province autonome, la legge 199/2025 per l'IRPEF e la circolare INPS 6/2026 per la soglia dell'1%. Nel corso del 2026 Molise e Puglia hanno cambiato aliquote, e il calcolatore usa quelle aggiornate.`,
+      risposta: `Gli scaglioni IRPEF 2027 il 1° gennaio 2027, sulla legge 242/2026. Le tabelle regionali il ${verificaIt}: abbiamo riletto quelle 2026 del Dipartimento delle Finanze per tutte le 21 regioni e province autonome e la circolare INPS 6/2026 per la soglia dell'1%. I valori 2027 di soglia e addizionali non sono ancora usciti: li inseriremo appena pubblicati. Nel corso del 2026 Molise e Puglia hanno cambiato aliquote, e il calcolatore usa quelle aggiornate.`,
     },
     {
       domanda: 'Posso citare o riprendere i dati?',

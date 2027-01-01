@@ -270,7 +270,7 @@ export const en: Testi = {
       {
         domanda: 'Does this calculator work for foreigners and expats working in Italy?',
         risposta:
-          'Yes. It applies the Italian tax rules for 2026 to an employee who is tax resident in Italy, whatever their nationality. It does not calculate taxes for other countries. If you are not tax resident in Italy, or you are posted here by a foreign employer, your situation may differ: check it with a payroll consultant or a tax adviser.',
+          'Yes. It applies the Italian tax rules for 2027 to an employee who is tax resident in Italy, whatever their nationality. It does not calculate taxes for other countries. If you are not tax resident in Italy, or you are posted here by a foreign employer, your situation may differ: check it with a payroll consultant or a tax adviser.',
       },
       {
         domanda: 'What is RAL and how is it different from net pay?',
@@ -283,9 +283,9 @@ export const en: Testi = {
           'From the gross salary you subtract the employee INPS contributions (9.19%) to get taxable income. IRPEF is calculated on that by brackets, minus the employee tax credit, credits for dependent family and the tax wedge credit. Then the regional and municipal surcharges are subtracted and any bonuses (trattamento integrativo and the tax wedge tax-free amount) are added. The result is the annual net, which is divided by the number of monthly payments.',
       },
       {
-        domanda: 'What are the Italian income tax (IRPEF) brackets in 2026?',
+        domanda: 'What are the Italian income tax (IRPEF) brackets in 2027?',
         risposta:
-          'In 2026 IRPEF has three brackets: 23% up to €28,000, 33% from €28,000 to €50,000 and 43% above €50,000. The 2026 Budget Law cut the second bracket from 35% to 33%.',
+          'In 2027 IRPEF has three brackets: 23% up to €28,000, 33% from €28,000 to €55,000 and 43% above €55,000. The 2027 Budget Law raised the limit of the second bracket, which was €50,000 in 2026. The change applies to 2027 only.',
       },
       {
         domanda: 'How much net per month on €30,000, €40,000 or €50,000 gross in Italy?',
@@ -303,12 +303,12 @@ export const en: Testi = {
       {
         domanda: 'Which region should I choose?',
         risposta:
-          "The region (and the city) where you are resident on 1 January, which sets the regional and municipal surcharges. The regional surcharge ranges from 1.23% to 3.63% of taxable income in 2026; the municipal one is at most 0.8% (0.9% in Rome). If you move during the year, the region of residence on 1 January applies.",
+          "The region (and the city) where you are resident on 1 January, which sets the regional and municipal surcharges. The regional surcharge ranges from 1.23% to 3.63% of taxable income in the 2026 tables, the latest published; the municipal one is at most 0.8% (0.9% in Rome). If you move during the year, the region of residence on 1 January applies.",
       },
       {
         domanda: 'How accurate is the result?',
         risposta:
-          'It is a reliable estimate for an employee with a single income, based on the 2026 tax rules. Your real payslip can differ by a few tens of euros because of your collective agreement (CCNL), year-end adjustments (conguaglio), surcharges withheld for the previous year and other income or deductible expenses.',
+          'It is a reliable estimate for an employee with a single income, based on the 2027 tax rules. The 2027 INPS threshold and surcharges are not published yet, so for now we use the 2026 ones. Your real payslip can differ by a few tens of euros because of your collective agreement (CCNL), year-end adjustments (conguaglio), surcharges withheld for the previous year and other income or deductible expenses.',
       },
     ],
   },
