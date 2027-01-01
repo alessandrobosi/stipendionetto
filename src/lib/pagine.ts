@@ -6,7 +6,7 @@
 import { REGIONI_ORDINATE } from './regioni'
 import { ANNO, DEFAULT_INPUT, calcolaStipendio, ralDaNettoMensile, type RisultatoStipendio } from './stipendio'
 import { formatEuro, formatNumero, formatPercent } from './format'
-import { DATA_VERIFICA, PATH_CLASSIFICA, PATH_METODO, datasetClassifica, faqClassifica, faqMetodo, metaClassifica, metaMetodo } from './classifica'
+import { PATH_CLASSIFICA, PATH_METODO, datasetClassifica, faqClassifica, faqMetodo, metaClassifica, metaMetodo } from './classifica'
 import { faqBuonoStipendio } from './contestoRal'
 import { PAGINE_GUIDA, faqGuida, metaGuida, paginaGuidaDaPath, pathPaginaGuida, type Faq, type PaginaGuida } from './guide'
 
@@ -340,7 +340,7 @@ export function jsonLdPagina(p: Pagina, siteUrl: string, faqHome: Faq[], dateMod
     description: m.description,
     inLanguage: 'it-IT',
     isPartOf: { '@type': 'WebSite', name: 'StipendioNetto', url: siteUrl + '/' },
-    dateModified: p.tipo === 'metodo' || p.tipo === 'classifica' ? DATA_VERIFICA : dateModified,
+    dateModified,
     publisher: { '@type': 'Organization', name: 'StipendioNetto', url: siteUrl + '/' },
   })
   return out

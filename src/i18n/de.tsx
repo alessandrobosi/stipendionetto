@@ -270,7 +270,7 @@ export const de: Testi = {
       {
         domanda: 'Funktioniert der Rechner für Ausländer und Expats, die in Italien arbeiten?',
         risposta:
-          'Ja. Er wendet das italienische Steuerrecht 2026 auf einen Arbeitnehmer an, der in Italien steuerlich ansässig ist, unabhängig von der Staatsangehörigkeit. Steuern anderer Länder berechnet er nicht. Wenn du in Italien nicht steuerlich ansässig bist oder von einem ausländischen Arbeitgeber entsandt wirst, kann dein Fall anders aussehen: kläre ihn mit einem Lohn- oder Steuerberater.',
+          'Ja. Er wendet das italienische Steuerrecht 2027 auf einen Arbeitnehmer an, der in Italien steuerlich ansässig ist, unabhängig von der Staatsangehörigkeit. Steuern anderer Länder berechnet er nicht. Wenn du in Italien nicht steuerlich ansässig bist oder von einem ausländischen Arbeitgeber entsandt wirst, kann dein Fall anders aussehen: kläre ihn mit einem Lohn- oder Steuerberater.',
       },
       {
         domanda: 'Was ist die RAL und was unterscheidet sie vom Netto?',
@@ -283,9 +283,9 @@ export const de: Testi = {
           'Vom Bruttogehalt werden die INPS-Beiträge des Arbeitnehmers (9,19 %) abgezogen, so ergibt sich das zu versteuernde Einkommen. Darauf wird die IRPEF nach Stufen berechnet, abzüglich des Arbeitnehmerabzugs, der Abzüge für Angehörige und des Steuerkeil-Abzugs. Danach werden Regional- und Gemeindezuschlag abgezogen und eventuelle Boni (trattamento integrativo und steuerfreier Steuerkeil-Betrag) addiert. Das Ergebnis ist das Jahresnetto, geteilt durch die Zahl der Gehälter.',
       },
       {
-        domanda: 'Welche Stufen hat die italienische Einkommensteuer (IRPEF) 2026?',
+        domanda: 'Welche Stufen hat die italienische Einkommensteuer (IRPEF) 2027?',
         risposta:
-          '2026 hat die IRPEF drei Stufen: 23 % bis 28.000 Euro, 33 % von 28.000 bis 50.000 Euro und 43 % über 50.000 Euro. Das Haushaltsgesetz 2026 hat die zweite Stufe von 35 % auf 33 % gesenkt.',
+          '2027 hat die IRPEF drei Stufen: 23 % bis 28.000 Euro, 33 % von 28.000 bis 55.000 Euro und 43 % über 55.000 Euro. Das Haushaltsgesetz 2027 hat die Grenze der zweiten Stufe angehoben, die 2026 bei 50.000 Euro lag. Die Änderung gilt nur für 2027.',
       },
       {
         domanda: 'Wie viel netto im Monat bei 30.000, 40.000 oder 50.000 Euro brutto in Italien?',
@@ -303,12 +303,12 @@ export const de: Testi = {
       {
         domanda: 'Welche Region soll ich wählen?',
         risposta:
-          'Die Region (und Gemeinde), in der du am 1. Januar deinen Wohnsitz hast: Sie bestimmt Regional- und Gemeindezuschlag. Der Regionalzuschlag liegt 2026 zwischen 1,23 % und 3,63 % des zu versteuernden Einkommens, der Gemeindezuschlag bei höchstens 0,8 % (0,9 % in Rom). In Südtirol (Bolzano) gelten besondere Freibeträge.',
+          'Die Region (und Gemeinde), in der du am 1. Januar deinen Wohnsitz hast: Sie bestimmt Regional- und Gemeindezuschlag. Der Regionalzuschlag liegt laut den Tabellen 2026, den zuletzt veröffentlichten, zwischen 1,23 % und 3,63 % des zu versteuernden Einkommens, der Gemeindezuschlag bei höchstens 0,8 % (0,9 % in Rom). In Südtirol (Bolzano) gelten besondere Freibeträge.',
       },
       {
         domanda: 'Wie genau ist das Ergebnis?',
         risposta:
-          'Es ist eine verlässliche Schätzung für einen Arbeitnehmer mit nur einem Einkommen, nach den Steuerregeln 2026. Die echte Gehaltsabrechnung kann um einige Dutzend Euro abweichen, wegen des Tarifvertrags (CCNL), Ausgleichsbuchungen (conguaglio), einbehaltener Zuschläge aus dem Vorjahr und anderer Einkünfte oder absetzbarer Ausgaben.',
+          'Es ist eine verlässliche Schätzung für einen Arbeitnehmer mit nur einem Einkommen, nach den Steuerregeln 2027. INPS-Schwelle und Zuschläge 2027 sind noch nicht veröffentlicht, daher verwenden wir vorerst die Werte von 2026. Die echte Gehaltsabrechnung kann um einige Dutzend Euro abweichen, wegen des Tarifvertrags (CCNL), Ausgleichsbuchungen (conguaglio), einbehaltener Zuschläge aus dem Vorjahr und anderer Einkünfte oder absetzbarer Ausgaben.',
       },
     ],
   },

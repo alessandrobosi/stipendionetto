@@ -132,7 +132,7 @@ export function ClassificaIt() {
         risposta={<strong className="font-semibold">{rispostaClassifica()}</strong>}
         sotto={
           <>
-            Stima per un dipendente a tempo indeterminato, addizionale comunale 0,8% ovunque, nessun familiare a carico. Aliquote delle tabelle {ANNO} del Dipartimento delle Finanze, verificate il {verificaIt}.{' '}
+            Stima per un dipendente a tempo indeterminato, addizionale comunale 0,8% ovunque, nessun familiare a carico. IRPEF {ANNO}; addizionali delle tabelle 2026 del Dipartimento delle Finanze, verificate il {verificaIt} e in uso finché non escono quelle 2027.{' '}
             <a href={PATH_METODO} className={link}>Metodo e fonti</a>.
           </>
         }
@@ -194,7 +194,7 @@ export function ClassificaEn() {
         risposta={<strong className="font-semibold">{rispostaClassificaEn()}</strong>}
         sotto={
           <>
-            Estimate for an employee on a permanent contract, with a 0.8% municipal surcharge everywhere and no dependents. Rates from the {ANNO} tables of the Italian Department of Finance, checked on {verificaEn}.{' '}
+            Estimate for an employee on a permanent contract, with a 0.8% municipal surcharge everywhere and no dependents. IRPEF {ANNO}; surcharges from the 2026 tables of the Italian Department of Finance, checked on {verificaEn} and used until the 2027 ones are out.{' '}
             <a href={PATH_METODO} hrefLang="it" className={link}>Method and sources (Italian)</a>.
           </>
         }
@@ -251,7 +251,7 @@ export function Metodo() {
         <p className="mt-6 max-w-3xl text-lg leading-relaxed text-paper/80">
           StipendioNetto applica le regole fiscali {ANNO} per i lavoratori dipendenti, prese da leggi, circolari INPS e dell'Agenzia delle Entrate e tabelle del Dipartimento delle Finanze. Qui trovi ogni passaggio, le fonti e i limiti del calcolo.
         </p>
-        <p className="mt-4 font-display text-sm text-muted">Ultima verifica delle aliquote: {verificaIt}</p>
+        <p className="mt-4 font-display text-sm text-muted">Aliquote verificate: IRPEF 2027 il 1° gennaio 2027, tabelle regionali il {verificaIt}</p>
       </section>
       <Sezione id="passaggi" titolo="Il calcolo in cinque passaggi">
         <Elenco ordinato voci={PASSI} />

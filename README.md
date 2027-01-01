@@ -1,6 +1,6 @@
 # StipendioNetto
 
-Calcolatore dello **stipendio netto 2026** per lavoratori dipendenti in Italia, pensato per la Gen Z: UI dark neon, risultato in tempo reale, zero pubblicità.
+Calcolatore dello **stipendio netto 2027** (con il 2026 selezionabile) per lavoratori dipendenti in Italia, pensato per la Gen Z: UI dark neon, risultato in tempo reale, zero pubblicità.
 
 ## Funzioni
 
@@ -44,7 +44,7 @@ npm run preview   # anteprima della build
 - **Pagine programmatiche** (`src/lib/pagine.ts`, `src/components/PagineSeo.tsx`): `/stipendio-netto/{RAL}` (ogni 1.000 € da 10.000 a 100.000, poi ogni 5.000 € fino a 200.000) e `/ral-per-netto/{netto}` (ogni 100 € da 1.000 a 5.000), più gli indici `/stipendio-netto/` e `/ral-per-netto/`. Ognuna ha title, description, canonical e JSON-LD propri (FAQPage, BreadcrumbList, WebPage) e una risposta diretta in apertura.
 - **Classifica per regione e metodo** (`src/lib/classifica.ts`, `src/components/PagineRiferimento.tsx`): `/stipendio-netto-per-regione/` (anche in inglese, `/en/net-salary-by-region/`) con CSV scaricabile in `/dati/`, e `/metodo/` con fonti e limiti, collegata da ogni risultato. `DATA_VERIFICA` si aggiorna a mano, solo dopo aver riletto le fonti ufficiali.
 - **2027 e guide** (`src/lib/guide.ts`, `src/components/PagineGuide.tsx`): `/stipendio-netto-2027/`, `/guide/` e le guide sugli aumenti (`/guide/aumento-{importo}-euro-lordi-netto`), i confronti tra due RAL (`/guide/{a}-o-{b}-euro-ral-differenza-netto`) e "13 o 14 mensilità". Il calcolatore ha la scelta dell'anno (`?a=2027`). Le pagine per RAL non sono duplicate per il 2027, perché fino a circa 55.100 € i numeri sono identici.
-- **Passaggio al 2027**: quando la legge di bilancio è definitiva mettere `LEGGE_2027_DEFINITIVA = true` in `src/lib/stipendio.ts`; per rendere il 2027 l'anno predefinito cambiare `ANNO`, i testi con 2026 scritto a mano (FAQ, lingue, `index.html`, `llms.txt`) e, quando pubblicate, soglia INPS e addizionali.
+- **Passaggio al 2027**: fatto il 1/1/2027 (`ANNO = 2027`, L. 242/2026). Mancano soglia INPS (circolare di solito a fine gennaio) e addizionali regionali (tabelle MEF, dopo il 15/2/2027): quando escono rendere per anno `INPS.sogliaAggiuntiva` e `regioni.ts`, così il calcolo 2026 resta corretto, e togliere `NOTA_DATI_2026` e le altre frasi "soglia 2026" e "tabelle 2026".
 - **Pagine indicizzate** (`src/lib/indicizzate.ts`): il 30/12/2026 Google aveva scartato 230 pagine su 279 perché quasi uguali tra loro. In sitemap ci sono solo gli importi più cercati; le altre pagine per RAL e netto restano online con `noindex, follow` e non ricevono link interni. Per riaprirne una si aggiunge l'importo all'elenco.
 - **Contesto per RAL** (`src/lib/contestoRal.ts`): confronto con gli stipendi italiani (JobPricing, da aggiornare a ogni nuova edizione), regole che contano in quella fascia, casi particolari.
 - `scripts/prerender.mjs` genera un file HTML per pagina, `sitemap.xml` e `404.html`. `lastmod` e `dateModified` usano `DATA_CONTENUTI` (`src/lib/sito.ts`), da aggiornare a mano quando i contenuti cambiano davvero (per esempio al passaggio di `ANNO`).

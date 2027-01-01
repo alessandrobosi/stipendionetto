@@ -5,8 +5,8 @@ import { AUMENTI, CONFRONTI, RAL_AUMENTO, RAL_INIZIO_RISPARMIO, RAL_RISPARMIO_PI
 import { leggiStatoUrl, scriviStatoUrl } from './urlState'
 
 describe('regole 2027', () => {
-  it('senza anno valgono ancora le regole 2026', () => {
-    expect(calcolaStipendio({ ...DEFAULT_INPUT, ral: 80_000 })).toEqual(calcolaStipendio({ ...DEFAULT_INPUT, ral: 80_000, anno: 2026 }))
+  it('senza anno valgono le regole 2027', () => {
+    expect(calcolaStipendio({ ...DEFAULT_INPUT, ral: 80_000 })).toEqual(calcolaStipendio({ ...DEFAULT_INPUT, ral: 80_000, anno: 2027 }))
   })
 
   it('nessuna differenza fino a 50.000 € di imponibile, poi il 10% fino a 500 €', () => {
@@ -24,8 +24,8 @@ describe('regole 2027', () => {
   })
 
   it('l\'anno passa nell\'URL solo se diverso dal predefinito', () => {
-    expect(scriviStatoUrl({ ...DEFAULT_INPUT, anno: 2026 }, 'lordo', 0)).not.toContain('a=')
-    expect(leggiStatoUrl(scriviStatoUrl({ ...DEFAULT_INPUT, anno: 2027 }, 'lordo', 0)).input.anno).toBe(2027)
+    expect(scriviStatoUrl({ ...DEFAULT_INPUT, anno: 2027 }, 'lordo', 0)).not.toContain('a=')
+    expect(leggiStatoUrl(scriviStatoUrl({ ...DEFAULT_INPUT, anno: 2026 }, 'lordo', 0)).input.anno).toBe(2026)
     expect(leggiStatoUrl('?a=1999').input.anno).toBeUndefined()
   })
 })

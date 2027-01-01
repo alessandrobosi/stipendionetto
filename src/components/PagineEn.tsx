@@ -1,5 +1,5 @@
 /** Sezioni delle pagine per RAL in inglese: stessa struttura delle pagine italiane (PagineSeo.tsx). */
-import { ANNO } from '../lib/stipendio'
+import { ANNO, NOTA_DATI_2026_EN } from '../lib/stipendio'
 import { formatEuro, formatPercent } from '../lib/format'
 import { RAL_PAGINE, datiRal, type Pagina } from '../lib/pagine'
 import {
@@ -49,7 +49,7 @@ export function RalHeroEn({ ral }: { ral: number }) {
       sotto={
         <>
           Italian tax rules {ANNO}, estimate for {IPOTESI_EN}. Depending on the region, monthly net over 13 payments ranges from {formatEuro(d.min.mensile13)} to{' '}
-          {formatEuro(d.max.mensile13)}. Updated {AGGIORNATO_EN}. For your exact case use the calculator below.
+          {formatEuro(d.max.mensile13)}. Updated {AGGIORNATO_EN}. {NOTA_DATI_2026_EN} For your exact case use the calculator below.
         </>
       }
     />
@@ -63,7 +63,7 @@ export function RalDettaglioEn({ ral }: { ral: number }) {
   // [voce, importo con segno, nota, è un credito/bonus]
   const righe: [string, number, string?, boolean?][] = [
     ['Gross annual salary (RAL)', r.ral],
-    ['Employee INPS contributions', -r.contributiInps, ral > 56_224 ? '9.19% + 1% above €56,224' : '9.19%'],
+    ['Employee INPS contributions', -r.contributiInps, ral > 56_224 ? '9.19% + 1% above €56,224 (2026 threshold)' : '9.19%'],
     ['Taxable income for IRPEF', r.imponibile],
     ['Gross IRPEF (23% / 33% / 43%)', -r.irpefLorda],
     ['Employee tax credit', r.detrazioneLavoro, undefined, true],

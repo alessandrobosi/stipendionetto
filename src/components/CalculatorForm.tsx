@@ -168,7 +168,7 @@ export function CalculatorForm({ input, onChange, modalita, onModalita, nettoTar
           onChange={(v) => onChange({ anno: v })}
           options={ANNI.map((a) => ({ value: a, label: String(a) }))}
         />
-        {input.anno === 2027 && <p className="mt-2 text-xs text-muted">{t.form.annoNota2027(LEGGE_2027_DEFINITIVA)}</p>}
+        {(input.anno ?? ANNO) === 2027 && <p className="mt-2 text-xs text-muted">{t.form.annoNota2027(LEGGE_2027_DEFINITIVA)}</p>}
       </div>
 
       {/* Mensilità */}

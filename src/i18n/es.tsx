@@ -270,7 +270,7 @@ export const es: Testi = {
       {
         domanda: '¿Sirve esta calculadora para extranjeros y expats que trabajan en Italia?',
         risposta:
-          'Sí. Aplica las reglas fiscales italianas de 2026 a un trabajador por cuenta ajena con residencia fiscal en Italia, sea cual sea su nacionalidad. No calcula impuestos de otros países. Si no eres residente fiscal en Italia o te ha desplazado aquí una empresa extranjera, tu caso puede ser distinto: consúltalo con un asesor laboral o fiscal.',
+          'Sí. Aplica las reglas fiscales italianas de 2027 a un trabajador por cuenta ajena con residencia fiscal en Italia, sea cual sea su nacionalidad. No calcula impuestos de otros países. Si no eres residente fiscal en Italia o te ha desplazado aquí una empresa extranjera, tu caso puede ser distinto: consúltalo con un asesor laboral o fiscal.',
       },
       {
         domanda: '¿Qué es la RAL y en qué se diferencia del neto?',
@@ -283,9 +283,9 @@ export const es: Testi = {
           'Al salario bruto se le restan las cotizaciones INPS del trabajador (9,19%) y se obtiene la base imponible. Sobre ella se calcula el IRPEF por tramos, al que se restan la deducción por trabajo asalariado, las deducciones por familiares a cargo y la deducción de la cuña fiscal. Después se restan los recargos regional y municipal y se suman los posibles bonos (trattamento integrativo e importe exento de la cuña fiscal). El resultado es el neto anual, que se divide entre el número de pagas.',
       },
       {
-        domanda: '¿Cuáles son los tramos del IRPEF italiano en 2026?',
+        domanda: '¿Cuáles son los tramos del IRPEF italiano en 2027?',
         risposta:
-          'En 2026 el IRPEF tiene tres tramos: 23% hasta 28.000 euros, 33% de 28.000 a 50.000 euros y 43% por encima de 50.000 euros. La Ley de Presupuestos de 2026 bajó el segundo tramo del 35% al 33%.',
+          'En 2027 el IRPEF tiene tres tramos: 23% hasta 28.000 euros, 33% de 28.000 a 55.000 euros y 43% por encima de 55.000 euros. La Ley de Presupuestos de 2027 subió el límite del segundo tramo, que en 2026 era de 50.000 euros. El cambio vale solo para 2027.',
       },
       {
         domanda: '¿Cuánto se cobra neto al mes con 30.000, 40.000 o 50.000 euros brutos en Italia?',
@@ -303,12 +303,12 @@ export const es: Testi = {
       {
         domanda: '¿Qué región debo elegir?',
         risposta:
-          'La región (y el municipio) donde tienes la residencia a 1 de enero, que fija los recargos regional y municipal. El recargo regional va del 1,23% al 3,63% de la base imponible en 2026; el municipal llega como máximo al 0,8% (0,9% en Roma).',
+          'La región (y el municipio) donde tienes la residencia a 1 de enero, que fija los recargos regional y municipal. El recargo regional va del 1,23% al 3,63% de la base imponible según las tablas de 2026, las últimas publicadas; el municipal llega como máximo al 0,8% (0,9% en Roma).',
       },
       {
         domanda: '¿Es preciso el resultado?',
         risposta:
-          'Es una estimación fiable para un trabajador con un único ingreso, basada en las reglas fiscales de 2026. La nómina real puede variar en algunas decenas de euros por el convenio colectivo (CCNL), las regularizaciones (conguaglio), los recargos retenidos del año anterior y otros ingresos o gastos deducibles.',
+          'Es una estimación fiable para un trabajador con un único ingreso, basada en las reglas fiscales de 2027. El umbral del INPS y los recargos de 2027 aún no están publicados y por ahora usamos los de 2026. La nómina real puede variar en algunas decenas de euros por el convenio colectivo (CCNL), las regularizaciones (conguaglio), los recargos retenidos del año anterior y otros ingresos o gastos deducibles.',
       },
     ],
   },
